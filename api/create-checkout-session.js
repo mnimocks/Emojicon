@@ -10,20 +10,7 @@ module.exports = async (req, res) => {
 
   const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
-  const raw = await new Promise((resolve, reject) => {
-    const chunks = [];
-    req.on('data', c => chunks.push(c));
-    req.on('end', () => resolve(Buffer.concat(chunks).toString()));
-    req.on('error', reject);
-  });
-
-  let priceId, userId, userEmail;
-  try {
-    ({ priceId, userId, userEmail } = JSON.parse(raw));
-  } catch {
-    res.status(400).json({ error: 'Invalid request body' });
-    return;
-  }
+  const { priceId, userId, userEmail } = req.body || {};
 
   if (!priceId || !userId) {
     res.status(400).json({ error: 'Missing priceId or userId' });

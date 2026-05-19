@@ -793,7 +793,8 @@ if (error) {
             if (error) throw new Error(error);
             window.location.href = url;
         } catch (err) {
-            showToast('Checkout failed — please try again.', 'error');
+            showToast('Checkout failed: ' + err.message, 'error');
+            console.error('Checkout error:', err);
         }
     }
 
