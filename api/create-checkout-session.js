@@ -1,6 +1,6 @@
 const Stripe = require('stripe');
 
-const PRICE_LIFETIME = 'price_1TT4CCKS4YmKUzv3CrJryfgg';
+const PRICE_LIFETIME = 'price_1TYuUUKS4YmKUzv3wjY1d1Il';
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
