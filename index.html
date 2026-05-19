@@ -585,13 +585,15 @@ if (error) {
         const btn = document.getElementById('signup-submit');
         btn.disabled = true; btn.textContent = 'Creating account…';
 
-        const { error } = await sb.auth.signUp({ email, password });
+        const { data, error } = await sb.auth.signUp({ email, password });
 
         btn.disabled = false; btn.textContent = 'Create Free Account';
         if (error) {
             showToast(error.message, 'error');
         } else {
+            if (data?.user) { currentUser = data.user; }
             hideAuthModal();
+            updateNavbarForUser(true);
             showToast('Account created! You\'re now logged in.');
         }
     }
