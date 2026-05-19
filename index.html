@@ -400,15 +400,14 @@
         sb.auth.onAuthStateChange(async (event, session) => {
             if (session?.user) {
                 currentUser = session.user;
-                hideAuthModal();
-                updateNavbarForUser(true);
                 await loadUserProfile();
                 await loadFavoritesFromCloud();
+                updateNavbarForUser(true);
                 if (sessionStorage.getItem('paymentSuccess')) {
                     sessionStorage.removeItem('paymentSuccess');
-                    showToast('You're now Pro! Bulk export is unlocked.');
+                    showToast('You\'re now Pro! Bulk export is unlocked.');
                 }
-            } else if (event === 'SIGNED_OUT') {
+            } else {
                 currentUser = null;
                 currentTier = 'free';
                 loadFavoritesFromLocal();
