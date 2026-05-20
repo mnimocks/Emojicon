@@ -909,28 +909,124 @@ if (error) {
             }, 800);
         }
 
-        // Smart prompt-based SVG generator
+        // Icon library: 55 icons, each with Lucide-style 24×24 SVG paths and keyword arrays
+        const ICON_DB = [
+            // celestial & weather
+            { id:'moon',      kw:['moon','crescent','night','sleep','dark','lunar','evening','nighttime'],  svg:`<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>` },
+            { id:'sun',       kw:['sun','sunny','light','bright','day','solar','shine','glow','warm','morning'], svg:`<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>` },
+            { id:'cloud',     kw:['cloud','storage','sync','sky','saas','hosting','backup','weather','upload'],  svg:`<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>` },
+            { id:'umbrella',  kw:['umbrella','rain','weather','protection','insurance','storm','cover'],   svg:`<path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/>` },
+            { id:'snowflake', kw:['snowflake','snow','winter','cold','freeze','ice','crystal'],            svg:`<line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="M20 16l-4-4 4-4"/><path d="M4 8l4 4-4 4"/><path d="M16 4l-4 4-4-4"/><path d="M8 20l4-4 4 4"/>` },
+            // people & emotion
+            { id:'user',      kw:['user','person','profile','account','member','human','avatar','me','individual'], svg:`<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>` },
+            { id:'users',     kw:['users','team','group','people','community','members','social','organization','collaboration'], svg:`<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>` },
+            { id:'heart',     kw:['heart','love','like','favorite','care','health','romance','wellness','passion','dating'], svg:`<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>` },
+            { id:'smile',     kw:['smile','happy','emoji','face','positive','feedback','satisfaction','emotion','good'], svg:`<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>` },
+            // security
+            { id:'shield',    kw:['shield','security','protect','safe','guard','privacy','defense','secure','safety'], svg:`<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>` },
+            { id:'lock',      kw:['lock','locked','secure','password','private','auth','vault','encrypt','confidential'], svg:`<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>` },
+            { id:'key',       kw:['key','access','unlock','password','login','auth','api','secret','credentials','token'], svg:`<circle cx="7" cy="17" r="5"/><path d="M12 17h10"/><path d="M18 15v4"/>` },
+            { id:'eye',       kw:['eye','view','visible','see','watch','preview','vision','observe','monitor','show'], svg:`<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>` },
+            // navigation & UI
+            { id:'home',      kw:['home','house','property','residence','real estate','apartment','dashboard','main'], svg:`<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>` },
+            { id:'search',    kw:['search','find','lookup','discover','explore','magnify','query','seek','look'], svg:`<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>` },
+            { id:'bell',      kw:['bell','notification','alert','alarm','reminder','ping','notify','badge'], svg:`<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>` },
+            { id:'settings',  kw:['settings','configuration','preferences','options','gear','customize','admin','config','controls'], svg:`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` },
+            { id:'filter',    kw:['filter','sort','refine','narrow','funnel','organize'],                  svg:`<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>` },
+            { id:'layers',    kw:['layers','stack','depth','design','figma','layout','ui','levels','slides'], svg:`<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>` },
+            { id:'compass',   kw:['compass','direction','navigate','explore','wayfinding','orient','guide','map'], svg:`<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>` },
+            { id:'target',    kw:['target','goal','aim','focus','objective','bullseye','kpi','metric','conversion'], svg:`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>` },
+            { id:'flag',      kw:['flag','milestone','goal','mark','country','achievement','report'],      svg:`<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>` },
+            // communication
+            { id:'mail',      kw:['mail','email','message','inbox','envelope','letter','contact','newsletter'], svg:`<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>` },
+            { id:'phone',     kw:['phone','call','contact','mobile','telephone','ring','support','helpdesk'], svg:`<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.96 2.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>` },
+            { id:'send',      kw:['send','submit','share','deliver','message','transmit','post','publish'], svg:`<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>` },
+            { id:'share',     kw:['share','social','distribute','spread','viral','connect','network'],     svg:`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>` },
+            { id:'link',      kw:['link','url','connect','chain','reference','hyperlink','href','permalink'], svg:`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>` },
+            // media
+            { id:'camera',    kw:['camera','photo','picture','photography','capture','shoot','lens','selfie'], svg:`<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>` },
+            { id:'music',     kw:['music','song','audio','sound','melody','note','playlist','beat','headphone','listen'], svg:`<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>` },
+            { id:'video',     kw:['video','movie','film','watch','stream','play','record','media','youtube'], svg:`<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>` },
+            // travel & tech
+            { id:'globe',     kw:['globe','world','earth','international','global','web','internet','network','worldwide','language'], svg:`<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>` },
+            { id:'map-pin',   kw:['location','pin','map','place','gps','navigation','address','where','find','visit'], svg:`<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>` },
+            { id:'rocket',    kw:['rocket','launch','startup','space','boost','fast','ship','product','deploy','speed'], svg:`<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>` },
+            // power & energy
+            { id:'zap',       kw:['zap','lightning','bolt','power','energy','fast','speed','electric','flash','charge','instant'], svg:`<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>` },
+            { id:'fire',      kw:['fire','flame','hot','trending','popular','heat','burn','passion','viral','intense'], svg:`<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>` },
+            { id:'leaf',      kw:['leaf','plant','nature','eco','green','organic','environment','sustainable','grow'], svg:`<path d="M17 8C8 10 5.9 16.17 3.82 19.34c.66 1.01 1.82 1.66 3.18 1.66 2.5 0 7-3.5 11-8V8z"/><path d="M3.82 19.34L3 21"/>` },
+            { id:'anchor',    kw:['anchor','maritime','stable','navy','boat','ship','sea','ocean','fixed'], svg:`<circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>` },
+            // tech & dev
+            { id:'code',      kw:['code','programming','developer','software','tech','api','engineer','coding','dev','syntax'], svg:`<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>` },
+            { id:'terminal',  kw:['terminal','command','console','cli','bash','shell','programming','dev','ops'], svg:`<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>` },
+            { id:'database',  kw:['database','data','sql','backend','storage','table','records','postgres','mysql','db'], svg:`<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>` },
+            { id:'server',    kw:['server','hosting','backend','infrastructure','api','deploy','node','compute'], svg:`<rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>` },
+            { id:'cpu',       kw:['cpu','processor','chip','hardware','ai','compute','machine learning','tech','silicon'], svg:`<rect x="9" y="9" width="6" height="6"/><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="9" y1="2" x2="9" y2="6"/><line x1="15" y1="2" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="22"/><line x1="15" y1="18" x2="15" y2="22"/><line x1="2" y1="9" x2="6" y2="9"/><line x1="2" y1="15" x2="6" y2="15"/><line x1="18" y1="9" x2="22" y2="9"/><line x1="18" y1="15" x2="22" y2="15"/>` },
+            { id:'wifi',      kw:['wifi','wireless','internet','connection','network','signal','online','connected','router'], svg:`<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>` },
+            { id:'lightbulb', kw:['idea','lightbulb','creative','innovation','inspiration','bright','smart','invention','startup'], svg:`<line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>` },
+            { id:'activity',  kw:['activity','health','heartbeat','monitor','live','realtime','pulse','signal','vitals'], svg:`<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>` },
+            // business & finance
+            { id:'chart',     kw:['chart','graph','analytics','stats','data','metrics','dashboard','insights','reporting','bar'], svg:`<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>` },
+            { id:'trending',  kw:['trending','growth','increase','up','analytics','performance','revenue','success','kpi'], svg:`<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>` },
+            { id:'dollar',    kw:['dollar','money','payment','price','cost','revenue','finance','currency','cash','income'], svg:`<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>` },
+            { id:'credit-card',kw:['payment','card','checkout','billing','subscription','purchase','pay','stripe','credit'], svg:`<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>` },
+            { id:'briefcase', kw:['briefcase','business','work','job','career','professional','office','portfolio','company'], svg:`<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>` },
+            { id:'award',     kw:['award','trophy','medal','winner','achievement','prize','champion','rank','honor','badge'], svg:`<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>` },
+            { id:'building',  kw:['building','office','company','business','headquarters','corporate','skyscraper'], svg:`<rect x="4" y="2" width="16" height="20" rx="1"/><rect x="8" y="6" width="2" height="3"/><rect x="14" y="6" width="2" height="3"/><rect x="8" y="12" width="2" height="3"/><rect x="14" y="12" width="2" height="3"/><path d="M9 22v-5h6v5"/>` },
+            // shopping & files
+            { id:'shopping-cart',kw:['shopping','cart','buy','purchase','ecommerce','store','checkout','order','basket'], svg:`<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>` },
+            { id:'gift',      kw:['gift','present','reward','surprise','birthday','prize','bonus','giveaway'], svg:`<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>` },
+            { id:'tag',       kw:['tag','label','category','price','product','badge','classification','sku'], svg:`<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>` },
+            { id:'folder',    kw:['folder','directory','organize','files','project','storage','archive','workspace'], svg:`<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>` },
+            { id:'file',      kw:['file','document','text','page','attachment','paper','doc','pdf','report'], svg:`<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>` },
+            { id:'download',  kw:['download','export','save','get','fetch','pull','receive','install'],   svg:`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>` },
+            { id:'upload',    kw:['upload','import','push','publish','deploy','submit','post','release'], svg:`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>` },
+            { id:'bookmark',  kw:['bookmark','save','saved','reading','collection','library','later','watchlist'], svg:`<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>` },
+            { id:'package',   kw:['package','box','delivery','product','shipping','order','parcel'],     svg:`<line x1="16.5" y1="9.4" x2="7.55" y2="4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>` },
+            // design & creative
+            { id:'palette',   kw:['palette','color','design','art','creative','theme','brand','visual','styling'], svg:`<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.1 0 2-.9 2-2v-.5c0-.28-.11-.53-.3-.71a.995.995 0 0 1 0-1.58c.19-.18.3-.43.3-.71V16c0-1.1.9-2 2-2h1.5c2.76 0 4.5-2.24 4.5-5 0-4.42-4.03-8-9-8z"/>` },
+            { id:'edit',      kw:['edit','modify','update','change','write','compose','pencil','revise','create'], svg:`<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>` },
+            // food & lifestyle
+            { id:'coffee',    kw:['coffee','drink','cafe','break','morning','beverage','cup','mug','latte','espresso','tea'], svg:`<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>` },
+            // misc
+            { id:'star',      kw:['star','rating','favorite','award','rank','quality','featured','popular','best','review'], svg:`<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>` },
+            { id:'diamond',   kw:['diamond','gem','precious','luxury','premium','crystal','jewel','exclusive','rare'], svg:`<path d="M6 3h12l4 6-10 13L2 9l4-6z"/><path d="M11 3L8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>` },
+            { id:'trash',     kw:['delete','remove','trash','discard','bin','clear','destroy','erase'],   svg:`<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>` },
+            { id:'printer',   kw:['print','printer','paper','document','output','publish','fax'],         svg:`<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>` },
+        ];
+
+        const COLORS = ['#6366f1','#a855f7','#06b6d4','#10b981','#f43f5e','#f59e0b'];
+        const FALLBACK_IDS = ['star','zap','shield','rocket'];
+
         function generateSVGsFromPrompt(prompt) {
-            const svgs = [];
+            const words = prompt.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 1);
 
-            if (prompt.includes('moon')) {
-                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="35" fill="#e2e8f0"/><circle cx="35" cy="35" r="28" fill="#0f172a"/></svg>`);
-            }
-            if (prompt.includes('heart') || prompt.includes('love')) {
-                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="#ef4444" xmlns="http://www.w3.org/2000/svg"><path d="M50 85 C25 60 5 45 5 25 C5 10 18 2 32 2 C42 2 50 12 50 20 C50 12 58 2 68 2 C82 2 95 10 95 25 C95 45 75 60 50 85Z"/></svg>`);
-            }
-            if (prompt.includes('shield')) {
-                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 10 L80 25 L80 55 C80 75 65 85 50 90 C35 85 20 75 20 55 L20 25 L50 10Z" fill="#6366f1" stroke="#e2e8f0" stroke-width="8"/></svg>`);
-            }
-            if (prompt.includes('star')) {
-                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="#eab308" xmlns="http://www.w3.org/2000/svg"><path d="M50 10 L62 38 L92 38 L68 58 L80 86 L50 68 L20 86 L32 58 L8 38 L38 38 L50 10Z"/></svg>`);
+            const scored = ICON_DB.map(icon => {
+                let score = 0;
+                words.forEach(word => {
+                    icon.kw.forEach(k => {
+                        if (k === word) score += 3;
+                        else if (k.includes(word) || word.includes(k)) score += 1;
+                    });
+                });
+                return { ...icon, score };
+            }).sort((a, b) => b.score - a.score);
+
+            const top = scored.filter(x => x.score > 0).slice(0, 4);
+
+            // pad with fallbacks if fewer than 4 matched
+            if (top.length < 4) {
+                FALLBACK_IDS.forEach(id => {
+                    if (top.length >= 4) return;
+                    const icon = ICON_DB.find(x => x.id === id);
+                    if (icon && !top.find(x => x.id === id)) top.push(icon);
+                });
             }
 
-            // Always add a few generic high-quality icons
-            svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="60" height="60" rx="12" fill="#10b981"/><text x="50" y="68" font-size="42" text-anchor="middle" fill="white">🛡️</text></svg>`);
-            svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="35" fill="#ec4899"/><text x="50" y="68" font-size="45" text-anchor="middle" fill="white">❤️</text></svg>`);
-
-            return svgs.slice(0, 6); // limit to 6 nice results
+            return top.map((icon, i) => {
+                const color = COLORS[i % COLORS.length];
+                return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="16" fill="${color}"/><g transform="translate(26,26) scale(2)" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icon.svg}</g></svg>`;
+            });
         }
 
     // ─── INIT ────────────────────────────────────────────────────────────────────
