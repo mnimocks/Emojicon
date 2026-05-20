@@ -790,10 +790,10 @@ if (error) {
             const card = document.createElement('div');
             card.className = 'icon-card bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-col items-center cursor-pointer group relative';
             const img = document.createElement('img');
-            img.src = emojiToTwemojiUrl(item.emoji);
             img.alt = item.emoji;
             img.width = 40;
             img.height = 40;
+            img.loading = 'lazy';
             img.onerror = function() {
                 const span = document.createElement('span');
                 span.textContent = item.emoji;
@@ -801,6 +801,7 @@ if (error) {
                 span.style.lineHeight = '1';
                 this.replaceWith(span);
             };
+            img.src = emojiToTwemojiUrl(item.emoji);
 
             const emojiDiv = document.createElement('div');
             emojiDiv.className = 'emoji mb-3';
