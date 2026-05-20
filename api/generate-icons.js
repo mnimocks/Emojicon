@@ -36,7 +36,7 @@ Return ONLY valid JSON with this exact structure, no other text:
 
 Rules:
 - "paths" contains only SVG path/circle/line/polygon/polyline/rect elements (no svg wrapper, no script)
-- Icons use a 24x24 viewBox coordinate system
+- Icons use a 24x24 viewBox coordinate system. The visual content MUST be centered around (12,12) and fill roughly x=2..22, y=2..22
 - Clean, minimal, single-stroke Lucide style
 - No fill or stroke attributes on elements — they are applied externally
 - Make each icon a distinct interpretation of the theme`,
@@ -54,7 +54,7 @@ Rules:
     const svgs = icons.slice(0, 4).map((icon, i) => {
       const color = COLORS[i % COLORS.length];
       const paths = (icon.paths || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\bon\w+="[^"]*"/gi, '');
-      return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="16" fill="${color}"/><svg x="12" y="12" width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" overflow="visible">${paths}</svg></svg>`;
+      return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="16" fill="${color}"/><g transform="translate(50,50) scale(3) translate(-12,-12)" fill="none" stroke="white" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
     });
 
     res.status(200).json({ svgs });
