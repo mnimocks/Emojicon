@@ -242,110 +242,33 @@
     let toastTimer = null;
 
     // ─── DATA ────────────────────────────────────────────────────────────────────
-    const emojiData = [
-        {emoji:"😀",name:"Grinning Face",category:"smileys"},
-        {emoji:"😃",name:"Grinning Big Eyes",category:"smileys"},
-        {emoji:"😄",name:"Smiling Eyes",category:"smileys"},
-        {emoji:"😁",name:"Beaming Face",category:"smileys"},
-        {emoji:"😆",name:"Squinting Face",category:"smileys"},
-        {emoji:"😅",name:"Sweat Smile",category:"smileys"},
-        {emoji:"😂",name:"Tears of Joy",category:"smileys"},
-        {emoji:"🤣",name:"ROTFL",category:"smileys"},
-        {emoji:"🥰",name:"Smiling Hearts",category:"smileys"},
-        {emoji:"😍",name:"Heart Eyes",category:"smileys"},
-        {emoji:"🤩",name:"Star-Struck",category:"smileys"},
-        {emoji:"😘",name:"Face Blowing Kiss",category:"smileys"},
-        {emoji:"😊",name:"Smiling Eyes",category:"smileys"},
-        {emoji:"😇",name:"Halo Face",category:"smileys"},
-        {emoji:"🥹",name:"Holding Back Tears",category:"smileys"},
-        {emoji:"😉",name:"Winking Face",category:"smileys"},
-        {emoji:"😌",name:"Relieved Face",category:"smileys"},
-        {emoji:"😏",name:"Smirking Face",category:"smileys"},
-        {emoji:"😒",name:"Unamused Face",category:"smileys"},
-        {emoji:"😞",name:"Disappointed Face",category:"smileys"},
-        {emoji:"😔",name:"Pensive Face",category:"smileys"},
-        {emoji:"😟",name:"Worried Face",category:"smileys"},
-        {emoji:"🙁",name:"Slight Frown",category:"smileys"},
-        {emoji:"😣",name:"Persevering Face",category:"smileys"},
-        {emoji:"😖",name:"Confounded Face",category:"smileys"},
-        {emoji:"😫",name:"Tired Face",category:"smileys"},
-        {emoji:"😩",name:"Weary Face",category:"smileys"},
-        {emoji:"🥺",name:"Pleading Face",category:"smileys"},
-        {emoji:"😢",name:"Crying Face",category:"smileys"},
-        {emoji:"😭",name:"Loudly Crying",category:"smileys"},
-        {emoji:"😤",name:"Steam From Nose",category:"smileys"},
-        {emoji:"😠",name:"Angry Face",category:"smileys"},
-        {emoji:"😡",name:"Pouting Face",category:"smileys"},
-        {emoji:"🤬",name:"Symbols on Mouth",category:"smileys"},
-        {emoji:"🤯",name:"Exploding Head",category:"smileys"},
-        {emoji:"😳",name:"Flushed Face",category:"smileys"},
-        {emoji:"🥵",name:"Hot Face",category:"smileys"},
-        {emoji:"🥶",name:"Cold Face",category:"smileys"},
-        {emoji:"😱",name:"Screaming Fear",category:"smileys"},
-        {emoji:"😨",name:"Fearful Face",category:"smileys"},
-        {emoji:"😰",name:"Anxious Sweat",category:"smileys"},
-        {emoji:"🤗",name:"Hugging Face",category:"smileys"},
-        {emoji:"🤔",name:"Thinking Face",category:"smileys"},
-        {emoji:"🫡",name:"Saluting Face",category:"smileys"},
-        {emoji:"🤨",name:"Raised Eyebrow",category:"smileys"},
-        {emoji:"😐",name:"Neutral Face",category:"smileys"},
-        {emoji:"😑",name:"Expressionless",category:"smileys"},
-        {emoji:"🙄",name:"Rolling Eyes",category:"smileys"},
-        {emoji:"😬",name:"Grimacing Face",category:"smileys"},
-        {emoji:"🤥",name:"Lying Face",category:"smileys"},
-        {emoji:"😪",name:"Sleepy Face",category:"smileys"},
-        {emoji:"🤤",name:"Drooling Face",category:"smileys"},
-        {emoji:"😴",name:"Sleeping Face",category:"smileys"},
-        {emoji:"🐶",name:"Dog Face",category:"animals"},
-        {emoji:"🐱",name:"Cat Face",category:"animals"},
-        {emoji:"🐭",name:"Mouse Face",category:"animals"},
-        {emoji:"🐹",name:"Hamster",category:"animals"},
-        {emoji:"🐰",name:"Rabbit Face",category:"animals"},
-        {emoji:"🦊",name:"Fox",category:"animals"},
-        {emoji:"🐻",name:"Bear",category:"animals"},
-        {emoji:"🐼",name:"Panda",category:"animals"},
-        {emoji:"🐨",name:"Koala",category:"animals"},
-        {emoji:"🐯",name:"Tiger Face",category:"animals"},
-        {emoji:"🦁",name:"Lion",category:"animals"},
-        {emoji:"🐮",name:"Cow Face",category:"animals"},
-        {emoji:"🐷",name:"Pig Face",category:"animals"},
-        {emoji:"🐸",name:"Frog",category:"animals"},
-        {emoji:"🐵",name:"Monkey Face",category:"animals"},
-        {emoji:"🦄",name:"Unicorn",category:"animals"},
-        {emoji:"🦋",name:"Butterfly",category:"animals"},
-        {emoji:"🐢",name:"Turtle",category:"animals"},
-        {emoji:"🦈",name:"Shark",category:"animals"},
-        {emoji:"🐙",name:"Octopus",category:"animals"},
-        {emoji:"🍎",name:"Red Apple",category:"food"},
-        {emoji:"🍌",name:"Banana",category:"food"},
-        {emoji:"🍉",name:"Watermelon",category:"food"},
-        {emoji:"🍇",name:"Grapes",category:"food"},
-        {emoji:"🍓",name:"Strawberry",category:"food"},
-        {emoji:"🥑",name:"Avocado",category:"food"},
-        {emoji:"🍔",name:"Hamburger",category:"food"},
-        {emoji:"🍟",name:"French Fries",category:"food"},
-        {emoji:"🍕",name:"Pizza",category:"food"},
-        {emoji:"🌮",name:"Taco",category:"food"},
-        {emoji:"🍣",name:"Sushi",category:"food"},
-        {emoji:"🍦",name:"Ice Cream",category:"food"},
-        {emoji:"🍩",name:"Doughnut",category:"food"},
-        {emoji:"🍪",name:"Cookie",category:"food"},
-        {emoji:"☕",name:"Hot Beverage",category:"food"},
-        {emoji:"🍺",name:"Beer Mug",category:"food"},
-        {emoji:"🚀",name:"Rocket",category:"travel"},
-        {emoji:"✈️",name:"Airplane",category:"travel"},
-        {emoji:"🚗",name:"Automobile",category:"travel"},
-        {emoji:"🏠",name:"House",category:"objects"},
-        {emoji:"💻",name:"Laptop",category:"objects"},
-        {emoji:"📱",name:"Mobile Phone",category:"objects"},
-        {emoji:"📷",name:"Camera",category:"objects"},
-        {emoji:"🎉",name:"Party Popper",category:"activities"},
-        {emoji:"🎁",name:"Wrapped Gift",category:"activities"},
-        {emoji:"❤️",name:"Red Heart",category:"symbols"},
-        {emoji:"🔥",name:"Fire",category:"symbols"},
-        {emoji:"⭐",name:"Star",category:"symbols"},
-        {emoji:"✅",name:"Check Mark",category:"symbols"}
-    ];
+    let emojiData = [];
+
+    async function loadEmojiData() {
+        const GROUP_MAP = {
+            'Smileys & Emotion': 'smileys',
+            'People & Body':     'people',
+            'Animals & Nature':  'animals',
+            'Food & Drink':      'food',
+            'Travel & Places':   'travel',
+            'Activities':        'activities',
+            'Objects':           'objects',
+            'Symbols':           'symbols',
+            'Flags':             'flags',
+        };
+        const toTitle = s => s.replace(/\b\w/g, c => c.toUpperCase());
+        try {
+            const res = await fetch('https://unpkg.com/unicode-emoji-json@0.4.0/data-by-group.json');
+            const groups = await res.json();
+            emojiData = [];
+            for (const [group, emojis] of Object.entries(groups)) {
+                const category = GROUP_MAP[group] || group.toLowerCase();
+                emojis.forEach(e => emojiData.push({ emoji: e.emoji, name: toTitle(e.name), category }));
+            }
+        } catch (err) {
+            console.warn('Failed to load emoji data:', err);
+        }
+    }
 
     const iconData = [
         {class:"fa-solid fa-home",name:"Home"},
@@ -1040,7 +963,7 @@ if (error) {
         }
 
     // ─── INIT ────────────────────────────────────────────────────────────────────
-    window.onload = function() {
+    window.onload = async function() {
         const params = new URLSearchParams(window.location.search);
         if (params.get('payment') === 'success') {
             sessionStorage.setItem('paymentSuccess', '1');
@@ -1048,8 +971,9 @@ if (error) {
         } else if (params.get('payment') === 'cancelled') {
             window.history.replaceState({}, '', '/');
         }
-        initSupabase();
         loadFavoritesFromLocal();
+        await loadEmojiData();
+        initSupabase();
         renderAll();
     };
     </script>
