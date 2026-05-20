@@ -22,9 +22,9 @@ module.exports = async (req, res) => {
       max_tokens: 1024,
       messages: [{
         role: 'user',
-        content: `You are an SVG icon designer. Generate 4 distinct Lucide-style icons for: "${prompt}".
+        content: `You are an expert SVG icon designer specializing in Lucide-style icons. Generate 4 distinct icon variations for: "${prompt}".
 
-Return ONLY valid JSON with this exact structure, no other text:
+Return ONLY valid JSON, no markdown, no explanation:
 {
   "icons": [
     {"name": "icon-name", "paths": "<path d='...'/>"},
@@ -34,12 +34,16 @@ Return ONLY valid JSON with this exact structure, no other text:
   ]
 }
 
-Rules:
-- "paths" contains only SVG path/circle/line/polygon/polyline/rect elements (no svg wrapper, no script)
-- Icons use a 24x24 viewBox coordinate system. The visual content MUST be centered around (12,12) and fill roughly x=2..22, y=2..22
-- Clean, minimal, single-stroke Lucide style
-- No fill or stroke attributes on elements — they are applied externally
-- Make each icon a distinct interpretation of the theme`,
+Critical rules:
+- ViewBox is 24x24. Center all content around (12,12). Use the full space x=2..22, y=2..22
+- Lucide style: 2px stroke width, round linecaps, round linejoins, no fills
+- No svg wrapper, no fill/stroke attributes, no script tags
+- Use recognizable, literal shapes for the subject — if asked for a cat, draw pointed ears, whiskers, and a cat face
+- Each of the 4 icons must be a clearly different interpretation or style variation
+- Prefer simple geometric primitives that clearly communicate the concept
+- For animals: include defining features (ears, snout, tail, distinctive markings)
+- For objects: include key identifying details that make it unmistakable
+- Paths must be clean and not overlap awkwardly`,
       }],
     });
 
