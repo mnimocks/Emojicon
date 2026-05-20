@@ -821,6 +821,22 @@ if (error) {
             card.appendChild(heart);
             card.onclick = () => copyToClipboard(item.emoji, item.name);
             container.appendChild(card);
+
+            img.addEventListener('error', function() {
+                const span = document.createElement('span');
+                span.textContent = emojiChar;
+                span.style.fontSize = '2.5rem';
+                span.style.lineHeight = '1';
+                if (this.parentNode) this.replaceWith(span);
+            }, { once: true });
+
+            if (img.complete && img.naturalWidth === 0) {
+                const span = document.createElement('span');
+                span.textContent = emojiChar;
+                span.style.fontSize = '2.5rem';
+                span.style.lineHeight = '1';
+                img.replaceWith(span);
+            }
         });
     }
 
