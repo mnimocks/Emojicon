@@ -309,6 +309,7 @@
             const groups = await res.json();
             emojiData = [];
             for (const [group, emojis] of Object.entries(groups)) {
+                if (group === 'Flags') continue;
                 const category = GROUP_MAP[group] || group.toLowerCase();
                 emojis.forEach(e => emojiData.push({ emoji: e.emoji, name: toTitle(e.name), category }));
             }
