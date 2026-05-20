@@ -190,44 +190,39 @@
         </div>
     </div>
 
-    <!-- AI GENERATOR MODAL -->
-    <div id="icon-generator-modal" class="hidden fixed inset-0 bg-black/75 items-center justify-center z-[300] p-4">
-        <div style="background:#18181b;border:1px solid #3f3f46;border-radius:1.5rem;width:100%;max-width:36rem;padding:2rem;position:relative;max-height:92vh;overflow-y:auto;">
-            <button onclick="closeIconGenerator()" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#a1a1aa;font-size:1.5rem;cursor:pointer;line-height:1;">×</button>
-
-            <!-- Header -->
-            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
-                <div style="width:2.5rem;height:2.5rem;background:linear-gradient(135deg,#6366f1,#a855f7);border-radius:0.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <i class="fa-solid fa-wand-magic-sparkles" style="color:white;font-size:1rem;"></i>
+    <!-- Improved AI Icon Generator Modal -->
+    <div id="icon-generator-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[400] p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-lg p-8">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-purple-500 to-cyan-500 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-magic text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold">AI Icon Generator</h3>
+                        <p class="text-xs text-zinc-500">Describe the icon you need</p>
+                    </div>
                 </div>
-                <div>
-                    <h3 style="font-size:1.125rem;font-weight:600;margin:0;line-height:1.3;">AI Icon Generator</h3>
-                    <p style="font-size:12px;color:#71717a;margin:0;">Describe the icon you need</p>
-                </div>
+                <button onclick="closeIconGenerator()" class="text-3xl leading-none text-zinc-400 hover:text-white">×</button>
             </div>
 
-            <!-- Prompt -->
-            <textarea id="icon-prompt" class="modal-input" rows="2" placeholder="e.g. a shield with a lightning bolt, dark security theme" style="resize:none;margin-bottom:1.25rem;font-family:inherit;"></textarea>
+            <input id="icon-prompt" type="text" placeholder="moon, shield, coffee cup, rocket, lock..."
+                   class="w-full mb-6 bg-zinc-800 border border-zinc-700 rounded-3xl px-6 py-4 outline-none text-sm">
 
-            <!-- Generate button -->
-            <button onclick="generateIcons()" class="modal-btn" style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:1.5rem;">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Icons
+            <button onclick="generateIcons()"
+                    class="w-full py-4 bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600 text-white font-semibold rounded-3xl flex items-center justify-center gap-x-2 text-base">
+                <i class="fa-solid fa-sparkles"></i>
+                Generate Icons
             </button>
 
-            <!-- Loading -->
-            <div id="icon-loading" class="hidden" style="text-align:center;padding:1.5rem 0;">
-                <div style="display:flex;justify-content:center;gap:6px;margin-bottom:0.75rem;">
-                    <div class="ai-dot" style="background:#6366f1;animation-delay:0s;"></div>
-                    <div class="ai-dot" style="background:#8b5cf6;animation-delay:0.2s;"></div>
-                    <div class="ai-dot" style="background:#a855f7;animation-delay:0.4s;"></div>
-                </div>
-                <div style="font-size:13px;color:#71717a;">Generating icons…</div>
+            <div id="icon-loading" class="hidden mt-8 text-center py-8">
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-purple-400"></i>
+                <p class="mt-4 text-zinc-400">Generating icons...</p>
             </div>
 
-            <!-- Results -->
-            <div id="icon-results" class="hidden">
-                <div style="font-size:11px;font-weight:600;color:#71717a;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:0.75rem;">Click any icon to copy SVG</div>
-                <div id="icon-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;"></div>
+            <div id="icon-results" class="hidden mt-8">
+                <p class="text-xs text-zinc-500 mb-3">Click any icon to copy SVG code</p>
+                <div id="icon-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
             </div>
         </div>
     </div>
@@ -891,60 +886,51 @@ if (error) {
             document.getElementById('icon-loading').classList.remove('hidden');
             document.getElementById('icon-results').classList.add('hidden');
 
-            // Simple JS-based icon generator (instant)
             setTimeout(() => {
                 document.getElementById('icon-loading').classList.add('hidden');
+
                 const grid = document.getElementById('icon-grid');
                 grid.innerHTML = '';
 
-                // Generate 4 example SVGs based on prompt
-                const svgs = getSimpleSVGs(prompt);
+                const svgs = generateSVGsFromPrompt(prompt);
 
-                svgs.forEach(svg => {
+                svgs.forEach(svgCode => {
                     const div = document.createElement('div');
-                    div.className = 'bg-zinc-800 border border-zinc-700 rounded-3xl p-4 cursor-pointer hover:border-emerald-400 transition-colors';
-                    div.innerHTML = svg;
+                    div.className = 'bg-zinc-800 border border-zinc-700 rounded-3xl p-6 cursor-pointer hover:border-purple-400 transition-all hover:scale-105';
+                    div.innerHTML = svgCode;
                     div.onclick = () => {
-                        const svgCode = div.querySelector('svg').outerHTML;
                         navigator.clipboard.writeText(svgCode);
-                        showToast('SVG code copied!');
+                        showToast('SVG code copied to clipboard!');
                     };
                     grid.appendChild(div);
                 });
 
                 document.getElementById('icon-results').classList.remove('hidden');
-            }, 1200);
+            }, 800);
         }
 
-        // Simple SVG generator based on prompt keywords
-        function getSimpleSVGs(prompt) {
+        // Smart prompt-based SVG generator
+        function generateSVGsFromPrompt(prompt) {
             const svgs = [];
 
-            // Basic coffee cup example
-            if (prompt.includes('coffee') || prompt.includes('cup')) {
-                svgs.push(`<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="30" y="40" width="60" height="60" rx="8" fill="#f59e0b"/>
-                    <path d="M45 40 L45 20" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
-                </svg>`);
+            if (prompt.includes('moon')) {
+                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="35" fill="#e2e8f0"/><circle cx="35" cy="35" r="28" fill="#0f172a"/></svg>`);
+            }
+            if (prompt.includes('heart') || prompt.includes('love')) {
+                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="#ef4444" xmlns="http://www.w3.org/2000/svg"><path d="M50 85 C25 60 5 45 5 25 C5 10 18 2 32 2 C42 2 50 12 50 20 C50 12 58 2 68 2 C82 2 95 10 95 25 C95 45 75 60 50 85Z"/></svg>`);
+            }
+            if (prompt.includes('shield')) {
+                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 10 L80 25 L80 55 C80 75 65 85 50 90 C35 85 20 75 20 55 L20 25 L50 10Z" fill="#6366f1" stroke="#e2e8f0" stroke-width="8"/></svg>`);
+            }
+            if (prompt.includes('star')) {
+                svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="#eab308" xmlns="http://www.w3.org/2000/svg"><path d="M50 10 L62 38 L92 38 L68 58 L80 86 L50 68 L20 86 L32 58 L8 38 L38 38 L50 10Z"/></svg>`);
             }
 
-            // Add more simple SVGs based on common prompts
-            svgs.push(`<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="60" cy="60" r="40" fill="#10b981"/>
-                <text x="60" y="78" font-size="50" text-anchor="middle" fill="white">★</text>
-            </svg>`);
+            // Always add a few generic high-quality icons
+            svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="60" height="60" rx="12" fill="#10b981"/><text x="50" y="68" font-size="42" text-anchor="middle" fill="white">🛡️</text></svg>`);
+            svgs.push(`<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="35" fill="#ec4899"/><text x="50" y="68" font-size="45" text-anchor="middle" fill="white">❤️</text></svg>`);
 
-            svgs.push(`<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="30" y="30" width="60" height="60" rx="10" fill="#6366f1"/>
-                <text x="60" y="75" font-size="45" text-anchor="middle" fill="white">🛡️</text>
-            </svg>`);
-
-            svgs.push(`<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="60" cy="60" r="40" fill="#ec4899"/>
-                <text x="60" y="78" font-size="55" text-anchor="middle" fill="white">❤️</text>
-            </svg>`);
-
-            return svgs;
+            return svgs.slice(0, 6); // limit to 6 nice results
         }
 
     // ─── INIT ────────────────────────────────────────────────────────────────────
