@@ -777,7 +777,7 @@ if (error) {
 
     function emojiToTwemojiUrl(emoji) {
         const codepoints = [...emoji]
-            .map(c => c.codePointAt(0).toString(16))
+            .map(c => c.codePointAt(0).toString(16).padStart(4, '0'))
             .filter(cp => cp !== 'fe0f')
             .join('-');
         return `https://cdn.jsdelivr.net/npm/@jdecked/twemoji@15.0.3/assets/svg/${codepoints}.svg`;
