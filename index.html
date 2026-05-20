@@ -494,12 +494,39 @@
     function isFavorited(key) { return favorites.has(key); }
 
     // ─── NAVBAR SEARCH ───────────────────────────────────────────────────────────
+    const SYNONYMS = [
+        ['cash','money','dollar','currency','payment','coin','finance','wallet'],
+        ['happy','smile','joy','grin','laugh','fun'],
+        ['sad','cry','tears','unhappy','frown','weep'],
+        ['angry','mad','rage','furious','frustrated'],
+        ['food','eat','drink','meal','restaurant','cuisine'],
+        ['work','job','office','business','career','professional'],
+        ['travel','trip','vacation','journey','flight','airplane'],
+        ['nature','plant','tree','leaf','earth','environment','eco'],
+        ['secure','lock','shield','safe','protect','privacy','key'],
+        ['fast','speed','quick','zap','lightning','bolt','rocket'],
+        ['love','heart','romance','care','affection','relationship'],
+    ];
+
+    function expandQuery(q) {
+        const terms = new Set([q]);
+        if (q.length < 2) return [...terms];
+        for (const group of SYNONYMS) {
+            if (group.some(t => t.includes(q) || q.includes(t))) {
+                group.forEach(t => terms.add(t));
+            }
+        }
+        return [...terms];
+    }
+
     function handleNavbarSearch(query) {
         const q = query.trim().toLowerCase();
         if (!q) { renderAll(); return; }
-        renderEmojis(emojiData.filter(e => e.name.toLowerCase().includes(q)));
-        renderIcons(iconData.filter(i => i.name.toLowerCase().includes(q)));
-        renderSymbols(symbolData.filter(s => s.name.toLowerCase().includes(q)));
+        const terms = expandQuery(q);
+        const matches = item => terms.some(t => item.name.toLowerCase().includes(t));
+        renderEmojis(emojiData.filter(matches));
+        renderIcons(iconData.filter(matches));
+        renderSymbols(symbolData.filter(matches));
     }
 
     // ─── FAVORITES MODE ──────────────────────────────────────────────────────────
