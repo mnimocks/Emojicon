@@ -54,7 +54,7 @@ Rules:
     const svgs = icons.slice(0, 4).map((icon, i) => {
       const color = COLORS[i % COLORS.length];
       const paths = (icon.paths || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\bon\w+="[^"]*"/gi, '');
-      return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="16" fill="${color}"/><g transform="translate(26,26) scale(2)" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
+      return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="16" fill="${color}"/><svg x="12" y="12" width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" overflow="visible">${paths}</svg></svg>`;
     });
 
     res.status(200).json({ svgs });
