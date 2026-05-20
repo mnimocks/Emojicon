@@ -7,7 +7,6 @@
     <script>window._safeFetch = window.fetch.bind(window);</script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%236366f1'/%3E%3Ctext x='50' y='65' font-size='55' text-anchor='middle' fill='white'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <style>
@@ -776,13 +775,22 @@ if (error) {
     // ─── RENDER ──────────────────────────────────────────────────────────────────
     function renderAll() { renderEmojis(); renderIcons(); renderSymbols(); }
 
+    function emojiToTwemojiUrl(emoji) {
+        const codepoints = [...emoji]
+            .map(c => c.codePointAt(0).toString(16))
+            .filter(cp => cp !== 'fe0f')
+            .join('-');
+        return `https://cdn.jsdelivr.net/npm/twemoji@14.0.2/assets/svg/${codepoints}.svg`;
+    }
+
     function renderEmojis(filtered = null) {
         const container = document.getElementById('emojis-grid');
         container.innerHTML = '';
         (filtered || emojiData).forEach(item => {
             const card = document.createElement('div');
             card.className = 'icon-card bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-col items-center cursor-pointer group relative';
-            card.innerHTML = `<div class="emoji mb-3">${item.emoji}</div><div class="text-xs text-zinc-400 text-center">${item.name}</div>`;
+            const imgUrl = emojiToTwemojiUrl(item.emoji);
+            card.innerHTML = `<div class="emoji mb-3"><img src="${imgUrl}" alt="${item.emoji}" width="40" height="40" onerror="this.replaceWith(document.createTextNode('${item.emoji}'))"></div><div class="text-xs text-zinc-400 text-center">${item.name}</div>`;
             const heart = document.createElement('div');
             heart.className = `heart-btn${isFavorited(item.emoji) ? ' favorited' : ''}`;
             heart.innerHTML = '<i class="fa-solid fa-heart text-xs"></i>';
@@ -791,9 +799,6 @@ if (error) {
             card.onclick = () => copyToClipboard(item.emoji, item.name);
             container.appendChild(card);
         });
-        if (window.twemoji) {
-            twemoji.parse(container, { folder: 'svg', ext: '.svg', base: 'https://cdn.jsdelivr.net/npm/twemoji@14.0.2/assets/' });
-        }
     }
 
     function renderIcons(filtered = null) {
