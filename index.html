@@ -879,22 +879,27 @@ if (error) {
             document.getElementById('icon-loading').classList.add('hidden');
         }
 
-        function generateIcons() {
-            const prompt = document.getElementById('icon-prompt').value.trim().toLowerCase();
+        async function generateIcons() {
+            const prompt = document.getElementById('icon-prompt').value.trim();
             if (!prompt) return;
 
             document.getElementById('icon-loading').classList.remove('hidden');
             document.getElementById('icon-results').classList.add('hidden');
 
-            setTimeout(() => {
-                document.getElementById('icon-loading').classList.add('hidden');
+            try {
+                const res = await fetch('/api/generate-icons', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt }),
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to generate icons');
 
                 const grid = document.getElementById('icon-grid');
                 grid.innerHTML = '';
 
-                const svgs = generateSVGsFromPrompt(prompt);
-
-                svgs.forEach(svgCode => {
+                data.svgs.forEach(svgCode => {
                     const div = document.createElement('div');
                     div.className = 'bg-zinc-800 border border-zinc-700 rounded-3xl p-6 cursor-pointer hover:border-purple-400 transition-all hover:scale-105';
                     div.innerHTML = svgCode;
@@ -906,7 +911,11 @@ if (error) {
                 });
 
                 document.getElementById('icon-results').classList.remove('hidden');
-            }, 800);
+            } catch (err) {
+                showToast('Failed to generate icons: ' + err.message, 'error');
+            } finally {
+                document.getElementById('icon-loading').classList.add('hidden');
+            }
         }
 
         // Icon library: 55 icons, each with Lucide-style 24×24 SVG paths and keyword arrays
