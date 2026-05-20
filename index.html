@@ -789,8 +789,29 @@ if (error) {
         (filtered || emojiData).forEach(item => {
             const card = document.createElement('div');
             card.className = 'icon-card bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-col items-center cursor-pointer group relative';
-            const imgUrl = emojiToTwemojiUrl(item.emoji);
-            card.innerHTML = `<div class="emoji mb-3"><img src="${imgUrl}" alt="${item.emoji}" width="40" height="40" onerror="this.replaceWith(document.createTextNode('${item.emoji}'))"></div><div class="text-xs text-zinc-400 text-center">${item.name}</div>`;
+            const img = document.createElement('img');
+            img.src = emojiToTwemojiUrl(item.emoji);
+            img.alt = item.emoji;
+            img.width = 40;
+            img.height = 40;
+            img.onerror = function() {
+                const span = document.createElement('span');
+                span.textContent = item.emoji;
+                span.style.fontSize = '2.5rem';
+                span.style.lineHeight = '1';
+                this.replaceWith(span);
+            };
+
+            const emojiDiv = document.createElement('div');
+            emojiDiv.className = 'emoji mb-3';
+            emojiDiv.appendChild(img);
+
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'text-xs text-zinc-400 text-center';
+            nameDiv.textContent = item.name;
+
+            card.appendChild(emojiDiv);
+            card.appendChild(nameDiv);
             const heart = document.createElement('div');
             heart.className = `heart-btn${isFavorited(item.emoji) ? ' favorited' : ''}`;
             heart.innerHTML = '<i class="fa-solid fa-heart text-xs"></i>';
