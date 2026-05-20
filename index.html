@@ -72,6 +72,9 @@
                 <button onclick="openIconGenerator()" id="ai-gen-open-btn" class="px-5 py-2.5 text-sm font-semibold rounded-3xl flex items-center gap-x-2 transition-all" style="background:linear-gradient(135deg,#6366f1,#a855f7);color:white;">
                     <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Generate</span>
                 </button>
+                <button onclick="openEmojiGenerator()" id="ai-emoji-open-btn" class="px-5 py-2.5 text-sm font-semibold rounded-3xl flex items-center gap-x-2 transition-all" style="background:linear-gradient(135deg,#f97316,#ec4899);color:white;">
+                    ✨<span>AI Emoji</span>
+                </button>
                 <button onclick="handleBulkExport()" id="bulk-export-btn" class="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 rounded-3xl flex items-center gap-x-2 transition-all">
                     <i class="fa-solid fa-download"></i><span>Bulk Export</span>
                 </button>
@@ -229,6 +232,45 @@
             <div id="icon-results" class="hidden mt-8">
                 <p class="text-xs text-zinc-500 mb-3">Click any icon to copy SVG code</p>
                 <div id="icon-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Emoji Generator Modal -->
+    <div id="emoji-generator-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[400] p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-lg p-8">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 rounded-2xl flex items-center justify-center text-xl" style="background:linear-gradient(135deg,#f97316,#ec4899);">
+                        ✨
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold">AI Emoji Generator <span class="text-sm font-normal text-zinc-500">(beta)</span></h3>
+                        <p class="text-xs text-zinc-500">Describe the emoji you want</p>
+                        <p class="text-xs text-zinc-600 mt-0.5">Example: a happy cat with big eyes and rosy cheeks</p>
+                    </div>
+                </div>
+                <button onclick="closeEmojiGenerator()" class="text-3xl leading-none text-zinc-400 hover:text-white">×</button>
+            </div>
+
+            <input id="emoji-prompt" type="text" placeholder="happy sun, cool robot, sleepy panda..."
+                   class="w-full mb-6 bg-zinc-800 border border-zinc-700 rounded-3xl px-6 py-4 outline-none text-sm"
+                   onkeydown="if(event.key==='Enter') generateEmojis()">
+
+            <button onclick="generateEmojis()"
+                    class="w-full py-4 text-white font-semibold rounded-3xl flex items-center justify-center gap-x-2 text-base transition-all hover:opacity-90"
+                    style="background:linear-gradient(135deg,#f97316,#ec4899);">
+                ✨ Generate Emojis
+            </button>
+
+            <div id="emoji-loading" class="hidden mt-8 text-center py-8">
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-orange-400"></i>
+                <p class="mt-4 text-zinc-400">Generating emojis...</p>
+            </div>
+
+            <div id="emoji-results" class="hidden mt-8">
+                <p class="text-xs text-zinc-500 mb-3">Click any emoji to copy SVG code</p>
+                <div id="emoji-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
             </div>
         </div>
     </div>
@@ -1002,6 +1044,64 @@ if (error) {
                 return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="16" fill="${color}"/><g transform="translate(26,26) scale(2)" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icon.svg}</g></svg>`;
             });
         }
+
+    // ─── AI EMOJI GENERATOR ─────────────────────────────────────────────────────
+    document.getElementById('emoji-generator-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeEmojiGenerator();
+    });
+
+    function openEmojiGenerator() {
+        document.getElementById('emoji-generator-modal').classList.remove('hidden');
+        document.getElementById('emoji-generator-modal').classList.add('flex');
+        document.getElementById('emoji-prompt').focus();
+    }
+
+    function closeEmojiGenerator() {
+        const modal = document.getElementById('emoji-generator-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('emoji-results').classList.add('hidden');
+        document.getElementById('emoji-loading').classList.add('hidden');
+    }
+
+    async function generateEmojis() {
+        const prompt = document.getElementById('emoji-prompt').value.trim();
+        if (!prompt) return;
+
+        document.getElementById('emoji-loading').classList.remove('hidden');
+        document.getElementById('emoji-results').classList.add('hidden');
+
+        try {
+            const res = await fetch('/api/generate-emojis', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt }),
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to generate emojis');
+
+            const grid = document.getElementById('emoji-grid');
+            grid.innerHTML = '';
+
+            data.svgs.forEach(svgCode => {
+                const div = document.createElement('div');
+                div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-3xl';
+                div.innerHTML = svgCode;
+                div.onclick = () => {
+                    navigator.clipboard.writeText(svgCode);
+                    showToast('SVG code copied to clipboard!');
+                };
+                grid.appendChild(div);
+            });
+
+            document.getElementById('emoji-results').classList.remove('hidden');
+        } catch (err) {
+            showToast('Failed to generate emojis: ' + err.message, 'error');
+        } finally {
+            document.getElementById('emoji-loading').classList.add('hidden');
+        }
+    }
 
     // ─── INIT ────────────────────────────────────────────────────────────────────
     window.onload = async function() {
