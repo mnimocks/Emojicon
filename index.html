@@ -952,8 +952,6 @@ if (error) {
     }
 
     function openAIGenModal() {
-        if (!currentUser) { showAuthModal(); return; }
-        if (!isPro()) { showProModal(); return; }
         document.getElementById('ai-gen-modal').classList.add('open');
     }
 
