@@ -62,6 +62,10 @@
                 <button onclick="handleAuthButtonClick()" id="login-btn" class="px-5 py-2.5 text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-indigo-500 rounded-3xl flex items-center gap-x-2 transition-all">
                     <i class="fa-solid fa-user"></i><span>Login / Sign Up</span>
                 </button>
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm pointer-events-none"></i>
+                    <input id="navbar-search" type="text" placeholder="Search emojis, icons, symbols…" oninput="handleNavbarSearch(this.value)" class="bg-zinc-800 border border-zinc-700 rounded-3xl pl-9 pr-4 py-2.5 text-sm text-zinc-200 placeholder-zinc-500 outline-none focus:border-indigo-500 transition-colors w-72">
+                </div>
                 <button onclick="toggleFavoritesMode()" id="favorites-toggle" class="w-11 h-11 flex items-center justify-center bg-zinc-900 hover:bg-rose-600/20 border border-zinc-800 hover:border-rose-500 rounded-3xl transition-all group" title="Show favorites">
                     <i class="fa-solid fa-heart text-lg text-rose-400 group-hover:scale-110 transition-transform"></i>
                 </button>
@@ -488,6 +492,15 @@
     }
 
     function isFavorited(key) { return favorites.has(key); }
+
+    // ─── NAVBAR SEARCH ───────────────────────────────────────────────────────────
+    function handleNavbarSearch(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) { renderAll(); return; }
+        renderEmojis(emojiData.filter(e => e.name.toLowerCase().includes(q)));
+        renderIcons(iconData.filter(i => i.name.toLowerCase().includes(q)));
+        renderSymbols(symbolData.filter(s => s.name.toLowerCase().includes(q)));
+    }
 
     // ─── FAVORITES MODE ──────────────────────────────────────────────────────────
     function toggleFavoritesMode() {
