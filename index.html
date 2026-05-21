@@ -8,6 +8,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%236366f1'/%3E%3Ctext x='50' y='65' font-size='55' text-anchor='middle' fill='white'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.0.0/css/flag-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@500;600&display=swap');
@@ -99,6 +100,14 @@
     <div class="max-w-screen-2xl mx-auto px-8 py-12">
         <h2 class="mb-8 flex items-center gap-x-3 text-xl font-semibold"><i class="fa-solid fa-infinity text-violet-400"></i> Unicode Symbols</h2>
         <div id="symbols-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 xl:grid-cols-11 2xl:grid-cols-12 gap-3"></div>
+    </div>
+
+    <!-- US STATE FLAGS SECTION -->
+    <div class="max-w-screen-2xl mx-auto px-8 py-12 bg-zinc-900">
+        <h2 class="mb-8 flex items-center gap-x-3 text-xl font-semibold">
+            <i class="fa-solid fa-flag text-red-400"></i> US State Flags
+        </h2>
+        <div id="state-flags-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 xl:grid-cols-11 2xl:grid-cols-12 gap-3"></div>
     </div>
 
     <!-- Toast -->
@@ -565,12 +574,13 @@
 
     function handleNavbarSearch(query) {
         const q = query.trim().toLowerCase();
-        if (!q) { renderAll(); return; }
+        if (!q) { renderAll(); renderStateFlags(); return; }
         const terms = expandQuery(q);
         const matches = item => terms.some(t => item.name.toLowerCase().includes(t));
         renderEmojis(emojiData.filter(matches));
         renderIcons(iconData.filter(matches));
         renderSymbols(symbolData.filter(matches));
+        renderStateFlags(stateData.filter(matches));
     }
 
     // ─── FAVORITES MODE ──────────────────────────────────────────────────────────
@@ -1175,6 +1185,51 @@ if (error) {
     }
 
     // ─── INIT ────────────────────────────────────────────────────────────────────
+    // ─── US STATE FLAGS ──────────────────────────────────────────────────────────
+    const stateData = [
+        {code:'al',name:'Alabama'},{code:'ak',name:'Alaska'},{code:'az',name:'Arizona'},
+        {code:'ar',name:'Arkansas'},{code:'ca',name:'California'},{code:'co',name:'Colorado'},
+        {code:'ct',name:'Connecticut'},{code:'de',name:'Delaware'},{code:'fl',name:'Florida'},
+        {code:'ga',name:'Georgia'},{code:'hi',name:'Hawaii'},{code:'id',name:'Idaho'},
+        {code:'il',name:'Illinois'},{code:'in',name:'Indiana'},{code:'ia',name:'Iowa'},
+        {code:'ks',name:'Kansas'},{code:'ky',name:'Kentucky'},{code:'la',name:'Louisiana'},
+        {code:'me',name:'Maine'},{code:'md',name:'Maryland'},{code:'ma',name:'Massachusetts'},
+        {code:'mi',name:'Michigan'},{code:'mn',name:'Minnesota'},{code:'ms',name:'Mississippi'},
+        {code:'mo',name:'Missouri'},{code:'mt',name:'Montana'},{code:'ne',name:'Nebraska'},
+        {code:'nv',name:'Nevada'},{code:'nh',name:'New Hampshire'},{code:'nj',name:'New Jersey'},
+        {code:'nm',name:'New Mexico'},{code:'ny',name:'New York'},{code:'nc',name:'North Carolina'},
+        {code:'nd',name:'North Dakota'},{code:'oh',name:'Ohio'},{code:'ok',name:'Oklahoma'},
+        {code:'or',name:'Oregon'},{code:'pa',name:'Pennsylvania'},{code:'ri',name:'Rhode Island'},
+        {code:'sc',name:'South Carolina'},{code:'sd',name:'South Dakota'},{code:'tn',name:'Tennessee'},
+        {code:'tx',name:'Texas'},{code:'ut',name:'Utah'},{code:'vt',name:'Vermont'},
+        {code:'va',name:'Virginia'},{code:'wa',name:'Washington'},{code:'wv',name:'West Virginia'},
+        {code:'wi',name:'Wisconsin'},{code:'wy',name:'Wyoming'},
+    ];
+
+    function renderStateFlags(filtered = null) {
+        const container = document.getElementById('state-flags-grid');
+        if (!container) return;
+        container.innerHTML = '';
+        (filtered || stateData).forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'icon-card bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-col items-center cursor-pointer group relative';
+            const flag = document.createElement('span');
+            flag.className = `fi fi-us-${item.code}`;
+            flag.style.cssText = 'width:2.5rem;height:2rem;display:inline-block;margin-bottom:0.75rem;border-radius:2px;';
+            const name = document.createElement('div');
+            name.className = 'text-xs text-zinc-400 text-center';
+            name.textContent = item.name;
+            card.appendChild(flag);
+            card.appendChild(name);
+            card.onclick = () => {
+                navigator.clipboard.writeText(item.name);
+                showToast(`${item.name} copied!`);
+            };
+            container.appendChild(card);
+        });
+    }
+
+    // ─── INIT ────────────────────────────────────────────────────────────────────
     window.onload = async function() {
         const params = new URLSearchParams(window.location.search);
         if (params.get('payment') === 'success') {
@@ -1187,6 +1242,7 @@ if (error) {
         await loadEmojiData();
         initSupabase();
         renderAll();
+        renderStateFlags();
     };
     </script>
 </body>
