@@ -778,9 +778,21 @@ if (error) {
     function emojiToTwemojiUrl(emoji) {
         const codepoints = [...emoji]
             .map(c => c.codePointAt(0).toString(16).padStart(4, '0'))
-            .filter(cp => cp !== 'fe0f')
-            .join('-');
-        return `https://fonts.gstatic.com/s/e/notoemoji/latest/${codepoints}/emoji.svg`;
+            .filter(cp => cp !== 'fe0f');
+
+        // Check if this is a flag emoji (regional indicators are 1f1e6-1f1ff)
+        const isFlag = codepoints.every(cp => {
+            const val = parseInt(cp, 16);
+            return val >= 0x1f1e6 && val <= 0x1f1ff;
+        });
+
+        if (isFlag) {
+            // Flags use Twemoji on Cloudflare
+            return `https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/${codepoints.join('-')}.svg`;
+        }
+
+        // All other emojis use Noto Emoji
+        return `https://fonts.gstatic.com/s/e/notoemoji/latest/${codepoints.join('_')}/emoji.svg`;
     }
 
     function renderEmojis(filtered = null) {
