@@ -1242,7 +1242,7 @@ if (error) {
         await loadEmojiData();
         initSupabase();
         renderAll();
-        renderStateFlags();
+        setTimeout(() => renderStateFlags(), 100);
     };
     </script>
 </body>
