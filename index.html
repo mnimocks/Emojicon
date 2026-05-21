@@ -780,7 +780,7 @@ if (error) {
             .map(c => c.codePointAt(0).toString(16).padStart(4, '0'))
             .filter(cp => cp !== 'fe0f')
             .join('-');
-        return `https://unpkg.com/twemoji@14.0.2/assets/svg/${codepoints}.svg`;
+        return `https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/${codepoints}.svg`;
     }
 
     function renderEmojis(filtered = null) {
