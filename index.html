@@ -802,6 +802,15 @@ if (error) {
                 span.style.lineHeight = '1';
                 this.replaceWith(span);
             };
+            img.onload = function() {
+                if (this.naturalWidth === 0) {
+                    const span = document.createElement('span');
+                    span.textContent = emojiChar;
+                    span.style.fontSize = '2.5rem';
+                    span.style.lineHeight = '1';
+                    this.replaceWith(span);
+                }
+            };
             img.src = emojiToTwemojiUrl(emojiChar);
 
             const emojiDiv = document.createElement('div');
