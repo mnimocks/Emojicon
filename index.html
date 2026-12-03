@@ -125,6 +125,8 @@
             <span class="text-xs text-zinc-500">GetEmojicon</span>
             <div class="flex items-center gap-5">
                 <a href="emojicon-pro.html" class="text-sm text-zinc-400 hover:text-white">Features &amp; FAQ</a>
+                <a href="privacy.html" class="text-sm text-zinc-400 hover:text-white">Privacy</a>
+                <a href="terms.html" class="text-sm text-zinc-400 hover:text-white">Terms</a>
                 <button type="button" onclick="openProTools('brand')" class="text-sm text-zinc-400 hover:text-white">Pro tools</button>
                 <button type="button" id="feedback-open-btn" onclick="openFeedbackModal()" class="text-sm text-zinc-400 hover:text-white flex items-center gap-2">
                 <i class="fa-solid fa-comment-dots"></i> Feedback
@@ -201,7 +203,7 @@
             <div id="upgrade-cta" style="margin-bottom:1.5rem;">
                 <div style="background:linear-gradient(135deg,rgba(109,40,217,0.2),rgba(192,38,211,0.2)); border:1px solid rgba(139,92,246,0.3); border-radius:1rem; padding:1.25rem;">
                     <p style="font-size:13px; font-weight:600; color:#c4b5fd; margin-bottom:0.25rem;">Upgrade to Pro</p>
-                    <p style="font-size:12px; color:#a78bfa; margin-bottom:0.75rem;">Download your favorited emojis, icons, and symbols as a text file, and save generated icons to your library.</p>
+                    <p style="font-size:12px; color:#a78bfa; margin-bottom:0.75rem;">Download your favorited emojis, icons, and symbols as a text file, and save generated icons and emojis to your library.</p>
                     <button onclick="startCheckout('price_1TYtvU431kZmrI5QROa5vHhT')" style="width:100%; padding:0.625rem; background:linear-gradient(135deg,#7c3aed,#a21caf); border:none; border-radius:9999px; color:white; font-weight:600; font-size:13px; cursor:pointer; margin-bottom:0.5rem;">Pro Monthly — $5 / mo</button>
                     <button onclick="startCheckout('price_1TYtvY431kZmrI5QzSj3CCoz')" style="width:100%; padding:0.625rem; background:linear-gradient(135deg,#0f766e,#065f46); border:none; border-radius:9999px; color:white; font-weight:600; font-size:13px; cursor:pointer;">Lifetime — $39 one-time</button>
                 </div>
@@ -223,7 +225,7 @@
             <button onclick="hideProModal()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#a1a1aa; font-size:1.5rem; cursor:pointer; line-height:1;">×</button>
             <div style="font-size:3rem; margin-bottom:1rem;">⚡</div>
             <h3 style="font-size:1.25rem; font-weight:600; margin-bottom:0.5rem;">Pro Feature</h3>
-            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">This is a Pro feature. Upgrade to save generated icons to your library, or to export favorites as a text file.</p>
+            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">This is a Pro feature. Upgrade to save generated icons and emojis to your library, rename or delete them, or export favorites as a text file.</p>
             <button onclick="startCheckout('price_1TYtvU431kZmrI5QROa5vHhT')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#7c3aed,#a21caf); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.5rem;">Pro Monthly — $5 / mo</button>
             <button onclick="startCheckout('price_1TYtvY431kZmrI5QzSj3CCoz')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#0f766e,#065f46); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.75rem;">Lifetime — $39 one-time ⭐</button>
             <button onclick="hideProModal()" style="width:100%; padding:0.75rem; background:none; border:none; color:#71717a; font-size:13px; cursor:pointer;">Maybe later</button>
@@ -346,7 +348,7 @@
             </div>
 
             <div id="icon-results" class="hidden mt-8">
-                <p class="text-xs text-zinc-500 mb-3">Click an icon to copy SVG. The stroke color and background are inside the file.</p>
+                <p class="text-xs text-zinc-500 mb-3">Click an icon to copy SVG, or download it as an SVG or PNG file. The stroke color and background are inside the file.</p>
                 <div id="icon-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
             </div>
         </div>
@@ -385,7 +387,7 @@
             </div>
 
             <div id="emoji-results" class="hidden mt-8">
-                <p class="text-xs text-zinc-500 mb-3">Click any emoji to copy SVG code</p>
+                <p class="text-xs text-zinc-500 mb-3">Click an emoji to copy SVG code, or download it as an SVG or PNG file.</p>
                 <div id="emoji-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
             </div>
         </div>
@@ -393,6 +395,8 @@
 
     <script src="/icon-appearance.js"></script>
     <script src="/feedback.js"></script>
+    <script src="/download.js"></script>
+    <script src="/saved-library.js"></script>
     <script>
     // ─── SUPABASE ────────────────────────────────────────────────────────────────
     const SUPABASE_URL = 'https://xljsrkreacyfdhdnsfix.supabase.co';
@@ -641,10 +645,12 @@
         }, { onConflict: 'user_id' });
         if (kitError) { showToast('Could not save brand kit: ' + kitError.message, 'error'); return; }
         let updated = 0;
-        for (const icon of savedIcons) {
+        // Saved emojis keep their own colors; only saved icons are rewritten.
+        // .select() returns the rows really changed, so a refused update is not counted.
+        for (const icon of SavedLibrary.ofKind(savedIcons, 'icon')) {
             const svg = IconAppearance.applyIconAppearance(icon.svg, { stroke: color, background });
-            const { error } = await sb.from('saved_icons').update({ svg }).eq('id', icon.id).eq('user_id', currentUser.id);
-            if (!error) { icon.svg = svg; updated += 1; }
+            const { data, error } = await sb.from('saved_icons').update({ svg }).eq('id', icon.id).eq('user_id', currentUser.id).select('id');
+            if (!error && data && data.length) { icon.svg = svg; updated += 1; }
         }
         applyBrandStyle();
         showToast(updated ? `Brand color applied to ${updated} saved icon${updated === 1 ? '' : 's'}` : 'Brand color applied to the icon grid');
@@ -869,14 +875,16 @@
         if (!data || !data.length) list.textContent = 'No keys yet.';
     }
 
-    // Saved AI icons live in saved_icons (see supabase/saved_icons.sql).
+    // Saved AI icons and emojis live in saved_icons (see supabase/saved_icons.sql
+    // and supabase/saved_library_edits.sql, which adds kind = 'icon' or 'emoji').
     // favorites only stores a key into the built-in emoji, icon, and symbol lists.
+    // select('*') so loading still works before the kind column exists.
     async function loadSavedIcons() {
         savedIcons = [];
         if (!currentUser || !sb) return;
         const { data, error } = await sb
             .from('saved_icons')
-            .select('id, name, svg')
+            .select('*')
             .eq('user_id', currentUser.id)
             .order('created_at', { ascending: false });
         if (error) { console.warn('Saved icons load error:', error); return; }
@@ -989,8 +997,9 @@
         if (!q) { renderAll(); renderStateFlags(); return; }
         const terms = expandQuery(q);
         const matches = item => terms.some(t => item.name.toLowerCase().includes(t));
-        renderEmojis(emojiData.filter(matches));
-        renderIcons(iconData.filter(matches), savedIcons.filter(matches));
+        const savedMatches = savedIcons.filter(matches);
+        renderEmojis(emojiData.filter(matches), savedMatches);
+        renderIcons(iconData.filter(matches), savedMatches);
         renderSymbols(symbolData.filter(matches));
         renderStateFlags(stateData.filter(matches));
     }
@@ -1005,7 +1014,7 @@
             const fe = emojiData.filter(e => favorites.has(e.emoji));
             const fi = iconData.filter(i => favorites.has(i.class));
             const fs = symbolData.filter(s => favorites.has(s.symbol));
-            renderEmojis(fe); renderIcons(fi, []); renderSymbols(fs);
+            renderEmojis(fe, []); renderIcons(fi, []); renderSymbols(fs);
             const total = fe.length + fi.length + fs.length;
             showToast(total ? `${total} favorites` : 'No favorites yet — heart some items!', total ? 'success' : 'info');
         } else {
@@ -1116,12 +1125,12 @@ if (error) {
         if (isPro()) {
             badge.className = 'tier-badge tier-pro';
             badge.textContent = currentTier === 'pro_lifetime' ? 'Pro Lifetime' : 'Pro Monthly';
-            features.innerHTML = '✓ Favorites sync across devices<br>✓ Saved icon library<br>✓ Favorites export (text file)<br>✓ Brand kit<br>✓ Team collections<br>✓ API access';
+            features.innerHTML = '✓ Favorites sync across devices<br>✓ Saved library of generated icons and emojis<br>✓ Favorites export (text file)<br>✓ Brand kit<br>✓ Team collections<br>✓ API access';
             upgradeCta.style.display = 'none';
         } else {
             badge.className = 'tier-badge tier-free';
             badge.textContent = 'Free';
-            features.innerHTML = '✓ Favorites sync across devices<br>✗ Saved icon library (Pro only)<br>✗ Favorites export (Pro only)<br>✗ Brand kit (Pro only)<br>✗ Team collections (Pro only)<br>✗ API access (Pro only)';
+            features.innerHTML = '✓ Favorites sync across devices<br>✗ Saved library (Pro only)<br>✗ Favorites export (Pro only)<br>✗ Brand kit (Pro only)<br>✗ Team collections (Pro only)<br>✗ API access (Pro only)';
             upgradeCta.style.display = 'block';
         }
         document.getElementById('account-modal').classList.add('open');
@@ -1201,6 +1210,7 @@ if (error) {
                 body: document.getElementById('feedback-body').value,
                 pageUrl: window.location.href,
                 userId: currentUser ? currentUser.id : null,
+                id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null,
             });
         } catch (err) {
             errorEl.textContent = err.message;
@@ -1215,6 +1225,15 @@ if (error) {
             errorEl.textContent = error.message;
             errorEl.style.display = 'block';
             return;
+        }
+        // The server emails the site owner (when email notices are set up).
+        // It reads the stored row itself; nothing is emailed to the sender.
+        if (row.id) {
+            fetch('/api/feedback-notify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: row.id }),
+            }).catch(() => {});
         }
         document.getElementById('feedback-body').value = '';
         closeFeedbackModal();
@@ -1294,9 +1313,106 @@ if (error) {
         return `https://fonts.gstatic.com/s/e/notoemoji/latest/${codepoints.join('_')}/emoji.svg`;
     }
 
-    function renderEmojis(filtered = null) {
+    // ─── SAVED LIBRARY CARDS ─────────────────────────────────────────────────────
+    // A saved generated icon or emoji. Click copies the SVG. Rename and Delete
+    // are Pro (requirePro opens the upgrade panel for anyone else).
+    function savedCard(item) {
+        const card = document.createElement('div');
+        card.className = 'icon-card bg-zinc-950 border border-indigo-500/40 rounded-3xl p-4 flex flex-col items-center cursor-pointer group relative';
+        card.dataset.savedId = item.id;
+        const well = document.createElement('div');
+        const hasPlate = /data-icon-bg="1"/.test(item.svg);
+        const emoji = SavedLibrary.savedKind(item) === 'emoji';
+        well.className = 'w-14 h-14 mb-3 rounded-2xl overflow-hidden flex items-center justify-center' + (hasPlate || emoji ? '' : ' icon-preview-transparent');
+        well.innerHTML = item.svg;
+        const svgEl = well.querySelector('svg');
+        if (svgEl) {
+            svgEl.setAttribute('width', '100%');
+            svgEl.setAttribute('height', '100%');
+            svgEl.style.display = 'block';
+        }
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'text-xs text-zinc-400 text-center break-all';
+        nameDiv.textContent = item.name;
+        const tools = document.createElement('div');
+        tools.className = 'flex gap-3 mt-2 text-[11px]';
+        const rename = document.createElement('button');
+        rename.type = 'button';
+        rename.className = 'text-zinc-400 hover:text-white';
+        rename.textContent = 'Rename';
+        rename.setAttribute('aria-label', 'Rename ' + item.name);
+        rename.onclick = e => { e.stopPropagation(); renameSavedItem(item); };
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'text-rose-300 hover:text-rose-200';
+        del.textContent = 'Delete';
+        del.setAttribute('aria-label', 'Delete ' + item.name);
+        del.onclick = e => { e.stopPropagation(); deleteSavedItem(item); };
+        tools.appendChild(rename);
+        tools.appendChild(del);
+        card.appendChild(well);
+        card.appendChild(nameDiv);
+        card.appendChild(tools);
+        card.onclick = () => copyToClipboard(item.svg, item.name);
+        return card;
+    }
+
+    function renderSavedCards(container, items, kind) {
+        SavedLibrary.ofKind(items, kind).forEach(item => {
+            if (!IconAppearance.isSafeIconSvg(item.svg)) return;
+            container.appendChild(savedCard(item));
+        });
+    }
+
+    function refreshLibraryViews() {
+        const query = (document.getElementById('navbar-search').value || '').trim();
+        if (query) handleNavbarSearch(query);
+        else if (!favoritesMode) { renderEmojis(); renderIcons(); }
+    }
+
+    async function renameSavedItem(item) {
+        if (!requirePro()) return;
+        const typed = window.prompt('New name for this saved ' + SavedLibrary.savedKind(item), item.name);
+        if (typed === null) return;
+        const name = SavedLibrary.cleanSavedName(typed, '');
+        if (!name) { showToast('The name cannot be empty', 'error'); return; }
+        if (name === item.name) return;
+        const { data, error } = await sb.from('saved_icons')
+            .update({ name })
+            .eq('id', item.id)
+            .eq('user_id', currentUser.id)
+            .select('id, name')
+            .maybeSingle();
+        if (error || !data) {
+            showToast('Could not rename: ' + (error ? error.message : 'the library refused the change'), 'error');
+            return;
+        }
+        item.name = data.name;
+        refreshLibraryViews();
+        showToast('Renamed to ' + data.name);
+    }
+
+    async function deleteSavedItem(item) {
+        if (!requirePro()) return;
+        if (!window.confirm('Delete "' + item.name + '" from your library? This cannot be undone.')) return;
+        const { data, error } = await sb.from('saved_icons')
+            .delete()
+            .eq('id', item.id)
+            .eq('user_id', currentUser.id)
+            .select('id');
+        if (error || !data || !data.length) {
+            showToast('Could not delete: ' + (error ? error.message : 'the library refused the change'), 'error');
+            return;
+        }
+        savedIcons = savedIcons.filter(x => x.id !== item.id);
+        refreshLibraryViews();
+        showToast('Deleted from your library');
+    }
+
+    function renderEmojis(filtered = null, saved) {
         const container = document.getElementById('emojis-grid');
         container.innerHTML = '';
+        renderSavedCards(container, saved === undefined ? (filtered ? [] : savedIcons) : saved, 'emoji');
         (filtered || emojiData).forEach(item => {
             const card = document.createElement('div');
             card.className = 'icon-card bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-col items-center cursor-pointer group relative';
@@ -1363,29 +1479,7 @@ if (error) {
     function renderIcons(filtered = null, saved) {
         const container = document.getElementById('icons-grid');
         container.innerHTML = '';
-        const mine = saved === undefined ? (filtered ? [] : savedIcons) : saved;
-        mine.forEach(item => {
-            if (!IconAppearance.isSafeIconSvg(item.svg)) return;
-            const card = document.createElement('div');
-            card.className = 'icon-card bg-zinc-950 border border-indigo-500/40 rounded-3xl p-4 flex flex-col items-center cursor-pointer group relative';
-            const well = document.createElement('div');
-            const hasPlate = /data-icon-bg="1"/.test(item.svg);
-            well.className = 'w-14 h-14 mb-3 rounded-2xl overflow-hidden flex items-center justify-center' + (hasPlate ? '' : ' icon-preview-transparent');
-            well.innerHTML = item.svg;
-            const svgEl = well.querySelector('svg');
-            if (svgEl) {
-                svgEl.setAttribute('width', '100%');
-                svgEl.setAttribute('height', '100%');
-                svgEl.style.display = 'block';
-            }
-            const nameDiv = document.createElement('div');
-            nameDiv.className = 'text-xs text-zinc-400 text-center';
-            nameDiv.textContent = item.name;
-            card.appendChild(well);
-            card.appendChild(nameDiv);
-            card.onclick = () => copyToClipboard(item.svg, item.name);
-            container.appendChild(card);
-        });
+        renderSavedCards(container, saved === undefined ? (filtered ? [] : savedIcons) : saved, 'icon');
         (filtered || iconData).forEach(item => {
             const card = document.createElement('div');
             card.className = 'icon-card bg-zinc-900 border border-zinc-800 rounded-3xl p-5 flex flex-col items-center cursor-pointer group relative';
@@ -1553,49 +1647,63 @@ if (error) {
                     navigator.clipboard.writeText(styled);
                     showToast('SVG code copied to clipboard!');
                 };
-                const save = document.createElement('button');
-                save.type = 'button';
-                save.className = 'text-xs font-medium rounded-full py-1.5 ' + (isPro()
-                    ? 'bg-indigo-500 text-white'
-                    : 'bg-zinc-800 text-zinc-300 border border-zinc-700');
-                save.textContent = isPro() ? 'Save' : 'Save · Pro';
-                save.onclick = (event) => {
-                    event.stopPropagation();
-                    saveGeneratedIcon(styled, iconResultName);
-                };
                 wrap.appendChild(div);
-                wrap.appendChild(save);
+                appendResultActions(wrap, styled, iconResultName, 'icon');
                 grid.appendChild(wrap);
             });
             document.getElementById('icon-results').classList.remove('hidden');
         }
 
-        function refreshIconLibraryView() {
-            const query = (document.getElementById('navbar-search').value || '').trim();
-            if (query) handleNavbarSearch(query);
-            else if (!favoritesMode) renderIcons();
+        // Under each generated result: Save (Pro), then SVG and PNG downloads
+        // (free). The file is the same SVG that a click copies.
+        function appendResultActions(wrap, svg, name, kind) {
+            const save = document.createElement('button');
+            save.type = 'button';
+            save.className = 'text-xs font-medium rounded-full py-1.5 ' + (isPro()
+                ? 'bg-indigo-500 text-white'
+                : 'bg-zinc-800 text-zinc-300 border border-zinc-700');
+            save.textContent = isPro() ? 'Save' : 'Save · Pro';
+            save.onclick = (event) => {
+                event.stopPropagation();
+                saveGeneratedItem(svg, name, kind);
+            };
+            const row = document.createElement('div');
+            row.className = 'flex gap-1.5';
+            [['SVG', () => FileDownload.downloadSvg(svg, name)],
+             ['PNG', () => FileDownload.downloadPng(svg, name)]].forEach(([label, run]) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'ai-icon-btn';
+                button.innerHTML = '<i class="fa-solid fa-download" style="margin-right:4px;"></i>' + label;
+                button.setAttribute('aria-label', 'Download ' + label);
+                button.onclick = async (event) => {
+                    event.stopPropagation();
+                    try { await run(); showToast(label + ' downloaded'); }
+                    catch (err) { showToast('Download failed: ' + err.message, 'error'); }
+                };
+                row.appendChild(button);
+            });
+            wrap.appendChild(save);
+            wrap.appendChild(row);
         }
 
-        async function saveGeneratedIcon(svg, name) {
+        async function saveGeneratedItem(svg, name, kind) {
+            const emoji = kind === 'emoji';
             if (!isPro()) { showProModal(); return; }
             if (!currentUser || !sb) { showAuthModal(); return; }
             if (!IconAppearance.isSafeIconSvg(svg)) {
-                showToast('This icon cannot be saved', 'error');
+                showToast('This ' + (emoji ? 'emoji' : 'icon') + ' cannot be saved', 'error');
                 return;
             }
-            const label = String(name || 'Icon').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Icon';
-            const { data, error } = await sb.from('saved_icons').insert({
-                user_id: currentUser.id,
-                name: label,
-                svg,
-            }).select('id, name, svg').single();
+            const row = SavedLibrary.buildSavedRow({ userId: currentUser.id, name, svg, kind });
+            const { data, error } = await sb.from('saved_icons').insert(row).select('*').single();
             if (error) {
-                showToast('Could not save icon: ' + error.message, 'error');
+                showToast('Could not save ' + (emoji ? 'emoji' : 'icon') + ': ' + error.message, 'error');
                 return;
             }
             savedIcons.unshift(data);
-            refreshIconLibraryView();
-            showToast('Saved to your icon library');
+            refreshLibraryViews();
+            showToast('Saved to your library');
         }
 
         async function generateIcons() {
@@ -1786,7 +1894,9 @@ if (error) {
             const grid = document.getElementById('emoji-grid');
             grid.innerHTML = '';
 
-            data.svgs.forEach(svgCode => {
+            (Array.isArray(data.svgs) ? data.svgs : []).forEach(svgCode => {
+                const wrap = document.createElement('div');
+                wrap.className = 'flex flex-col gap-2';
                 const div = document.createElement('div');
                 div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-3xl';
                 div.innerHTML = svgCode;
@@ -1794,7 +1904,9 @@ if (error) {
                     navigator.clipboard.writeText(svgCode);
                     showToast('SVG code copied to clipboard!');
                 };
-                grid.appendChild(div);
+                wrap.appendChild(div);
+                appendResultActions(wrap, svgCode, prompt, 'emoji');
+                grid.appendChild(wrap);
             });
 
             document.getElementById('emoji-results').classList.remove('hidden');

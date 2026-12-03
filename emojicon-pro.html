@@ -34,7 +34,7 @@
     <header class="max-w-3xl mx-auto px-8 pt-16 pb-10">
         <p class="text-xs font-medium tracking-[0.2em] text-indigo-300 mb-3">FEATURES · PRO VS FREE · FAQ</p>
         <h1 class="font-display text-5xl tracking-tight text-white">What GetEmojicon does</h1>
-        <p class="mt-4 text-lg text-zinc-400 leading-relaxed">Browse emojis, icons, symbols, and flags. Generate icons and emojis. Copy what you need. Pro adds a brand color, a shared team collection, an API key, a personal icon library, and a favorites export.</p>
+        <p class="mt-4 text-lg text-zinc-400 leading-relaxed">Browse emojis, icons, symbols, and flags. Generate icons and emojis. Copy what you need. Pro adds a brand color, a shared team collection, an API key, a personal library of generated icons and emojis, and a favorites export.</p>
     </header>
 
     <section id="features" class="max-w-screen-2xl mx-auto px-8 pb-16">
@@ -58,32 +58,32 @@
             <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
                 <i class="fa-solid fa-wand-magic-sparkles text-violet-400 text-xl mb-4"></i>
                 <h3 class="text-lg font-semibold text-white mb-2">AI generators</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">AI Icon draws monoline icons. AI Emoji draws filled emoji art. Both are available without Pro. Click a result to copy it.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">AI Icon draws monoline icons. AI Emoji draws filled emoji art. Both are available without Pro. Click a result to copy it, or download it as an SVG or PNG file.</p>
             </article>
             <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
                 <i class="fa-solid fa-palette text-cyan-400 text-xl mb-4"></i>
                 <h3 class="text-lg font-semibold text-white mb-2">Icon color and background</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Set the stroke color, and choose a transparent, white, or black background. Transparent is the default. The copied SVG includes that color and background.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">Set the stroke color, and choose a transparent, white, or black background. Transparent is the default. The copied SVG and the downloaded SVG or PNG include that color and background.</p>
             </article>
             <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
                 <i class="fa-solid fa-bookmark text-emerald-400 text-xl mb-4"></i>
-                <h3 class="text-lg font-semibold text-white mb-2">Your icon library</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Pro can save a generated icon under the words you typed. Later, navbar search finds it with the other icons.</p>
+                <h3 class="text-lg font-semibold text-white mb-2">Your library</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro can save a generated icon or emoji under the words you typed. Later, navbar search finds it with the other icons or emojis. Pro can rename or delete a saved item.</p>
             </article>
             <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
                 <i class="fa-solid fa-palette text-fuchsia-400 text-xl mb-4"></i>
                 <h3 class="text-lg font-semibold text-white mb-2">Brand Kit</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Pro opens Pro tools and applies one color to the Font Awesome icons on the page and to every saved generated icon, in one click. Emoji images and symbols are unchanged. New icons start in that color.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro opens Pro tools and applies one color to the Font Awesome icons on the page and to every saved generated icon, in one click. Emoji images, saved emojis, and symbols are unchanged. New icons start in that color.</p>
             </article>
             <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
                 <i class="fa-solid fa-users text-emerald-400 text-xl mb-4"></i>
                 <h3 class="text-lg font-semibold text-white mb-2">Team collection</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Pro creates a team, shares the join code, and sends favorites plus saved icons into that shared list. Teammates with the code see new items as they are shared.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro creates a team, shares the join code, and sends favorites plus saved icons and emojis into that shared list. Teammates with the code see new items as they are shared.</p>
             </article>
             <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
                 <i class="fa-solid fa-code text-indigo-300 text-xl mb-4"></i>
                 <h3 class="text-lg font-semibold text-white mb-2">API access</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Pro creates a key and calls <span class="text-zinc-200">GET /api/library</span> for emojis, icons, symbols, their favorites, or their saved icons.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro creates a key and calls <span class="text-zinc-200">GET /api/library</span> for emojis, icons, symbols, their favorites, or their saved icons and emojis.</p>
             </article>
         </div>
     </section>
@@ -127,12 +127,17 @@
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                     </tr>
                     <tr class="border-b border-zinc-800">
+                        <td class="py-4 px-5">Download a generated icon or emoji as SVG or PNG</td>
+                        <td class="py-4 px-5 text-emerald-400">Yes</td>
+                        <td class="py-4 px-5 text-emerald-400">Yes</td>
+                    </tr>
+                    <tr class="border-b border-zinc-800">
                         <td class="py-4 px-5">Favorites, including sync with a free account</td>
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                     </tr>
                     <tr class="border-b border-zinc-800">
-                        <td class="py-4 px-5">Save generated icons into your searchable library</td>
+                        <td class="py-4 px-5">Save generated icons and emojis into your searchable library, and rename or delete them</td>
                         <td class="py-4 px-5 text-zinc-500">No</td>
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                     </tr>
@@ -147,7 +152,7 @@
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                     </tr>
                     <tr class="border-b border-zinc-800">
-                        <td class="py-4 px-5">Team collection of favorites and saved icons</td>
+                        <td class="py-4 px-5">Team collection of favorites and saved items</td>
                         <td class="py-4 px-5 text-zinc-500">No</td>
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                     </tr>
@@ -170,23 +175,23 @@
         <div class="space-y-4">
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">What is included for free?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Browsing, search, and copying. Both AI generators. Icon stroke color and a transparent, white, or black background. Favorites in this browser, and sync across devices if you create a free account.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">Browsing, search, and copying. Both AI generators, including SVG and PNG downloads of their results. Icon stroke color and a transparent, white, or black background. Favorites in this browser, and sync across devices if you create a free account.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">What does Pro add?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">A saved icon library, a text export of favorites, a brand kit, a team collection, and an API key. Monthly and Lifetime include the same Pro tools.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">A library of saved generated icons and emojis that you can rename and delete, a text export of favorites, a brand kit, a team collection, and an API key. Monthly and Lifetime include the same Pro tools.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How much does Pro cost?</h3>
                 <p class="text-sm text-zinc-400 leading-relaxed">The upgrade buttons are labeled Pro Monthly — $5 / mo and Lifetime — $39 one-time. Monthly is a Stripe subscription. Lifetime is a one-time payment. The app does not describe a free trial or a refund policy.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
-                <h3 class="font-medium text-white mb-2">How do I save a generated icon?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Log in with a Pro account, open AI Icon, describe the icon, and choose Save. It is stored under the words you typed. Search those words from the navbar and the icon appears with the other icon results. Free accounts see Save · Pro, which opens the upgrade panel.</p>
+                <h3 class="font-medium text-white mb-2">How do I save a generated icon or emoji?</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">Log in with a Pro account, open AI Icon or AI Emoji, describe what you want, and choose Save under a result. It is stored under the words you typed. Search those words from the navbar and it appears with the other icon or emoji results. Saved items show Rename and Delete. Free accounts see Save · Pro, which opens the upgrade panel.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How do icon colors and backgrounds work?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">In AI Icon, pick a stroke color and a background before or after you generate. Transparent is the default and adds no background shape. White and black add a filled rectangle. Click the icon to copy an SVG that already contains that stroke color and background. This is available on the free plan.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">In AI Icon, pick a stroke color and a background before or after you generate. Transparent is the default and adds no background shape. White and black add a filled rectangle. Click the icon to copy an SVG that already contains that stroke color and background, or use SVG or PNG under it to download a file. This is available on the free plan.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">What does the favorites export contain?</h3>
@@ -194,11 +199,11 @@
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How does the brand kit work?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Pro users open Pro tools in the footer, pick a color and a background, and choose Apply to my icons. Font Awesome icons on the page switch to that color. Each saved generated icon is rewritten to the same stroke and background. Emoji images and Unicode symbols are not recolored.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro users open Pro tools in the footer, pick a color and a background, and choose Apply to my icons. Font Awesome icons on the page switch to that color. Each saved generated icon is rewritten to the same stroke and background. Emoji images, saved emojis, and Unicode symbols are not recolored.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How do team collections work?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">A Pro user creates a team and gives the join code to other Pro users. Share my favorites copies hearted emojis, icons, and symbols, plus saved generated icons, into the shared list. The list refreshes when a teammate shares.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">A Pro user creates a team and gives the join code to other Pro users. Share my favorites copies hearted emojis, icons, and symbols, plus saved generated icons and emojis, into the shared list. The list refreshes when a teammate shares.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How does API access work?</h3>
@@ -206,7 +211,7 @@
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How do I send a bug or a feature request?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Use Feedback in the footer of the main app. Choose Bug or Feature request, write the details, and send. You do not need an account. The message is stored for the site owner to read. The form does not send email.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">Use Feedback in the footer of the main app. Choose Bug or Feature request, write the details, and send. You do not need an account. The message is stored for the site owner to read, and the site may email the site owner a copy. Nothing is emailed to you.</p>
             </article>
         </div>
     </section>
@@ -214,7 +219,11 @@
     <footer class="border-t border-zinc-800">
         <div class="max-w-screen-2xl mx-auto px-8 py-6 flex items-center justify-between gap-4 text-sm">
             <a href="index.html" class="text-zinc-500 hover:text-white">GetEmojicon</a>
-            <a href="index.html" class="text-zinc-400 hover:text-white">Back to the app</a>
+            <div class="flex items-center gap-5">
+                <a href="privacy.html" class="text-zinc-400 hover:text-white">Privacy</a>
+                <a href="terms.html" class="text-zinc-400 hover:text-white">Terms</a>
+                <a href="index.html" class="text-zinc-400 hover:text-white">Back to the app</a>
+            </div>
         </div>
     </footer>
 </body>

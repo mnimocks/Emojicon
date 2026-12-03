@@ -58,10 +58,16 @@ async function loadType(type, query, record, fetchImpl) {
   if (type === 'saved') {
     const { data, error } = await record.client
       .from('saved_icons')
-      .select('name, svg')
+      .select('*')
       .eq('user_id', record.userId);
     if (error) throw error;
-    const items = (data || []).map((row) => ({ name: row.name, value: row.svg }));
+    // kind is 'icon' or 'emoji' (supabase/saved_library_edits.sql); rows
+    // without the column are icons.
+    const items = (data || []).map((row) => ({
+      name: row.name,
+      value: row.svg,
+      kind: row.kind === 'emoji' ? 'emoji' : 'icon',
+    }));
     return filterByName(items, query);
   }
   return null;
