@@ -125,6 +125,7 @@
             <span class="text-xs text-zinc-500">GetEmojicon</span>
             <div class="flex items-center gap-5">
                 <a href="emojicon-pro.html" class="text-sm text-zinc-400 hover:text-white">Features &amp; FAQ</a>
+                <button type="button" onclick="openProTools('brand')" class="text-sm text-zinc-400 hover:text-white">Pro tools</button>
                 <button type="button" id="feedback-open-btn" onclick="openFeedbackModal()" class="text-sm text-zinc-400 hover:text-white flex items-center gap-2">
                 <i class="fa-solid fa-comment-dots"></i> Feedback
                 </button>
@@ -245,6 +246,52 @@
         </div>
     </div>
 
+    <!-- PRO TOOLS -->
+    <div id="pro-tools-modal" class="modal-overlay">
+        <div style="background:#18181b; border:1px solid #3f3f46; border-radius:1.5rem; width:100%; max-width:32rem; padding:1.75rem; position:relative; max-height:90vh; overflow:auto;">
+            <button onclick="closeProTools()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#a1a1aa; font-size:1.5rem; cursor:pointer; line-height:1;">×</button>
+            <h3 style="font-size:1.25rem; font-weight:600; margin-bottom:0.35rem;">Pro tools</h3>
+            <p style="font-size:13px; color:#71717a; margin-bottom:1rem;">Brand kit, team collections, and API access. Free accounts can look; applying them opens upgrade.</p>
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+                <button type="button" id="pro-tab-btn-brand" onclick="showProTab('brand')">Brand Kit</button>
+                <button type="button" id="pro-tab-btn-team" onclick="showProTab('team')">Team</button>
+                <button type="button" id="pro-tab-btn-api" onclick="showProTab('api')">API</button>
+            </div>
+
+            <div id="pro-tab-brand">
+                <p style="font-size:13px; color:#a1a1aa; margin-bottom:0.75rem;">One color for the Font Awesome icons on this site and for every saved generated icon. Emoji pictures and symbols stay as they are. New icons use this color too.</p>
+                <label style="font-size:12px; color:#71717a;">Brand color</label>
+                <input id="brand-color" type="color" value="#6366f1" style="display:block; width:3rem; height:2.25rem; margin:0.4rem 0 0.8rem; background:transparent; border:none;">
+                <label style="font-size:12px; color:#71717a;" for="brand-background">Saved-icon background</label>
+                <select id="brand-background" class="modal-input">
+                    <option value="transparent">Transparent</option>
+                    <option value="white">White</option>
+                    <option value="black">Black</option>
+                </select>
+                <button type="button" onclick="applyBrandKit()" class="modal-btn">Apply to my icons</button>
+            </div>
+
+            <div id="pro-tab-team" class="hidden">
+                <p style="font-size:13px; color:#a1a1aa; margin-bottom:0.75rem;">Share favorites and saved icons with people who have the team code. The list updates when a teammate shares.</p>
+                <input id="team-name" class="modal-input" placeholder="Team name" maxlength="80">
+                <button type="button" onclick="createTeam()" class="modal-btn" style="margin-bottom:0.75rem;">Create team</button>
+                <input id="team-code" class="modal-input" placeholder="Join code" maxlength="16">
+                <button type="button" onclick="joinTeam()" class="modal-btn" style="margin-bottom:0.75rem;">Join with code</button>
+                <div id="team-list" style="display:flex; flex-direction:column; gap:0.4rem; margin-bottom:0.75rem; font-size:12px; color:#a1a1aa;">You are not on a team yet.</div>
+                <button type="button" onclick="shareFavoritesWithTeam()" class="modal-btn" style="margin-bottom:0.75rem;">Share my favorites</button>
+                <div id="team-items" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0.5rem;"></div>
+            </div>
+
+            <div id="pro-tab-api" class="hidden">
+                <p style="font-size:13px; color:#a1a1aa; margin-bottom:0.75rem;">Create a key, then request the public catalog or your own favorites and saved icons.</p>
+                <pre id="api-curl" style="white-space:pre-wrap; font-size:11px; background:#09090b; border:1px solid #3f3f46; border-radius:0.75rem; padding:0.75rem; color:#d4d4d8; margin-bottom:0.75rem;">curl "/api/library?type=icons&amp;q=heart" -H "Authorization: Bearer YOUR_KEY"</pre>
+                <button type="button" onclick="createApiKey()" class="modal-btn" style="margin-bottom:0.75rem;">Create API key</button>
+                <code id="api-key-once" class="hidden" style="font-size:12px; word-break:break-all; color:#c4b5fd; margin-bottom:0.75rem;"></code>
+                <div id="api-key-list" style="display:flex; flex-direction:column; gap:0.4rem; font-size:12px; color:#a1a1aa;">No keys yet.</div>
+            </div>
+        </div>
+    </div>
+
     <!-- Improved AI Icon Generator Modal -->
     <div id="icon-generator-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[400] p-4">
         <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-lg p-8 max-h-[90vh] overflow-y-auto">
@@ -358,6 +405,9 @@
     let favorites = new Set();
     let favoritesMode = false;
     var savedIcons = [];
+    let brandKit = null;
+    let currentTeam = null;
+    let teamChannel = null;
     let toastTimer = null;
 
     // ─── DATA ────────────────────────────────────────────────────────────────────
@@ -500,6 +550,7 @@
                 await loadUserProfile();
                 await loadFavoritesFromCloud();
                 await loadSavedIcons();
+                await loadBrandKit();
                 if (sessionStorage.getItem('paymentSuccess')) {
                     sessionStorage.removeItem('paymentSuccess');
                     showToast('You\'re now Pro! Bulk export is unlocked.');
@@ -508,6 +559,7 @@
                 currentUser = null;
                 currentTier = 'free';
                 savedIcons = [];
+                brandKit = null;
                 loadFavoritesFromLocal();
                 updateNavbarForUser(false);
             }
@@ -533,6 +585,288 @@
 
     function isPro() {
         return currentTier === 'pro_monthly' || currentTier === 'pro_lifetime';
+    }
+
+    function requirePro() {
+        if (!isPro()) { showProModal(); return false; }
+        if (!currentUser || !sb) { showAuthModal(); return false; }
+        return true;
+    }
+
+    function brandIconColor() {
+        const color = brandKit && brandKit.color;
+        return /^#[0-9a-f]{6}$/.test(color) ? color : '#818cf8';
+    }
+
+    function applyBrandStyle() {
+        document.documentElement.style.setProperty('--brand-icon', brandIconColor());
+        if (document.getElementById('icons-grid')) {
+            const query = (document.getElementById('navbar-search')?.value || '').trim();
+            if (query) handleNavbarSearch(query);
+            else if (!favoritesMode) renderIcons();
+        }
+    }
+
+    async function loadBrandKit() {
+        brandKit = null;
+        if (!currentUser || !sb || !isPro()) { applyBrandStyle(); return; }
+        const { data, error } = await sb.from('brand_kits').select('color, background').eq('user_id', currentUser.id).maybeSingle();
+        if (error) { console.warn('Brand kit load error:', error); applyBrandStyle(); return; }
+        if (data) {
+            brandKit = {
+                color: IconAppearance.normalizeStroke(data.color),
+                background: IconAppearance.normalizeBackground(data.background),
+            };
+            iconStroke = brandKit.color;
+            iconBackground = brandKit.background;
+            if (typeof paintIconControls === 'function') paintIconControls();
+        }
+        applyBrandStyle();
+    }
+
+    async function applyBrandKit() {
+        if (!requirePro()) return;
+        const color = IconAppearance.normalizeStroke(document.getElementById('brand-color').value);
+        const background = IconAppearance.normalizeBackground(document.getElementById('brand-background').value);
+        brandKit = { color, background };
+        iconStroke = color;
+        iconBackground = background;
+        if (typeof paintIconControls === 'function') paintIconControls();
+        applyBrandStyle();
+        const { error: kitError } = await sb.from('brand_kits').upsert({
+            user_id: currentUser.id,
+            color,
+            background,
+            updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id' });
+        if (kitError) { showToast('Could not save brand kit: ' + kitError.message, 'error'); return; }
+        let updated = 0;
+        for (const icon of savedIcons) {
+            const svg = IconAppearance.applyIconAppearance(icon.svg, { stroke: color, background });
+            const { error } = await sb.from('saved_icons').update({ svg }).eq('id', icon.id).eq('user_id', currentUser.id);
+            if (!error) { icon.svg = svg; updated += 1; }
+        }
+        applyBrandStyle();
+        showToast(updated ? `Brand color applied to ${updated} saved icon${updated === 1 ? '' : 's'}` : 'Brand color applied to the icon grid');
+    }
+
+    function openProTools(tab) {
+        document.getElementById('pro-tools-modal').classList.add('open');
+        showProTab(tab || 'brand');
+        if (isPro() && currentUser) {
+            loadMyTeams();
+            loadApiKeys();
+        }
+    }
+
+    function closeProTools() {
+        document.getElementById('pro-tools-modal').classList.remove('open');
+        if (teamChannel && sb) {
+            sb.removeChannel(teamChannel);
+            teamChannel = null;
+        }
+    }
+
+    function showProTab(tab) {
+        ['brand', 'team', 'api'].forEach(name => {
+            const panel = document.getElementById('pro-tab-' + name);
+            const button = document.getElementById('pro-tab-btn-' + name);
+            const on = name === tab;
+            panel.classList.toggle('hidden', !on);
+            button.className = 'px-3 py-1.5 rounded-full text-xs font-medium ' + (on ? 'bg-indigo-500 text-white' : 'bg-zinc-800 text-zinc-300 border border-zinc-700');
+        });
+    }
+
+    function makeJoinCode() {
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const bytes = new Uint8Array(8);
+        crypto.getRandomValues(bytes);
+        return [...bytes].map(b => alphabet[b % alphabet.length]).join('');
+    }
+
+    async function createTeam() {
+        if (!requirePro()) return;
+        const name = document.getElementById('team-name').value.trim().slice(0, 80);
+        if (!name) { showToast('Name the team first', 'error'); return; }
+        const join_code = makeJoinCode();
+        const { data, error } = await sb.from('teams').insert({
+            name, owner_id: currentUser.id, join_code,
+        }).select('id, name, join_code').single();
+        if (error) { showToast(error.message, 'error'); return; }
+        const member = await sb.from('team_members').insert({
+            team_id: data.id, user_id: currentUser.id, role: 'owner',
+        });
+        if (member.error) { showToast(member.error.message, 'error'); return; }
+        currentTeam = data;
+        watchTeam(data.id);
+        await refreshTeamItems();
+        showToast('Team created. Share the code.');
+    }
+
+    async function joinTeam() {
+        if (!requirePro()) return;
+        const code = document.getElementById('team-code').value.trim().toUpperCase();
+        if (!code) { showToast('Enter a team code', 'error'); return; }
+        const { data, error } = await sb.rpc('join_team', { code });
+        if (error) { showToast(error.message, 'error'); return; }
+        await loadMyTeams(data);
+        showToast('Joined the team');
+    }
+
+    async function loadMyTeams(selectId) {
+        const box = document.getElementById('team-list');
+        if (!box || !currentUser || !sb) return;
+        const { data: memberships, error } = await sb.from('team_members').select('team_id, role').eq('user_id', currentUser.id);
+        if (error) { box.textContent = error.message; return; }
+        const ids = (memberships || []).map(row => row.team_id);
+        if (!ids.length) {
+            currentTeam = null;
+            box.textContent = 'You are not on a team yet.';
+            document.getElementById('team-items').innerHTML = '';
+            return;
+        }
+        const { data: teams, error: teamError } = await sb.from('teams').select('id, name, join_code').in('id', ids);
+        if (teamError) { box.textContent = teamError.message; return; }
+        box.innerHTML = '';
+        (teams || []).forEach(team => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'text-left text-xs px-3 py-2 rounded-2xl border border-zinc-700 bg-zinc-800 text-zinc-200';
+            button.textContent = team.name + ' · ' + team.join_code;
+            button.onclick = () => { currentTeam = team; watchTeam(team.id); refreshTeamItems(); };
+            box.appendChild(button);
+        });
+        const chosen = (teams || []).find(team => team.id === selectId) || teams[0];
+        if (chosen) { currentTeam = chosen; watchTeam(chosen.id); await refreshTeamItems(); }
+    }
+
+    function watchTeam(teamId) {
+        if (!sb || !teamId) return;
+        if (teamChannel) sb.removeChannel(teamChannel);
+        teamChannel = sb.channel('team-items-' + teamId)
+            .on('postgres_changes', {
+                event: '*', schema: 'public', table: 'team_items', filter: 'team_id=eq.' + teamId,
+            }, () => refreshTeamItems())
+            .subscribe();
+    }
+
+    async function refreshTeamItems() {
+        const grid = document.getElementById('team-items');
+        if (!grid || !currentTeam) return;
+        const { data, error } = await sb.from('team_items').select('id, item_key, item_type, name, svg').eq('team_id', currentTeam.id).order('created_at', { ascending: false });
+        if (error) { grid.textContent = error.message; return; }
+        grid.innerHTML = '';
+        (data || []).forEach(item => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'text-xs text-left bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-200';
+            if (item.item_type === 'svg' && IconAppearance.isSafeIconSvg(item.svg)) {
+                card.innerHTML = item.svg;
+                const svg = card.querySelector('svg');
+                if (svg) { svg.setAttribute('width', '36'); svg.setAttribute('height', '36'); }
+            } else if (item.item_type === 'icon') {
+                const icon = document.createElement('i');
+                icon.className = String(item.item_key || '');
+                icon.style.color = brandIconColor();
+                icon.style.fontSize = '1.25rem';
+                card.appendChild(icon);
+            } else {
+                card.textContent = item.item_key;
+            }
+            const label = document.createElement('div');
+            label.className = 'mt-1 text-zinc-500';
+            label.textContent = item.name || item.item_type;
+            card.appendChild(label);
+            card.onclick = () => copyToClipboard(item.item_type === 'svg' ? item.svg : item.item_key, item.name || 'Item');
+            grid.appendChild(card);
+        });
+        if (!data || !data.length) grid.textContent = 'Nothing shared yet.';
+    }
+
+    async function shareFavoritesWithTeam() {
+        if (!requirePro()) return;
+        if (!currentTeam) { showToast('Create or join a team first', 'error'); return; }
+        const rows = [];
+        favorites.forEach(key => {
+            const emoji = emojiData.find(e => e.emoji === key);
+            const icon = iconData.find(i => i.class === key);
+            const symbol = symbolData.find(s => s.symbol === key);
+            const item_type = emoji ? 'emoji' : icon ? 'icon' : 'symbol';
+            const name = emoji ? emoji.name : icon ? icon.name : symbol ? symbol.name : key;
+            rows.push({ team_id: currentTeam.id, item_key: key, item_type, name, added_by: currentUser.id });
+        });
+        savedIcons.forEach(icon => {
+            rows.push({
+                team_id: currentTeam.id,
+                item_key: 'svg:' + icon.id,
+                item_type: 'svg',
+                name: icon.name,
+                svg: icon.svg,
+                added_by: currentUser.id,
+            });
+        });
+        if (!rows.length) { showToast('No favorites or saved icons to share', 'info'); return; }
+        const { error } = await sb.from('team_items').upsert(rows, { onConflict: 'team_id,item_key' });
+        if (error) { showToast(error.message, 'error'); return; }
+        await refreshTeamItems();
+        showToast('Shared with the team');
+    }
+
+    async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function makeApiKey() {
+        const bytes = new Uint8Array(24);
+        crypto.getRandomValues(bytes);
+        return 'gk_' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function createApiKey() {
+        if (!requirePro()) return;
+        const raw = makeApiKey();
+        const key_hash = await sha256Hex(raw);
+        const { error } = await sb.from('api_keys').insert({
+            user_id: currentUser.id,
+            key_hash,
+            key_prefix: raw.slice(0, 11),
+        });
+        if (error) { showToast(error.message, 'error'); return; }
+        const shown = document.getElementById('api-key-once');
+        shown.textContent = raw;
+        shown.classList.remove('hidden');
+        document.getElementById('api-curl').textContent = 'curl "' + location.origin + '/api/library?type=icons&q=heart" -H "Authorization: Bearer ' + raw + '"';
+        await loadApiKeys();
+        showToast('Copy the key now. It is not shown again.');
+    }
+
+    async function loadApiKeys() {
+        const list = document.getElementById('api-key-list');
+        if (!list || !currentUser || !sb) return;
+        const { data, error } = await sb.from('api_keys').select('id, key_prefix, created_at').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+        if (error) { list.textContent = error.message; return; }
+        list.innerHTML = '';
+        (data || []).forEach(row => {
+            const line = document.createElement('div');
+            line.className = 'flex items-center justify-between gap-2 text-xs text-zinc-400';
+            const prefix = document.createElement('span');
+            prefix.textContent = row.key_prefix + '…';
+            const revoke = document.createElement('button');
+            revoke.type = 'button';
+            revoke.className = 'text-rose-300';
+            revoke.textContent = 'Revoke';
+            revoke.onclick = async () => {
+                if (!requirePro()) return;
+                const { error: delError } = await sb.from('api_keys').delete().eq('id', row.id).eq('user_id', currentUser.id);
+                if (delError) showToast(delError.message, 'error');
+                else loadApiKeys();
+            };
+            line.appendChild(prefix);
+            line.appendChild(revoke);
+            list.appendChild(line);
+        });
+        if (!data || !data.length) list.textContent = 'No keys yet.';
     }
 
     // Saved AI icons live in saved_icons (see supabase/saved_icons.sql).
@@ -758,6 +1092,8 @@ if (error) {
         currentUser = null;
         currentTier = 'free';
         savedIcons = [];
+        brandKit = null;
+        currentTeam = null;
         loadFavoritesFromLocal();
         updateNavbarForUser(false);
         renderAll();
@@ -780,12 +1116,12 @@ if (error) {
         if (isPro()) {
             badge.className = 'tier-badge tier-pro';
             badge.textContent = currentTier === 'pro_lifetime' ? 'Pro Lifetime' : 'Pro Monthly';
-            features.innerHTML = '✓ Favorites sync across devices<br>✓ Saved icon library<br>✓ Bulk export as ZIP';
+            features.innerHTML = '✓ Favorites sync across devices<br>✓ Saved icon library<br>✓ Favorites export (text file)<br>✓ Brand kit<br>✓ Team collections<br>✓ API access';
             upgradeCta.style.display = 'none';
         } else {
             badge.className = 'tier-badge tier-free';
             badge.textContent = 'Free';
-            features.innerHTML = '✓ Favorites sync across devices<br>✗ Saved icon library (Pro only)<br>✗ Bulk export (Pro only)';
+            features.innerHTML = '✓ Favorites sync across devices<br>✗ Saved icon library (Pro only)<br>✗ Favorites export (Pro only)<br>✗ Brand kit (Pro only)<br>✗ Team collections (Pro only)<br>✗ API access (Pro only)';
             upgradeCta.style.display = 'block';
         }
         document.getElementById('account-modal').classList.add('open');
@@ -892,7 +1228,7 @@ if (error) {
     }
     function hideProModal()  { document.getElementById('pro-modal').classList.remove('open'); }
 
-    ['auth-modal','account-modal','pro-modal','feedback-modal'].forEach(id => {
+    ['auth-modal','account-modal','pro-modal','feedback-modal','pro-tools-modal'].forEach(id => {
         document.getElementById(id).addEventListener('click', function(e) {
             if (e.target === this) this.classList.remove('open');
         });
@@ -1053,7 +1389,7 @@ if (error) {
         (filtered || iconData).forEach(item => {
             const card = document.createElement('div');
             card.className = 'icon-card bg-zinc-900 border border-zinc-800 rounded-3xl p-5 flex flex-col items-center cursor-pointer group relative';
-            card.innerHTML = `<i class="${item.class} text-4xl mb-3 text-indigo-400"></i><div class="text-xs text-zinc-400 text-center">${item.name}</div>`;
+            card.innerHTML = `<i class="${item.class} text-4xl mb-3" style="color:${brandIconColor()}"></i><div class="text-xs text-zinc-400 text-center">${item.name}</div>`;
             const heart = document.createElement('div');
             heart.className = `heart-btn${isFavorited(item.class) ? ' favorited' : ''}`;
             heart.innerHTML = '<i class="fa-solid fa-heart text-xs"></i>';

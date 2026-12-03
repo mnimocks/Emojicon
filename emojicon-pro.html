@@ -34,7 +34,7 @@
     <header class="max-w-3xl mx-auto px-8 pt-16 pb-10">
         <p class="text-xs font-medium tracking-[0.2em] text-indigo-300 mb-3">FEATURES · PRO VS FREE · FAQ</p>
         <h1 class="font-display text-5xl tracking-tight text-white">What GetEmojicon does</h1>
-        <p class="mt-4 text-lg text-zinc-400 leading-relaxed">Browse emojis, icons, symbols, and flags. Generate icons and emojis. Copy what you need. Pro adds a personal icon library and a favorites export.</p>
+        <p class="mt-4 text-lg text-zinc-400 leading-relaxed">Browse emojis, icons, symbols, and flags. Generate icons and emojis. Copy what you need. Pro adds a brand color, a shared team collection, an API key, a personal icon library, and a favorites export.</p>
     </header>
 
     <section id="features" class="max-w-screen-2xl mx-auto px-8 pb-16">
@@ -69,6 +69,21 @@
                 <i class="fa-solid fa-bookmark text-emerald-400 text-xl mb-4"></i>
                 <h3 class="text-lg font-semibold text-white mb-2">Your icon library</h3>
                 <p class="text-sm text-zinc-400 leading-relaxed">Pro can save a generated icon under the words you typed. Later, navbar search finds it with the other icons.</p>
+            </article>
+            <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                <i class="fa-solid fa-palette text-fuchsia-400 text-xl mb-4"></i>
+                <h3 class="text-lg font-semibold text-white mb-2">Brand Kit</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro opens Pro tools and applies one color to the Font Awesome icons on the page and to every saved generated icon, in one click. Emoji images and symbols are unchanged. New icons start in that color.</p>
+            </article>
+            <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                <i class="fa-solid fa-users text-emerald-400 text-xl mb-4"></i>
+                <h3 class="text-lg font-semibold text-white mb-2">Team collection</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro creates a team, shares the join code, and sends favorites plus saved icons into that shared list. Teammates with the code see new items as they are shared.</p>
+            </article>
+            <article class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                <i class="fa-solid fa-code text-indigo-300 text-xl mb-4"></i>
+                <h3 class="text-lg font-semibold text-white mb-2">API access</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro creates a key and calls <span class="text-zinc-200">GET /api/library</span> for emojis, icons, symbols, their favorites, or their saved icons.</p>
             </article>
         </div>
     </section>
@@ -121,8 +136,23 @@
                         <td class="py-4 px-5 text-zinc-500">No</td>
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                     </tr>
-                    <tr>
+                    <tr class="border-b border-zinc-800">
                         <td class="py-4 px-5">Export favorites as a text file</td>
+                        <td class="py-4 px-5 text-zinc-500">No</td>
+                        <td class="py-4 px-5 text-emerald-400">Yes</td>
+                    </tr>
+                    <tr class="border-b border-zinc-800">
+                        <td class="py-4 px-5">Brand kit: one color for site icons and saved icons</td>
+                        <td class="py-4 px-5 text-zinc-500">No</td>
+                        <td class="py-4 px-5 text-emerald-400">Yes</td>
+                    </tr>
+                    <tr class="border-b border-zinc-800">
+                        <td class="py-4 px-5">Team collection of favorites and saved icons</td>
+                        <td class="py-4 px-5 text-zinc-500">No</td>
+                        <td class="py-4 px-5 text-emerald-400">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="py-4 px-5">API access</td>
                         <td class="py-4 px-5 text-zinc-500">No</td>
                         <td class="py-4 px-5 text-emerald-400">Yes</td>
                     </tr>
@@ -144,7 +174,7 @@
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">What does Pro add?</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">Saving a generated icon into your own library, so it shows up when you search later, and exporting your favorited emojis, icons, and symbols as a text file. Monthly and Lifetime include the same two things.</p>
+                <p class="text-sm text-zinc-400 leading-relaxed">A saved icon library, a text export of favorites, a brand kit, a team collection, and an API key. Monthly and Lifetime include the same Pro tools.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How much does Pro cost?</h3>
@@ -161,6 +191,18 @@
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">What does the favorites export contain?</h3>
                 <p class="text-sm text-zinc-400 leading-relaxed">Pro can use Bulk Export to download getemojicon-favorites.txt. It lists favorited emoji characters, Font Awesome class names, and symbols. It is a text file, not a ZIP of images. You need to be logged in.</p>
+            </article>
+            <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
+                <h3 class="font-medium text-white mb-2">How does the brand kit work?</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">Pro users open Pro tools in the footer, pick a color and a background, and choose Apply to my icons. Font Awesome icons on the page switch to that color. Each saved generated icon is rewritten to the same stroke and background. Emoji images and Unicode symbols are not recolored.</p>
+            </article>
+            <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
+                <h3 class="font-medium text-white mb-2">How do team collections work?</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">A Pro user creates a team and gives the join code to other Pro users. Share my favorites copies hearted emojis, icons, and symbols, plus saved generated icons, into the shared list. The list refreshes when a teammate shares.</p>
+            </article>
+            <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
+                <h3 class="font-medium text-white mb-2">How does API access work?</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">A Pro user creates a key under Pro tools. Send it as <span class="text-zinc-200">Authorization: Bearer</span> to <span class="text-zinc-200">GET /api/library</span>. The <span class="text-zinc-200">type</span> query can be emojis, icons, symbols, favorites, or saved. <span class="text-zinc-200">q</span> filters by name. The key is shown only once.</p>
             </article>
             <article class="border border-zinc-800 rounded-3xl p-6 bg-zinc-900">
                 <h3 class="font-medium text-white mb-2">How do I send a bug or a feature request?</h3>

@@ -1,0 +1,498 @@
+{
+  "icons": [
+    {
+      "class": "fa-solid fa-home",
+      "name": "Home"
+    },
+    {
+      "class": "fa-solid fa-user",
+      "name": "User"
+    },
+    {
+      "class": "fa-solid fa-users",
+      "name": "Users"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass",
+      "name": "Search"
+    },
+    {
+      "class": "fa-solid fa-heart",
+      "name": "Heart"
+    },
+    {
+      "class": "fa-solid fa-star",
+      "name": "Star"
+    },
+    {
+      "class": "fa-solid fa-download",
+      "name": "Download"
+    },
+    {
+      "class": "fa-solid fa-upload",
+      "name": "Upload"
+    },
+    {
+      "class": "fa-solid fa-gear",
+      "name": "Gear"
+    },
+    {
+      "class": "fa-solid fa-envelope",
+      "name": "Envelope"
+    },
+    {
+      "class": "fa-solid fa-bell",
+      "name": "Bell"
+    },
+    {
+      "class": "fa-solid fa-calendar",
+      "name": "Calendar"
+    },
+    {
+      "class": "fa-solid fa-clock",
+      "name": "Clock"
+    },
+    {
+      "class": "fa-solid fa-chart-bar",
+      "name": "Chart Bar"
+    },
+    {
+      "class": "fa-solid fa-chart-line",
+      "name": "Chart Line"
+    },
+    {
+      "class": "fa-solid fa-briefcase",
+      "name": "Briefcase"
+    },
+    {
+      "class": "fa-solid fa-folder",
+      "name": "Folder"
+    },
+    {
+      "class": "fa-solid fa-file",
+      "name": "File"
+    },
+    {
+      "class": "fa-solid fa-image",
+      "name": "Image"
+    },
+    {
+      "class": "fa-solid fa-camera",
+      "name": "Camera"
+    },
+    {
+      "class": "fa-solid fa-video",
+      "name": "Video"
+    },
+    {
+      "class": "fa-solid fa-music",
+      "name": "Music"
+    },
+    {
+      "class": "fa-solid fa-play",
+      "name": "Play"
+    },
+    {
+      "class": "fa-solid fa-pause",
+      "name": "Pause"
+    },
+    {
+      "class": "fa-solid fa-volume-up",
+      "name": "Volume Up"
+    },
+    {
+      "class": "fa-solid fa-wifi",
+      "name": "WiFi"
+    },
+    {
+      "class": "fa-solid fa-lock",
+      "name": "Lock"
+    },
+    {
+      "class": "fa-solid fa-unlock",
+      "name": "Unlock"
+    },
+    {
+      "class": "fa-solid fa-key",
+      "name": "Key"
+    },
+    {
+      "class": "fa-solid fa-shield",
+      "name": "Shield"
+    },
+    {
+      "class": "fa-solid fa-flag",
+      "name": "Flag"
+    },
+    {
+      "class": "fa-solid fa-bookmark",
+      "name": "Bookmark"
+    },
+    {
+      "class": "fa-solid fa-tag",
+      "name": "Tag"
+    },
+    {
+      "class": "fa-solid fa-location-dot",
+      "name": "Location"
+    },
+    {
+      "class": "fa-solid fa-globe",
+      "name": "Globe"
+    },
+    {
+      "class": "fa-solid fa-link",
+      "name": "Link"
+    },
+    {
+      "class": "fa-solid fa-share",
+      "name": "Share"
+    },
+    {
+      "class": "fa-solid fa-comment",
+      "name": "Comment"
+    },
+    {
+      "class": "fa-solid fa-thumbs-up",
+      "name": "Like"
+    },
+    {
+      "class": "fa-solid fa-thumbs-down",
+      "name": "Dislike"
+    },
+    {
+      "class": "fa-solid fa-trophy",
+      "name": "Trophy"
+    },
+    {
+      "class": "fa-solid fa-gift",
+      "name": "Gift"
+    },
+    {
+      "class": "fa-solid fa-fire",
+      "name": "Fire"
+    },
+    {
+      "class": "fa-solid fa-eye",
+      "name": "Eye"
+    },
+    {
+      "class": "fa-solid fa-eye-slash",
+      "name": "Eye Slash"
+    },
+    {
+      "class": "fa-solid fa-check-circle",
+      "name": "Success"
+    },
+    {
+      "class": "fa-solid fa-arrow-right",
+      "name": "Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-arrow-left",
+      "name": "Arrow Left"
+    },
+    {
+      "class": "fa-solid fa-arrow-up",
+      "name": "Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-arrow-down",
+      "name": "Arrow Down"
+    },
+    {
+      "class": "fa-solid fa-chevron-right",
+      "name": "Chevron Right"
+    },
+    {
+      "class": "fa-solid fa-chevron-left",
+      "name": "Chevron Left"
+    },
+    {
+      "class": "fa-solid fa-bars",
+      "name": "Menu"
+    },
+    {
+      "class": "fa-solid fa-trash",
+      "name": "Trash"
+    },
+    {
+      "class": "fa-solid fa-edit",
+      "name": "Edit"
+    },
+    {
+      "class": "fa-solid fa-copy",
+      "name": "Copy"
+    },
+    {
+      "class": "fa-solid fa-save",
+      "name": "Save"
+    },
+    {
+      "class": "fa-solid fa-print",
+      "name": "Print"
+    },
+    {
+      "class": "fa-solid fa-rotate",
+      "name": "Refresh"
+    },
+    {
+      "class": "fa-brands fa-github",
+      "name": "GitHub"
+    },
+    {
+      "class": "fa-brands fa-twitter",
+      "name": "Twitter"
+    },
+    {
+      "class": "fa-brands fa-x-twitter",
+      "name": "X (Twitter)"
+    },
+    {
+      "class": "fa-brands fa-linkedin",
+      "name": "LinkedIn"
+    },
+    {
+      "class": "fa-brands fa-facebook",
+      "name": "Facebook"
+    },
+    {
+      "class": "fa-brands fa-instagram",
+      "name": "Instagram"
+    },
+    {
+      "class": "fa-brands fa-youtube",
+      "name": "YouTube"
+    },
+    {
+      "class": "fa-brands fa-discord",
+      "name": "Discord"
+    },
+    {
+      "class": "fa-brands fa-slack",
+      "name": "Slack"
+    },
+    {
+      "class": "fa-brands fa-figma",
+      "name": "Figma"
+    },
+    {
+      "class": "fa-brands fa-docker",
+      "name": "Docker"
+    },
+    {
+      "class": "fa-brands fa-node-js",
+      "name": "Node.js"
+    },
+    {
+      "class": "fa-brands fa-react",
+      "name": "React"
+    },
+    {
+      "class": "fa-brands fa-python",
+      "name": "Python"
+    },
+    {
+      "class": "fa-brands fa-js",
+      "name": "JavaScript"
+    },
+    {
+      "class": "fa-brands fa-html5",
+      "name": "HTML5"
+    },
+    {
+      "class": "fa-brands fa-css3-alt",
+      "name": "CSS3"
+    }
+  ],
+  "symbols": [
+    {
+      "symbol": "©",
+      "name": "Copyright"
+    },
+    {
+      "symbol": "®",
+      "name": "Registered Trademark"
+    },
+    {
+      "symbol": "™",
+      "name": "Trademark"
+    },
+    {
+      "symbol": "→",
+      "name": "Right Arrow"
+    },
+    {
+      "symbol": "←",
+      "name": "Left Arrow"
+    },
+    {
+      "symbol": "↑",
+      "name": "Up Arrow"
+    },
+    {
+      "symbol": "↓",
+      "name": "Down Arrow"
+    },
+    {
+      "symbol": "↔",
+      "name": "Left Right Arrow"
+    },
+    {
+      "symbol": "⇒",
+      "name": "Double Right Arrow"
+    },
+    {
+      "symbol": "⇐",
+      "name": "Double Left Arrow"
+    },
+    {
+      "symbol": "∞",
+      "name": "Infinity"
+    },
+    {
+      "symbol": "≈",
+      "name": "Approximately Equal"
+    },
+    {
+      "symbol": "≠",
+      "name": "Not Equal"
+    },
+    {
+      "symbol": "±",
+      "name": "Plus Minus"
+    },
+    {
+      "symbol": "×",
+      "name": "Multiplication"
+    },
+    {
+      "symbol": "÷",
+      "name": "Division"
+    },
+    {
+      "symbol": "√",
+      "name": "Square Root"
+    },
+    {
+      "symbol": "∑",
+      "name": "Summation"
+    },
+    {
+      "symbol": "π",
+      "name": "Pi"
+    },
+    {
+      "symbol": "°",
+      "name": "Degree"
+    },
+    {
+      "symbol": "$",
+      "name": "Dollar"
+    },
+    {
+      "symbol": "€",
+      "name": "Euro"
+    },
+    {
+      "symbol": "£",
+      "name": "Pound"
+    },
+    {
+      "symbol": "¥",
+      "name": "Yen"
+    },
+    {
+      "symbol": "₹",
+      "name": "Indian Rupee"
+    },
+    {
+      "symbol": "₿",
+      "name": "Bitcoin"
+    },
+    {
+      "symbol": "✓",
+      "name": "Check Mark"
+    },
+    {
+      "symbol": "✔",
+      "name": "Heavy Check Mark"
+    },
+    {
+      "symbol": "✕",
+      "name": "Multiplication X"
+    },
+    {
+      "symbol": "✗",
+      "name": "Heavy X"
+    },
+    {
+      "symbol": "•",
+      "name": "Bullet"
+    },
+    {
+      "symbol": "…",
+      "name": "Ellipsis"
+    },
+    {
+      "symbol": "§",
+      "name": "Section"
+    },
+    {
+      "symbol": "¶",
+      "name": "Paragraph"
+    },
+    {
+      "symbol": "★",
+      "name": "Black Star"
+    },
+    {
+      "symbol": "☆",
+      "name": "White Star"
+    },
+    {
+      "symbol": "♥",
+      "name": "Black Heart"
+    },
+    {
+      "symbol": "♠",
+      "name": "Spade"
+    },
+    {
+      "symbol": "♣",
+      "name": "Club"
+    },
+    {
+      "symbol": "♦",
+      "name": "Diamond"
+    },
+    {
+      "symbol": "⚡",
+      "name": "High Voltage"
+    },
+    {
+      "symbol": "⚠",
+      "name": "Warning"
+    },
+    {
+      "symbol": "☢",
+      "name": "Radioactive"
+    },
+    {
+      "symbol": "☣",
+      "name": "Biohazard"
+    },
+    {
+      "symbol": "♻",
+      "name": "Recycling"
+    },
+    {
+      "symbol": "⌛",
+      "name": "Hourglass"
+    },
+    {
+      "symbol": "⏰",
+      "name": "Alarm Clock"
+    }
+  ]
+}

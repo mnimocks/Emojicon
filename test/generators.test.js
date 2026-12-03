@@ -219,7 +219,7 @@ test('priority support is not advertised', () => {
   assert.equal(pro.includes('$149'), false);
   assert.equal(pro.includes('7-day'), false);
   assert.equal(pro.includes('money-back'), false);
-  assert.equal(pro.includes('Brand Kit'), false);
+  assert.match(pro, /Brand Kit/);
   assert.match(pro, /\$5 \/ month/);
   assert.match(pro, /\$39 once/);
   assert.match(home, /emojicon-pro\.html/);
