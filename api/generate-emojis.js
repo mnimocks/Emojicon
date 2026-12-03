@@ -1,71 +1,57 @@
 const Anthropic = require('@anthropic-ai/sdk');
+const { cleanPrompt, createDrawing } = require('./lib/claude');
+const { wrapEmojiSvg } = require('./lib/svg');
 
-module.exports = async (req, res) => {
+function emojiPrompt(subject) {
+  return `Draw 4 different emoji illustrations of "${subject}".
+
+Each "paths" string is inner SVG markup for a 100×100 viewBox (no <svg> element).
+
+Style:
+- Round, colorful, filled shapes in the Apple/Google emoji style. Not thin line art.
+- Use only circle, ellipse, rect, path, and polygon.
+- Put a solid fill on every shape. fill-opacity is allowed for blush and highlights. No gradients, filters, images, scripts, or style blocks.
+- Keep shapes inside a margin of about 6 units.
+- Add one soft white highlight (opacity about 0.35) so the form has volume.
+- Use saturated colors.
+
+What to draw:
+- If the subject is a face, person, animal, or character, start with a round base and add ears, eyes, a mouth, and optional blush. Make the 4 expressions different (happy, excited, content, playful).
+- If the subject is an object, food, vehicle, or place, draw that object itself. Do not put it on a yellow smiley face unless the prompt asks for a face.
+- A cat needs pointed ears, eyes, and whiskers. A rocket needs a body, fins, a window, and a flame. A coffee cup needs a cup, a handle, and a drink or steam.
+
+The 4 illustrations must differ in expression, angle, or which details are included. Do not repeat one drawing.`;
+}
+
+async function generateEmojiSvgs(client, prompt) {
+  return createDrawing(client, {
+    maxTokens: 8192,
+    prompt: emojiPrompt(prompt),
+    normalize: wrapEmojiSvg,
+  });
+}
+
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).end();
     return;
   }
 
-  const { prompt } = req.body || {};
+  const prompt = cleanPrompt(req.body && req.body.prompt);
   if (!prompt) {
     res.status(400).json({ error: 'Missing prompt' });
     return;
   }
 
-  const client = new Anthropic();
-
   try {
-    const message = await client.messages.create({
-      model: 'claude-sonnet-4-5',
-      max_tokens: 2048,
-      messages: [{
-        role: 'user',
-        content: `You are an expert emoji SVG designer. Generate 4 distinct emoji-style illustrations for: "${prompt}".
-
-Return ONLY valid JSON, no markdown, no explanation:
-{
-  "icons": [
-    {"name": "emoji-name", "paths": "<circle .../><path .../>"},
-    {"name": "emoji-name", "paths": "<circle .../><path .../>"},
-    {"name": "emoji-name", "paths": "<circle .../><path .../>"},
-    {"name": "emoji-name", "paths": "<circle .../><path .../>"}
-  ]
-}
-
-Critical rules:
-- ViewBox is 100x100. Center all content within this space.
-- Style must match Apple/Google emoji aesthetic — round, colorful, expressive, filled shapes
-- Every emoji MUST start with a circular face base: <circle cx="50" cy="50" r="45" fill="#FFD93D"/> (use appropriate skin/color tone)
-- Use filled shapes with bright colors, NOT line strokes
-- Include expressive facial features: eyes (circles or ovals), mouth (path/arc), optional blush cheeks (pink circles, opacity 0.6)
-- Each of the 4 must be a clearly different variation or expression of the concept
-- For faces: vary the expression (happy, excited, loving, cool, etc.)
-- For animals: include defining features (ears, snout, markings, tail elements if space allows)
-- For objects/food: make them round, colorful, and emoji-like with shading/highlights
-- Add a subtle highlight: <circle cx="35" cy="35" r="8" fill="white" opacity="0.3"/> for dimension
-- Use rich, saturated colors. No dull or washed-out colors.
-- Paths must only contain valid SVG shape elements (circle, ellipse, path, rect, polygon) — no svg wrapper, no script`,
-      }],
-    });
-
-    const text = message.content[0].text;
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('No JSON in response');
-
-    const parsed = JSON.parse(jsonMatch[0]);
-    const icons = Array.isArray(parsed.icons) ? parsed.icons : [];
-    if (!icons.length) throw new Error('No emojis returned');
-
-    const svgs = icons.slice(0, 4).map(icon => {
-      const paths = (icon.paths || '')
-        .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/\bon\w+="[^"]*"/gi, '');
-      return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`;
-    });
-
+    const svgs = await generateEmojiSvgs(new Anthropic(), prompt);
     res.status(200).json({ svgs });
   } catch (err) {
     console.error('Claude error:', err.message);
     res.status(500).json({ error: err.message });
   }
-};
+}
+
+module.exports = handler;
+module.exports.emojiPrompt = emojiPrompt;
+module.exports.generateEmojiSvgs = generateEmojiSvgs;

@@ -989,8 +989,16 @@ if (error) {
 
                 data.svgs.forEach(svgCode => {
                     const div = document.createElement('div');
-                    div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-3xl';
+                    // Light chip so currentColor strokes stay visible on the dark modal.
+                    // The copied string is the original SVG, which uses currentColor.
+                    div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-2xl bg-zinc-100 text-zinc-900 p-3 flex items-center justify-center';
                     div.innerHTML = svgCode;
+                    const svgEl = div.querySelector('svg');
+                    if (svgEl) {
+                        svgEl.setAttribute('width', '100%');
+                        svgEl.setAttribute('height', 'auto');
+                        svgEl.style.display = 'block';
+                    }
                     div.onclick = () => {
                         navigator.clipboard.writeText(svgCode);
                         showToast('SVG code copied to clipboard!');
