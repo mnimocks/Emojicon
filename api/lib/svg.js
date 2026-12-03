@@ -1,6 +1,8 @@
 // Shared SVG sanitizer for model output. Icons and emojis keep different paint
 // rules: icons inherit one stroke from the wrapper, emojis keep their fills.
 
+const { DEFAULT_STROKE } = require('../../icon-appearance');
+
 const SHAPE = /<(?:path|circle|ellipse|rect|line|polyline|polygon)\b/i;
 
 // 1.75 on a 24 grid is between Heroicons outline (1.5) and Lucide (2).
@@ -95,7 +97,7 @@ function assertShapes(markup, label) {
 
 function wrapIconSvg(shapes) {
   const inner = assertShapes(normalizeIconMarkup(shapes), 'Icon');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${ICON_STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="${DEFAULT_STROKE}" stroke-width="${ICON_STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 }
 
 function wrapEmojiSvg(shapes) {
