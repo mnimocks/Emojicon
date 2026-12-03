@@ -123,9 +123,12 @@
     <footer class="border-t border-zinc-800 bg-zinc-950">
         <div class="max-w-screen-2xl mx-auto px-8 py-6 flex items-center justify-between gap-4">
             <span class="text-xs text-zinc-500">GetEmojicon</span>
-            <button type="button" id="feedback-open-btn" onclick="openFeedbackModal()" class="text-sm text-zinc-400 hover:text-white flex items-center gap-2">
+            <div class="flex items-center gap-5">
+                <a href="emojicon-pro.html" class="text-sm text-zinc-400 hover:text-white">Features &amp; FAQ</a>
+                <button type="button" id="feedback-open-btn" onclick="openFeedbackModal()" class="text-sm text-zinc-400 hover:text-white flex items-center gap-2">
                 <i class="fa-solid fa-comment-dots"></i> Feedback
-            </button>
+                </button>
+            </div>
         </div>
     </footer>
 
@@ -197,7 +200,7 @@
             <div id="upgrade-cta" style="margin-bottom:1.5rem;">
                 <div style="background:linear-gradient(135deg,rgba(109,40,217,0.2),rgba(192,38,211,0.2)); border:1px solid rgba(139,92,246,0.3); border-radius:1rem; padding:1.25rem;">
                     <p style="font-size:13px; font-weight:600; color:#c4b5fd; margin-bottom:0.25rem;">Upgrade to Pro</p>
-                    <p style="font-size:12px; color:#a78bfa; margin-bottom:0.75rem;">Bulk download all your favorited emojis, icons & symbols as a ZIP file.</p>
+                    <p style="font-size:12px; color:#a78bfa; margin-bottom:0.75rem;">Download your favorited emojis, icons, and symbols as a text file, and save generated icons to your library.</p>
                     <button onclick="startCheckout('price_1TYtvU431kZmrI5QROa5vHhT')" style="width:100%; padding:0.625rem; background:linear-gradient(135deg,#7c3aed,#a21caf); border:none; border-radius:9999px; color:white; font-weight:600; font-size:13px; cursor:pointer; margin-bottom:0.5rem;">Pro Monthly — $5 / mo</button>
                     <button onclick="startCheckout('price_1TYtvY431kZmrI5QzSj3CCoz')" style="width:100%; padding:0.625rem; background:linear-gradient(135deg,#0f766e,#065f46); border:none; border-radius:9999px; color:white; font-weight:600; font-size:13px; cursor:pointer;">Lifetime — $39 one-time</button>
                 </div>
@@ -219,7 +222,7 @@
             <button onclick="hideProModal()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#a1a1aa; font-size:1.5rem; cursor:pointer; line-height:1;">×</button>
             <div style="font-size:3rem; margin-bottom:1rem;">⚡</div>
             <h3 style="font-size:1.25rem; font-weight:600; margin-bottom:0.5rem;">Pro Feature</h3>
-            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">Bulk export downloads all your favorited items as a ZIP file. Upgrade to Pro to unlock this.</p>
+            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">This is a Pro feature. Upgrade to save generated icons to your library, or to export favorites as a text file.</p>
             <button onclick="startCheckout('price_1TYtvU431kZmrI5QROa5vHhT')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#7c3aed,#a21caf); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.5rem;">Pro Monthly — $5 / mo</button>
             <button onclick="startCheckout('price_1TYtvY431kZmrI5QzSj3CCoz')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#0f766e,#065f46); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.75rem;">Lifetime — $39 one-time ⭐</button>
             <button onclick="hideProModal()" style="width:100%; padding:0.75rem; background:none; border:none; color:#71717a; font-size:13px; cursor:pointer;">Maybe later</button>

@@ -215,6 +215,14 @@ test('priority support is not advertised', () => {
   const pro = fs.readFileSync('emojicon-pro.html', 'utf8');
   assert.equal(home.includes('Priority support'), false);
   assert.equal(pro.includes('Priority feature requests'), false);
+  assert.equal(pro.includes('$7'), false);
+  assert.equal(pro.includes('$149'), false);
+  assert.equal(pro.includes('7-day'), false);
+  assert.equal(pro.includes('money-back'), false);
+  assert.equal(pro.includes('Brand Kit'), false);
+  assert.match(pro, /\$5 \/ month/);
+  assert.match(pro, /\$39 once/);
+  assert.match(home, /emojicon-pro\.html/);
   assert.match(home, /id="feedback-modal"/);
   assert.match(home, /FeedbackForm\.buildFeedbackRow/);
 });
