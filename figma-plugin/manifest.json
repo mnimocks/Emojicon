@@ -1,0 +1,13 @@
+{
+  "name": "GetEmojicon",
+  "id": "getemojicon-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://unpkg.com", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"],
+    "reasoning": "The emoji list comes from unpkg.com (unicode-emoji-json, the list the GetEmojicon site uses). Emoji pictures come from Noto Emoji on fonts.gstatic.com, and flag pictures from Twemoji on cdnjs.cloudflare.com. Icons and symbols are bundled in the plugin."
+  }
+}
