@@ -1,0 +1,5822 @@
+{
+  "icons": [
+    {
+      "class": "fa-solid fa-home",
+      "name": "Home"
+    },
+    {
+      "class": "fa-solid fa-user",
+      "name": "User"
+    },
+    {
+      "class": "fa-solid fa-users",
+      "name": "Users"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass",
+      "name": "Search"
+    },
+    {
+      "class": "fa-solid fa-heart",
+      "name": "Heart"
+    },
+    {
+      "class": "fa-solid fa-star",
+      "name": "Star"
+    },
+    {
+      "class": "fa-solid fa-download",
+      "name": "Download"
+    },
+    {
+      "class": "fa-solid fa-upload",
+      "name": "Upload"
+    },
+    {
+      "class": "fa-solid fa-gear",
+      "name": "Gear"
+    },
+    {
+      "class": "fa-solid fa-envelope",
+      "name": "Envelope"
+    },
+    {
+      "class": "fa-solid fa-bell",
+      "name": "Bell"
+    },
+    {
+      "class": "fa-solid fa-calendar",
+      "name": "Calendar"
+    },
+    {
+      "class": "fa-solid fa-clock",
+      "name": "Clock"
+    },
+    {
+      "class": "fa-solid fa-chart-bar",
+      "name": "Chart Bar"
+    },
+    {
+      "class": "fa-solid fa-chart-line",
+      "name": "Chart Line"
+    },
+    {
+      "class": "fa-solid fa-briefcase",
+      "name": "Briefcase"
+    },
+    {
+      "class": "fa-solid fa-folder",
+      "name": "Folder"
+    },
+    {
+      "class": "fa-solid fa-file",
+      "name": "File"
+    },
+    {
+      "class": "fa-solid fa-image",
+      "name": "Image"
+    },
+    {
+      "class": "fa-solid fa-camera",
+      "name": "Camera"
+    },
+    {
+      "class": "fa-solid fa-video",
+      "name": "Video"
+    },
+    {
+      "class": "fa-solid fa-music",
+      "name": "Music"
+    },
+    {
+      "class": "fa-solid fa-play",
+      "name": "Play"
+    },
+    {
+      "class": "fa-solid fa-pause",
+      "name": "Pause"
+    },
+    {
+      "class": "fa-solid fa-volume-up",
+      "name": "Volume Up"
+    },
+    {
+      "class": "fa-solid fa-wifi",
+      "name": "WiFi"
+    },
+    {
+      "class": "fa-solid fa-lock",
+      "name": "Lock"
+    },
+    {
+      "class": "fa-solid fa-unlock",
+      "name": "Unlock"
+    },
+    {
+      "class": "fa-solid fa-key",
+      "name": "Key"
+    },
+    {
+      "class": "fa-solid fa-shield",
+      "name": "Shield"
+    },
+    {
+      "class": "fa-solid fa-flag",
+      "name": "Flag"
+    },
+    {
+      "class": "fa-solid fa-bookmark",
+      "name": "Bookmark"
+    },
+    {
+      "class": "fa-solid fa-tag",
+      "name": "Tag"
+    },
+    {
+      "class": "fa-solid fa-location-dot",
+      "name": "Location"
+    },
+    {
+      "class": "fa-solid fa-globe",
+      "name": "Globe"
+    },
+    {
+      "class": "fa-solid fa-link",
+      "name": "Link"
+    },
+    {
+      "class": "fa-solid fa-share",
+      "name": "Share"
+    },
+    {
+      "class": "fa-solid fa-comment",
+      "name": "Comment"
+    },
+    {
+      "class": "fa-solid fa-thumbs-up",
+      "name": "Like"
+    },
+    {
+      "class": "fa-solid fa-thumbs-down",
+      "name": "Dislike"
+    },
+    {
+      "class": "fa-solid fa-trophy",
+      "name": "Trophy"
+    },
+    {
+      "class": "fa-solid fa-gift",
+      "name": "Gift"
+    },
+    {
+      "class": "fa-solid fa-fire",
+      "name": "Fire"
+    },
+    {
+      "class": "fa-solid fa-eye",
+      "name": "Eye"
+    },
+    {
+      "class": "fa-solid fa-eye-slash",
+      "name": "Eye Slash"
+    },
+    {
+      "class": "fa-solid fa-check-circle",
+      "name": "Success"
+    },
+    {
+      "class": "fa-solid fa-arrow-right",
+      "name": "Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-arrow-left",
+      "name": "Arrow Left"
+    },
+    {
+      "class": "fa-solid fa-arrow-up",
+      "name": "Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-arrow-down",
+      "name": "Arrow Down"
+    },
+    {
+      "class": "fa-solid fa-chevron-right",
+      "name": "Chevron Right"
+    },
+    {
+      "class": "fa-solid fa-chevron-left",
+      "name": "Chevron Left"
+    },
+    {
+      "class": "fa-solid fa-bars",
+      "name": "Menu"
+    },
+    {
+      "class": "fa-solid fa-trash",
+      "name": "Trash"
+    },
+    {
+      "class": "fa-solid fa-edit",
+      "name": "Edit"
+    },
+    {
+      "class": "fa-solid fa-copy",
+      "name": "Copy"
+    },
+    {
+      "class": "fa-solid fa-save",
+      "name": "Save"
+    },
+    {
+      "class": "fa-solid fa-print",
+      "name": "Print"
+    },
+    {
+      "class": "fa-solid fa-rotate",
+      "name": "Refresh"
+    },
+    {
+      "class": "fa-brands fa-github",
+      "name": "GitHub"
+    },
+    {
+      "class": "fa-brands fa-twitter",
+      "name": "Twitter"
+    },
+    {
+      "class": "fa-brands fa-x-twitter",
+      "name": "X (Twitter)"
+    },
+    {
+      "class": "fa-brands fa-linkedin",
+      "name": "LinkedIn"
+    },
+    {
+      "class": "fa-brands fa-facebook",
+      "name": "Facebook"
+    },
+    {
+      "class": "fa-brands fa-instagram",
+      "name": "Instagram"
+    },
+    {
+      "class": "fa-brands fa-youtube",
+      "name": "YouTube"
+    },
+    {
+      "class": "fa-brands fa-discord",
+      "name": "Discord"
+    },
+    {
+      "class": "fa-brands fa-slack",
+      "name": "Slack"
+    },
+    {
+      "class": "fa-brands fa-figma",
+      "name": "Figma"
+    },
+    {
+      "class": "fa-brands fa-docker",
+      "name": "Docker"
+    },
+    {
+      "class": "fa-brands fa-node-js",
+      "name": "Node.js"
+    },
+    {
+      "class": "fa-brands fa-react",
+      "name": "React"
+    },
+    {
+      "class": "fa-brands fa-python",
+      "name": "Python"
+    },
+    {
+      "class": "fa-brands fa-js",
+      "name": "JavaScript"
+    },
+    {
+      "class": "fa-brands fa-html5",
+      "name": "HTML5"
+    },
+    {
+      "class": "fa-brands fa-css3-alt",
+      "name": "CSS3"
+    },
+    {
+      "class": "fa-solid fa-0",
+      "name": "0"
+    },
+    {
+      "class": "fa-solid fa-1",
+      "name": "1"
+    },
+    {
+      "class": "fa-solid fa-2",
+      "name": "2"
+    },
+    {
+      "class": "fa-solid fa-3",
+      "name": "3"
+    },
+    {
+      "class": "fa-solid fa-4",
+      "name": "4"
+    },
+    {
+      "class": "fa-solid fa-5",
+      "name": "5"
+    },
+    {
+      "class": "fa-solid fa-6",
+      "name": "6"
+    },
+    {
+      "class": "fa-solid fa-7",
+      "name": "7"
+    },
+    {
+      "class": "fa-solid fa-8",
+      "name": "8"
+    },
+    {
+      "class": "fa-solid fa-9",
+      "name": "9"
+    },
+    {
+      "class": "fa-solid fa-a",
+      "name": "A"
+    },
+    {
+      "class": "fa-solid fa-address-book",
+      "name": "Address Book"
+    },
+    {
+      "class": "fa-solid fa-address-card",
+      "name": "Address Card"
+    },
+    {
+      "class": "fa-solid fa-align-center",
+      "name": "Align Center"
+    },
+    {
+      "class": "fa-solid fa-align-justify",
+      "name": "Align Justify"
+    },
+    {
+      "class": "fa-solid fa-align-left",
+      "name": "Align Left"
+    },
+    {
+      "class": "fa-solid fa-align-right",
+      "name": "Align Right"
+    },
+    {
+      "class": "fa-solid fa-anchor",
+      "name": "Anchor"
+    },
+    {
+      "class": "fa-solid fa-anchor-circle-check",
+      "name": "Anchor Circle Check"
+    },
+    {
+      "class": "fa-solid fa-anchor-circle-exclamation",
+      "name": "Anchor Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-anchor-circle-xmark",
+      "name": "Anchor Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-anchor-lock",
+      "name": "Anchor Lock"
+    },
+    {
+      "class": "fa-solid fa-angle-down",
+      "name": "Angle Down"
+    },
+    {
+      "class": "fa-solid fa-angle-left",
+      "name": "Angle Left"
+    },
+    {
+      "class": "fa-solid fa-angle-right",
+      "name": "Angle Right"
+    },
+    {
+      "class": "fa-solid fa-angle-up",
+      "name": "Angle Up"
+    },
+    {
+      "class": "fa-solid fa-angles-down",
+      "name": "Angles Down"
+    },
+    {
+      "class": "fa-solid fa-angles-left",
+      "name": "Angles Left"
+    },
+    {
+      "class": "fa-solid fa-angles-right",
+      "name": "Angles Right"
+    },
+    {
+      "class": "fa-solid fa-angles-up",
+      "name": "Angles Up"
+    },
+    {
+      "class": "fa-solid fa-ankh",
+      "name": "Ankh"
+    },
+    {
+      "class": "fa-solid fa-apple-whole",
+      "name": "Apple Whole"
+    },
+    {
+      "class": "fa-solid fa-archway",
+      "name": "Archway"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-1-9",
+      "name": "Arrow Down 1 9"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-9-1",
+      "name": "Arrow Down 9 1"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-a-z",
+      "name": "Arrow Down A Z"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-long",
+      "name": "Arrow Down Long"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-short-wide",
+      "name": "Arrow Down Short Wide"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-up-across-line",
+      "name": "Arrow Down Up Across Line"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-up-lock",
+      "name": "Arrow Down Up Lock"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-wide-short",
+      "name": "Arrow Down Wide Short"
+    },
+    {
+      "class": "fa-solid fa-arrow-down-z-a",
+      "name": "Arrow Down Z A"
+    },
+    {
+      "class": "fa-solid fa-arrow-left-long",
+      "name": "Arrow Left Long"
+    },
+    {
+      "class": "fa-solid fa-arrow-pointer",
+      "name": "Arrow Pointer"
+    },
+    {
+      "class": "fa-solid fa-arrow-right-arrow-left",
+      "name": "Arrow Right Arrow Left"
+    },
+    {
+      "class": "fa-solid fa-arrow-right-from-bracket",
+      "name": "Arrow Right From Bracket"
+    },
+    {
+      "class": "fa-solid fa-arrow-right-long",
+      "name": "Arrow Right Long"
+    },
+    {
+      "class": "fa-solid fa-arrow-right-to-bracket",
+      "name": "Arrow Right To Bracket"
+    },
+    {
+      "class": "fa-solid fa-arrow-right-to-city",
+      "name": "Arrow Right To City"
+    },
+    {
+      "class": "fa-solid fa-arrow-rotate-left",
+      "name": "Arrow Rotate Left"
+    },
+    {
+      "class": "fa-solid fa-arrow-rotate-right",
+      "name": "Arrow Rotate Right"
+    },
+    {
+      "class": "fa-solid fa-arrow-trend-down",
+      "name": "Arrow Trend Down"
+    },
+    {
+      "class": "fa-solid fa-arrow-trend-up",
+      "name": "Arrow Trend Up"
+    },
+    {
+      "class": "fa-solid fa-arrow-turn-down",
+      "name": "Arrow Turn Down"
+    },
+    {
+      "class": "fa-solid fa-arrow-turn-up",
+      "name": "Arrow Turn Up"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-1-9",
+      "name": "Arrow Up 1 9"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-9-1",
+      "name": "Arrow Up 9 1"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-a-z",
+      "name": "Arrow Up A Z"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-from-bracket",
+      "name": "Arrow Up From Bracket"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-from-ground-water",
+      "name": "Arrow Up From Ground Water"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-from-water-pump",
+      "name": "Arrow Up From Water Pump"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-long",
+      "name": "Arrow Up Long"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-right-dots",
+      "name": "Arrow Up Right Dots"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-right-from-square",
+      "name": "Arrow Up Right From Square"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-short-wide",
+      "name": "Arrow Up Short Wide"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-wide-short",
+      "name": "Arrow Up Wide Short"
+    },
+    {
+      "class": "fa-solid fa-arrow-up-z-a",
+      "name": "Arrow Up Z A"
+    },
+    {
+      "class": "fa-solid fa-arrows-down-to-line",
+      "name": "Arrows Down To Line"
+    },
+    {
+      "class": "fa-solid fa-arrows-down-to-people",
+      "name": "Arrows Down To People"
+    },
+    {
+      "class": "fa-solid fa-arrows-left-right",
+      "name": "Arrows Left Right"
+    },
+    {
+      "class": "fa-solid fa-arrows-left-right-to-line",
+      "name": "Arrows Left Right To Line"
+    },
+    {
+      "class": "fa-solid fa-arrows-rotate",
+      "name": "Arrows Rotate"
+    },
+    {
+      "class": "fa-solid fa-arrows-spin",
+      "name": "Arrows Spin"
+    },
+    {
+      "class": "fa-solid fa-arrows-split-up-and-left",
+      "name": "Arrows Split Up And Left"
+    },
+    {
+      "class": "fa-solid fa-arrows-to-circle",
+      "name": "Arrows To Circle"
+    },
+    {
+      "class": "fa-solid fa-arrows-to-dot",
+      "name": "Arrows To Dot"
+    },
+    {
+      "class": "fa-solid fa-arrows-to-eye",
+      "name": "Arrows To Eye"
+    },
+    {
+      "class": "fa-solid fa-arrows-turn-right",
+      "name": "Arrows Turn Right"
+    },
+    {
+      "class": "fa-solid fa-arrows-turn-to-dots",
+      "name": "Arrows Turn To Dots"
+    },
+    {
+      "class": "fa-solid fa-arrows-up-down",
+      "name": "Arrows Up Down"
+    },
+    {
+      "class": "fa-solid fa-arrows-up-down-left-right",
+      "name": "Arrows Up Down Left Right"
+    },
+    {
+      "class": "fa-solid fa-arrows-up-to-line",
+      "name": "Arrows Up To Line"
+    },
+    {
+      "class": "fa-solid fa-asterisk",
+      "name": "Asterisk"
+    },
+    {
+      "class": "fa-solid fa-at",
+      "name": "At"
+    },
+    {
+      "class": "fa-solid fa-atom",
+      "name": "Atom"
+    },
+    {
+      "class": "fa-solid fa-audio-description",
+      "name": "Audio Description"
+    },
+    {
+      "class": "fa-solid fa-austral-sign",
+      "name": "Austral Sign"
+    },
+    {
+      "class": "fa-solid fa-award",
+      "name": "Award"
+    },
+    {
+      "class": "fa-solid fa-b",
+      "name": "B"
+    },
+    {
+      "class": "fa-solid fa-baby",
+      "name": "Baby"
+    },
+    {
+      "class": "fa-solid fa-baby-carriage",
+      "name": "Baby Carriage"
+    },
+    {
+      "class": "fa-solid fa-backward",
+      "name": "Backward"
+    },
+    {
+      "class": "fa-solid fa-backward-fast",
+      "name": "Backward Fast"
+    },
+    {
+      "class": "fa-solid fa-backward-step",
+      "name": "Backward Step"
+    },
+    {
+      "class": "fa-solid fa-bacon",
+      "name": "Bacon"
+    },
+    {
+      "class": "fa-solid fa-bacteria",
+      "name": "Bacteria"
+    },
+    {
+      "class": "fa-solid fa-bacterium",
+      "name": "Bacterium"
+    },
+    {
+      "class": "fa-solid fa-bag-shopping",
+      "name": "Bag Shopping"
+    },
+    {
+      "class": "fa-solid fa-bahai",
+      "name": "Bahai"
+    },
+    {
+      "class": "fa-solid fa-baht-sign",
+      "name": "Baht Sign"
+    },
+    {
+      "class": "fa-solid fa-ban",
+      "name": "Ban"
+    },
+    {
+      "class": "fa-solid fa-ban-smoking",
+      "name": "Ban Smoking"
+    },
+    {
+      "class": "fa-solid fa-bandage",
+      "name": "Bandage"
+    },
+    {
+      "class": "fa-solid fa-bangladeshi-taka-sign",
+      "name": "Bangladeshi Taka Sign"
+    },
+    {
+      "class": "fa-solid fa-barcode",
+      "name": "Barcode"
+    },
+    {
+      "class": "fa-solid fa-bars-progress",
+      "name": "Bars Progress"
+    },
+    {
+      "class": "fa-solid fa-bars-staggered",
+      "name": "Bars Staggered"
+    },
+    {
+      "class": "fa-solid fa-baseball",
+      "name": "Baseball"
+    },
+    {
+      "class": "fa-solid fa-baseball-bat-ball",
+      "name": "Baseball Bat Ball"
+    },
+    {
+      "class": "fa-solid fa-basket-shopping",
+      "name": "Basket Shopping"
+    },
+    {
+      "class": "fa-solid fa-basketball",
+      "name": "Basketball"
+    },
+    {
+      "class": "fa-solid fa-bath",
+      "name": "Bath"
+    },
+    {
+      "class": "fa-solid fa-battery-empty",
+      "name": "Battery Empty"
+    },
+    {
+      "class": "fa-solid fa-battery-full",
+      "name": "Battery Full"
+    },
+    {
+      "class": "fa-solid fa-battery-half",
+      "name": "Battery Half"
+    },
+    {
+      "class": "fa-solid fa-battery-quarter",
+      "name": "Battery Quarter"
+    },
+    {
+      "class": "fa-solid fa-battery-three-quarters",
+      "name": "Battery Three Quarters"
+    },
+    {
+      "class": "fa-solid fa-bed",
+      "name": "Bed"
+    },
+    {
+      "class": "fa-solid fa-bed-pulse",
+      "name": "Bed Pulse"
+    },
+    {
+      "class": "fa-solid fa-beer-mug-empty",
+      "name": "Beer Mug Empty"
+    },
+    {
+      "class": "fa-solid fa-bell-concierge",
+      "name": "Bell Concierge"
+    },
+    {
+      "class": "fa-solid fa-bell-slash",
+      "name": "Bell Slash"
+    },
+    {
+      "class": "fa-solid fa-bezier-curve",
+      "name": "Bezier Curve"
+    },
+    {
+      "class": "fa-solid fa-bicycle",
+      "name": "Bicycle"
+    },
+    {
+      "class": "fa-solid fa-binoculars",
+      "name": "Binoculars"
+    },
+    {
+      "class": "fa-solid fa-biohazard",
+      "name": "Biohazard"
+    },
+    {
+      "class": "fa-solid fa-bitcoin-sign",
+      "name": "Bitcoin Sign"
+    },
+    {
+      "class": "fa-solid fa-blender",
+      "name": "Blender"
+    },
+    {
+      "class": "fa-solid fa-blender-phone",
+      "name": "Blender Phone"
+    },
+    {
+      "class": "fa-solid fa-blog",
+      "name": "Blog"
+    },
+    {
+      "class": "fa-solid fa-bold",
+      "name": "Bold"
+    },
+    {
+      "class": "fa-solid fa-bolt",
+      "name": "Bolt"
+    },
+    {
+      "class": "fa-solid fa-bolt-lightning",
+      "name": "Bolt Lightning"
+    },
+    {
+      "class": "fa-solid fa-bomb",
+      "name": "Bomb"
+    },
+    {
+      "class": "fa-solid fa-bone",
+      "name": "Bone"
+    },
+    {
+      "class": "fa-solid fa-bong",
+      "name": "Bong"
+    },
+    {
+      "class": "fa-solid fa-book",
+      "name": "Book"
+    },
+    {
+      "class": "fa-solid fa-book-atlas",
+      "name": "Book Atlas"
+    },
+    {
+      "class": "fa-solid fa-book-bible",
+      "name": "Book Bible"
+    },
+    {
+      "class": "fa-solid fa-book-bookmark",
+      "name": "Book Bookmark"
+    },
+    {
+      "class": "fa-solid fa-book-journal-whills",
+      "name": "Book Journal Whills"
+    },
+    {
+      "class": "fa-solid fa-book-medical",
+      "name": "Book Medical"
+    },
+    {
+      "class": "fa-solid fa-book-open",
+      "name": "Book Open"
+    },
+    {
+      "class": "fa-solid fa-book-open-reader",
+      "name": "Book Open Reader"
+    },
+    {
+      "class": "fa-solid fa-book-quran",
+      "name": "Book Quran"
+    },
+    {
+      "class": "fa-solid fa-book-skull",
+      "name": "Book Skull"
+    },
+    {
+      "class": "fa-solid fa-book-tanakh",
+      "name": "Book Tanakh"
+    },
+    {
+      "class": "fa-solid fa-border-all",
+      "name": "Border All"
+    },
+    {
+      "class": "fa-solid fa-border-none",
+      "name": "Border None"
+    },
+    {
+      "class": "fa-solid fa-border-top-left",
+      "name": "Border Top Left"
+    },
+    {
+      "class": "fa-solid fa-bore-hole",
+      "name": "Bore Hole"
+    },
+    {
+      "class": "fa-solid fa-bottle-droplet",
+      "name": "Bottle Droplet"
+    },
+    {
+      "class": "fa-solid fa-bottle-water",
+      "name": "Bottle Water"
+    },
+    {
+      "class": "fa-solid fa-bowl-food",
+      "name": "Bowl Food"
+    },
+    {
+      "class": "fa-solid fa-bowl-rice",
+      "name": "Bowl Rice"
+    },
+    {
+      "class": "fa-solid fa-bowling-ball",
+      "name": "Bowling Ball"
+    },
+    {
+      "class": "fa-solid fa-box",
+      "name": "Box"
+    },
+    {
+      "class": "fa-solid fa-box-archive",
+      "name": "Box Archive"
+    },
+    {
+      "class": "fa-solid fa-box-open",
+      "name": "Box Open"
+    },
+    {
+      "class": "fa-solid fa-box-tissue",
+      "name": "Box Tissue"
+    },
+    {
+      "class": "fa-solid fa-boxes-packing",
+      "name": "Boxes Packing"
+    },
+    {
+      "class": "fa-solid fa-boxes-stacked",
+      "name": "Boxes Stacked"
+    },
+    {
+      "class": "fa-solid fa-braille",
+      "name": "Braille"
+    },
+    {
+      "class": "fa-solid fa-brain",
+      "name": "Brain"
+    },
+    {
+      "class": "fa-solid fa-brazilian-real-sign",
+      "name": "Brazilian Real Sign"
+    },
+    {
+      "class": "fa-solid fa-bread-slice",
+      "name": "Bread Slice"
+    },
+    {
+      "class": "fa-solid fa-bridge",
+      "name": "Bridge"
+    },
+    {
+      "class": "fa-solid fa-bridge-circle-check",
+      "name": "Bridge Circle Check"
+    },
+    {
+      "class": "fa-solid fa-bridge-circle-exclamation",
+      "name": "Bridge Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-bridge-circle-xmark",
+      "name": "Bridge Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-bridge-lock",
+      "name": "Bridge Lock"
+    },
+    {
+      "class": "fa-solid fa-bridge-water",
+      "name": "Bridge Water"
+    },
+    {
+      "class": "fa-solid fa-briefcase-medical",
+      "name": "Briefcase Medical"
+    },
+    {
+      "class": "fa-solid fa-broom",
+      "name": "Broom"
+    },
+    {
+      "class": "fa-solid fa-broom-ball",
+      "name": "Broom Ball"
+    },
+    {
+      "class": "fa-solid fa-brush",
+      "name": "Brush"
+    },
+    {
+      "class": "fa-solid fa-bucket",
+      "name": "Bucket"
+    },
+    {
+      "class": "fa-solid fa-bug",
+      "name": "Bug"
+    },
+    {
+      "class": "fa-solid fa-bug-slash",
+      "name": "Bug Slash"
+    },
+    {
+      "class": "fa-solid fa-bugs",
+      "name": "Bugs"
+    },
+    {
+      "class": "fa-solid fa-building",
+      "name": "Building"
+    },
+    {
+      "class": "fa-solid fa-building-circle-arrow-right",
+      "name": "Building Circle Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-building-circle-check",
+      "name": "Building Circle Check"
+    },
+    {
+      "class": "fa-solid fa-building-circle-exclamation",
+      "name": "Building Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-building-circle-xmark",
+      "name": "Building Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-building-columns",
+      "name": "Building Columns"
+    },
+    {
+      "class": "fa-solid fa-building-flag",
+      "name": "Building Flag"
+    },
+    {
+      "class": "fa-solid fa-building-lock",
+      "name": "Building Lock"
+    },
+    {
+      "class": "fa-solid fa-building-ngo",
+      "name": "Building Ngo"
+    },
+    {
+      "class": "fa-solid fa-building-shield",
+      "name": "Building Shield"
+    },
+    {
+      "class": "fa-solid fa-building-un",
+      "name": "Building Un"
+    },
+    {
+      "class": "fa-solid fa-building-user",
+      "name": "Building User"
+    },
+    {
+      "class": "fa-solid fa-building-wheat",
+      "name": "Building Wheat"
+    },
+    {
+      "class": "fa-solid fa-bullhorn",
+      "name": "Bullhorn"
+    },
+    {
+      "class": "fa-solid fa-bullseye",
+      "name": "Bullseye"
+    },
+    {
+      "class": "fa-solid fa-burger",
+      "name": "Burger"
+    },
+    {
+      "class": "fa-solid fa-burst",
+      "name": "Burst"
+    },
+    {
+      "class": "fa-solid fa-bus",
+      "name": "Bus"
+    },
+    {
+      "class": "fa-solid fa-bus-simple",
+      "name": "Bus Simple"
+    },
+    {
+      "class": "fa-solid fa-business-time",
+      "name": "Business Time"
+    },
+    {
+      "class": "fa-solid fa-c",
+      "name": "C"
+    },
+    {
+      "class": "fa-solid fa-cable-car",
+      "name": "Cable Car"
+    },
+    {
+      "class": "fa-solid fa-cake-candles",
+      "name": "Cake Candles"
+    },
+    {
+      "class": "fa-solid fa-calculator",
+      "name": "Calculator"
+    },
+    {
+      "class": "fa-solid fa-calendar-check",
+      "name": "Calendar Check"
+    },
+    {
+      "class": "fa-solid fa-calendar-day",
+      "name": "Calendar Day"
+    },
+    {
+      "class": "fa-solid fa-calendar-days",
+      "name": "Calendar Days"
+    },
+    {
+      "class": "fa-solid fa-calendar-minus",
+      "name": "Calendar Minus"
+    },
+    {
+      "class": "fa-solid fa-calendar-plus",
+      "name": "Calendar Plus"
+    },
+    {
+      "class": "fa-solid fa-calendar-week",
+      "name": "Calendar Week"
+    },
+    {
+      "class": "fa-solid fa-calendar-xmark",
+      "name": "Calendar Xmark"
+    },
+    {
+      "class": "fa-solid fa-camera-retro",
+      "name": "Camera Retro"
+    },
+    {
+      "class": "fa-solid fa-camera-rotate",
+      "name": "Camera Rotate"
+    },
+    {
+      "class": "fa-solid fa-campground",
+      "name": "Campground"
+    },
+    {
+      "class": "fa-solid fa-candy-cane",
+      "name": "Candy Cane"
+    },
+    {
+      "class": "fa-solid fa-cannabis",
+      "name": "Cannabis"
+    },
+    {
+      "class": "fa-solid fa-capsules",
+      "name": "Capsules"
+    },
+    {
+      "class": "fa-solid fa-car",
+      "name": "Car"
+    },
+    {
+      "class": "fa-solid fa-car-battery",
+      "name": "Car Battery"
+    },
+    {
+      "class": "fa-solid fa-car-burst",
+      "name": "Car Burst"
+    },
+    {
+      "class": "fa-solid fa-car-on",
+      "name": "Car On"
+    },
+    {
+      "class": "fa-solid fa-car-rear",
+      "name": "Car Rear"
+    },
+    {
+      "class": "fa-solid fa-car-side",
+      "name": "Car Side"
+    },
+    {
+      "class": "fa-solid fa-car-tunnel",
+      "name": "Car Tunnel"
+    },
+    {
+      "class": "fa-solid fa-caravan",
+      "name": "Caravan"
+    },
+    {
+      "class": "fa-solid fa-caret-down",
+      "name": "Caret Down"
+    },
+    {
+      "class": "fa-solid fa-caret-left",
+      "name": "Caret Left"
+    },
+    {
+      "class": "fa-solid fa-caret-right",
+      "name": "Caret Right"
+    },
+    {
+      "class": "fa-solid fa-caret-up",
+      "name": "Caret Up"
+    },
+    {
+      "class": "fa-solid fa-carrot",
+      "name": "Carrot"
+    },
+    {
+      "class": "fa-solid fa-cart-arrow-down",
+      "name": "Cart Arrow Down"
+    },
+    {
+      "class": "fa-solid fa-cart-flatbed",
+      "name": "Cart Flatbed"
+    },
+    {
+      "class": "fa-solid fa-cart-flatbed-suitcase",
+      "name": "Cart Flatbed Suitcase"
+    },
+    {
+      "class": "fa-solid fa-cart-plus",
+      "name": "Cart Plus"
+    },
+    {
+      "class": "fa-solid fa-cart-shopping",
+      "name": "Cart Shopping"
+    },
+    {
+      "class": "fa-solid fa-cash-register",
+      "name": "Cash Register"
+    },
+    {
+      "class": "fa-solid fa-cat",
+      "name": "Cat"
+    },
+    {
+      "class": "fa-solid fa-cedi-sign",
+      "name": "Cedi Sign"
+    },
+    {
+      "class": "fa-solid fa-cent-sign",
+      "name": "Cent Sign"
+    },
+    {
+      "class": "fa-solid fa-certificate",
+      "name": "Certificate"
+    },
+    {
+      "class": "fa-solid fa-chair",
+      "name": "Chair"
+    },
+    {
+      "class": "fa-solid fa-chalkboard",
+      "name": "Chalkboard"
+    },
+    {
+      "class": "fa-solid fa-chalkboard-user",
+      "name": "Chalkboard User"
+    },
+    {
+      "class": "fa-solid fa-champagne-glasses",
+      "name": "Champagne Glasses"
+    },
+    {
+      "class": "fa-solid fa-charging-station",
+      "name": "Charging Station"
+    },
+    {
+      "class": "fa-solid fa-chart-area",
+      "name": "Chart Area"
+    },
+    {
+      "class": "fa-solid fa-chart-column",
+      "name": "Chart Column"
+    },
+    {
+      "class": "fa-solid fa-chart-gantt",
+      "name": "Chart Gantt"
+    },
+    {
+      "class": "fa-solid fa-chart-pie",
+      "name": "Chart Pie"
+    },
+    {
+      "class": "fa-solid fa-chart-simple",
+      "name": "Chart Simple"
+    },
+    {
+      "class": "fa-solid fa-check",
+      "name": "Check"
+    },
+    {
+      "class": "fa-solid fa-check-double",
+      "name": "Check Double"
+    },
+    {
+      "class": "fa-solid fa-check-to-slot",
+      "name": "Check To Slot"
+    },
+    {
+      "class": "fa-solid fa-cheese",
+      "name": "Cheese"
+    },
+    {
+      "class": "fa-solid fa-chess",
+      "name": "Chess"
+    },
+    {
+      "class": "fa-solid fa-chess-bishop",
+      "name": "Chess Bishop"
+    },
+    {
+      "class": "fa-solid fa-chess-board",
+      "name": "Chess Board"
+    },
+    {
+      "class": "fa-solid fa-chess-king",
+      "name": "Chess King"
+    },
+    {
+      "class": "fa-solid fa-chess-knight",
+      "name": "Chess Knight"
+    },
+    {
+      "class": "fa-solid fa-chess-pawn",
+      "name": "Chess Pawn"
+    },
+    {
+      "class": "fa-solid fa-chess-queen",
+      "name": "Chess Queen"
+    },
+    {
+      "class": "fa-solid fa-chess-rook",
+      "name": "Chess Rook"
+    },
+    {
+      "class": "fa-solid fa-chevron-down",
+      "name": "Chevron Down"
+    },
+    {
+      "class": "fa-solid fa-chevron-up",
+      "name": "Chevron Up"
+    },
+    {
+      "class": "fa-solid fa-child",
+      "name": "Child"
+    },
+    {
+      "class": "fa-solid fa-child-combatant",
+      "name": "Child Combatant"
+    },
+    {
+      "class": "fa-solid fa-child-dress",
+      "name": "Child Dress"
+    },
+    {
+      "class": "fa-solid fa-child-reaching",
+      "name": "Child Reaching"
+    },
+    {
+      "class": "fa-solid fa-children",
+      "name": "Children"
+    },
+    {
+      "class": "fa-solid fa-church",
+      "name": "Church"
+    },
+    {
+      "class": "fa-solid fa-circle",
+      "name": "Circle"
+    },
+    {
+      "class": "fa-solid fa-circle-arrow-down",
+      "name": "Circle Arrow Down"
+    },
+    {
+      "class": "fa-solid fa-circle-arrow-left",
+      "name": "Circle Arrow Left"
+    },
+    {
+      "class": "fa-solid fa-circle-arrow-right",
+      "name": "Circle Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-circle-arrow-up",
+      "name": "Circle Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-circle-chevron-down",
+      "name": "Circle Chevron Down"
+    },
+    {
+      "class": "fa-solid fa-circle-chevron-left",
+      "name": "Circle Chevron Left"
+    },
+    {
+      "class": "fa-solid fa-circle-chevron-right",
+      "name": "Circle Chevron Right"
+    },
+    {
+      "class": "fa-solid fa-circle-chevron-up",
+      "name": "Circle Chevron Up"
+    },
+    {
+      "class": "fa-solid fa-circle-dollar-to-slot",
+      "name": "Circle Dollar To Slot"
+    },
+    {
+      "class": "fa-solid fa-circle-dot",
+      "name": "Circle Dot"
+    },
+    {
+      "class": "fa-solid fa-circle-down",
+      "name": "Circle Down"
+    },
+    {
+      "class": "fa-solid fa-circle-exclamation",
+      "name": "Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-circle-h",
+      "name": "Circle H"
+    },
+    {
+      "class": "fa-solid fa-circle-half-stroke",
+      "name": "Circle Half Stroke"
+    },
+    {
+      "class": "fa-solid fa-circle-info",
+      "name": "Circle Info"
+    },
+    {
+      "class": "fa-solid fa-circle-left",
+      "name": "Circle Left"
+    },
+    {
+      "class": "fa-solid fa-circle-minus",
+      "name": "Circle Minus"
+    },
+    {
+      "class": "fa-solid fa-circle-nodes",
+      "name": "Circle Nodes"
+    },
+    {
+      "class": "fa-solid fa-circle-notch",
+      "name": "Circle Notch"
+    },
+    {
+      "class": "fa-solid fa-circle-pause",
+      "name": "Circle Pause"
+    },
+    {
+      "class": "fa-solid fa-circle-play",
+      "name": "Circle Play"
+    },
+    {
+      "class": "fa-solid fa-circle-plus",
+      "name": "Circle Plus"
+    },
+    {
+      "class": "fa-solid fa-circle-question",
+      "name": "Circle Question"
+    },
+    {
+      "class": "fa-solid fa-circle-radiation",
+      "name": "Circle Radiation"
+    },
+    {
+      "class": "fa-solid fa-circle-right",
+      "name": "Circle Right"
+    },
+    {
+      "class": "fa-solid fa-circle-stop",
+      "name": "Circle Stop"
+    },
+    {
+      "class": "fa-solid fa-circle-up",
+      "name": "Circle Up"
+    },
+    {
+      "class": "fa-solid fa-circle-user",
+      "name": "Circle User"
+    },
+    {
+      "class": "fa-solid fa-circle-xmark",
+      "name": "Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-city",
+      "name": "City"
+    },
+    {
+      "class": "fa-solid fa-clapperboard",
+      "name": "Clapperboard"
+    },
+    {
+      "class": "fa-solid fa-clipboard",
+      "name": "Clipboard"
+    },
+    {
+      "class": "fa-solid fa-clipboard-check",
+      "name": "Clipboard Check"
+    },
+    {
+      "class": "fa-solid fa-clipboard-list",
+      "name": "Clipboard List"
+    },
+    {
+      "class": "fa-solid fa-clipboard-question",
+      "name": "Clipboard Question"
+    },
+    {
+      "class": "fa-solid fa-clipboard-user",
+      "name": "Clipboard User"
+    },
+    {
+      "class": "fa-solid fa-clock-rotate-left",
+      "name": "Clock Rotate Left"
+    },
+    {
+      "class": "fa-solid fa-clone",
+      "name": "Clone"
+    },
+    {
+      "class": "fa-solid fa-closed-captioning",
+      "name": "Closed Captioning"
+    },
+    {
+      "class": "fa-solid fa-cloud",
+      "name": "Cloud"
+    },
+    {
+      "class": "fa-solid fa-cloud-arrow-down",
+      "name": "Cloud Arrow Down"
+    },
+    {
+      "class": "fa-solid fa-cloud-arrow-up",
+      "name": "Cloud Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-cloud-bolt",
+      "name": "Cloud Bolt"
+    },
+    {
+      "class": "fa-solid fa-cloud-meatball",
+      "name": "Cloud Meatball"
+    },
+    {
+      "class": "fa-solid fa-cloud-moon",
+      "name": "Cloud Moon"
+    },
+    {
+      "class": "fa-solid fa-cloud-moon-rain",
+      "name": "Cloud Moon Rain"
+    },
+    {
+      "class": "fa-solid fa-cloud-rain",
+      "name": "Cloud Rain"
+    },
+    {
+      "class": "fa-solid fa-cloud-showers-heavy",
+      "name": "Cloud Showers Heavy"
+    },
+    {
+      "class": "fa-solid fa-cloud-showers-water",
+      "name": "Cloud Showers Water"
+    },
+    {
+      "class": "fa-solid fa-cloud-sun",
+      "name": "Cloud Sun"
+    },
+    {
+      "class": "fa-solid fa-cloud-sun-rain",
+      "name": "Cloud Sun Rain"
+    },
+    {
+      "class": "fa-solid fa-clover",
+      "name": "Clover"
+    },
+    {
+      "class": "fa-solid fa-code",
+      "name": "Code"
+    },
+    {
+      "class": "fa-solid fa-code-branch",
+      "name": "Code Branch"
+    },
+    {
+      "class": "fa-solid fa-code-commit",
+      "name": "Code Commit"
+    },
+    {
+      "class": "fa-solid fa-code-compare",
+      "name": "Code Compare"
+    },
+    {
+      "class": "fa-solid fa-code-fork",
+      "name": "Code Fork"
+    },
+    {
+      "class": "fa-solid fa-code-merge",
+      "name": "Code Merge"
+    },
+    {
+      "class": "fa-solid fa-code-pull-request",
+      "name": "Code Pull Request"
+    },
+    {
+      "class": "fa-solid fa-coins",
+      "name": "Coins"
+    },
+    {
+      "class": "fa-solid fa-colon-sign",
+      "name": "Colon Sign"
+    },
+    {
+      "class": "fa-solid fa-comment-dollar",
+      "name": "Comment Dollar"
+    },
+    {
+      "class": "fa-solid fa-comment-dots",
+      "name": "Comment Dots"
+    },
+    {
+      "class": "fa-solid fa-comment-medical",
+      "name": "Comment Medical"
+    },
+    {
+      "class": "fa-solid fa-comment-slash",
+      "name": "Comment Slash"
+    },
+    {
+      "class": "fa-solid fa-comment-sms",
+      "name": "Comment Sms"
+    },
+    {
+      "class": "fa-solid fa-comments",
+      "name": "Comments"
+    },
+    {
+      "class": "fa-solid fa-comments-dollar",
+      "name": "Comments Dollar"
+    },
+    {
+      "class": "fa-solid fa-compact-disc",
+      "name": "Compact Disc"
+    },
+    {
+      "class": "fa-solid fa-compass",
+      "name": "Compass"
+    },
+    {
+      "class": "fa-solid fa-compass-drafting",
+      "name": "Compass Drafting"
+    },
+    {
+      "class": "fa-solid fa-compress",
+      "name": "Compress"
+    },
+    {
+      "class": "fa-solid fa-computer",
+      "name": "Computer"
+    },
+    {
+      "class": "fa-solid fa-computer-mouse",
+      "name": "Computer Mouse"
+    },
+    {
+      "class": "fa-solid fa-cookie",
+      "name": "Cookie"
+    },
+    {
+      "class": "fa-solid fa-cookie-bite",
+      "name": "Cookie Bite"
+    },
+    {
+      "class": "fa-solid fa-copyright",
+      "name": "Copyright"
+    },
+    {
+      "class": "fa-solid fa-couch",
+      "name": "Couch"
+    },
+    {
+      "class": "fa-solid fa-cow",
+      "name": "Cow"
+    },
+    {
+      "class": "fa-solid fa-credit-card",
+      "name": "Credit Card"
+    },
+    {
+      "class": "fa-solid fa-crop",
+      "name": "Crop"
+    },
+    {
+      "class": "fa-solid fa-crop-simple",
+      "name": "Crop Simple"
+    },
+    {
+      "class": "fa-solid fa-cross",
+      "name": "Cross"
+    },
+    {
+      "class": "fa-solid fa-crosshairs",
+      "name": "Crosshairs"
+    },
+    {
+      "class": "fa-solid fa-crow",
+      "name": "Crow"
+    },
+    {
+      "class": "fa-solid fa-crown",
+      "name": "Crown"
+    },
+    {
+      "class": "fa-solid fa-crutch",
+      "name": "Crutch"
+    },
+    {
+      "class": "fa-solid fa-cruzeiro-sign",
+      "name": "Cruzeiro Sign"
+    },
+    {
+      "class": "fa-solid fa-cube",
+      "name": "Cube"
+    },
+    {
+      "class": "fa-solid fa-cubes",
+      "name": "Cubes"
+    },
+    {
+      "class": "fa-solid fa-cubes-stacked",
+      "name": "Cubes Stacked"
+    },
+    {
+      "class": "fa-solid fa-d",
+      "name": "D"
+    },
+    {
+      "class": "fa-solid fa-database",
+      "name": "Database"
+    },
+    {
+      "class": "fa-solid fa-delete-left",
+      "name": "Delete Left"
+    },
+    {
+      "class": "fa-solid fa-democrat",
+      "name": "Democrat"
+    },
+    {
+      "class": "fa-solid fa-desktop",
+      "name": "Desktop"
+    },
+    {
+      "class": "fa-solid fa-dharmachakra",
+      "name": "Dharmachakra"
+    },
+    {
+      "class": "fa-solid fa-diagram-next",
+      "name": "Diagram Next"
+    },
+    {
+      "class": "fa-solid fa-diagram-predecessor",
+      "name": "Diagram Predecessor"
+    },
+    {
+      "class": "fa-solid fa-diagram-project",
+      "name": "Diagram Project"
+    },
+    {
+      "class": "fa-solid fa-diagram-successor",
+      "name": "Diagram Successor"
+    },
+    {
+      "class": "fa-solid fa-diamond",
+      "name": "Diamond"
+    },
+    {
+      "class": "fa-solid fa-diamond-turn-right",
+      "name": "Diamond Turn Right"
+    },
+    {
+      "class": "fa-solid fa-dice",
+      "name": "Dice"
+    },
+    {
+      "class": "fa-solid fa-dice-d20",
+      "name": "Dice D20"
+    },
+    {
+      "class": "fa-solid fa-dice-d6",
+      "name": "Dice D6"
+    },
+    {
+      "class": "fa-solid fa-dice-five",
+      "name": "Dice Five"
+    },
+    {
+      "class": "fa-solid fa-dice-four",
+      "name": "Dice Four"
+    },
+    {
+      "class": "fa-solid fa-dice-one",
+      "name": "Dice One"
+    },
+    {
+      "class": "fa-solid fa-dice-six",
+      "name": "Dice Six"
+    },
+    {
+      "class": "fa-solid fa-dice-three",
+      "name": "Dice Three"
+    },
+    {
+      "class": "fa-solid fa-dice-two",
+      "name": "Dice Two"
+    },
+    {
+      "class": "fa-solid fa-disease",
+      "name": "Disease"
+    },
+    {
+      "class": "fa-solid fa-display",
+      "name": "Display"
+    },
+    {
+      "class": "fa-solid fa-divide",
+      "name": "Divide"
+    },
+    {
+      "class": "fa-solid fa-dna",
+      "name": "Dna"
+    },
+    {
+      "class": "fa-solid fa-dog",
+      "name": "Dog"
+    },
+    {
+      "class": "fa-solid fa-dollar-sign",
+      "name": "Dollar Sign"
+    },
+    {
+      "class": "fa-solid fa-dolly",
+      "name": "Dolly"
+    },
+    {
+      "class": "fa-solid fa-dong-sign",
+      "name": "Dong Sign"
+    },
+    {
+      "class": "fa-solid fa-door-closed",
+      "name": "Door Closed"
+    },
+    {
+      "class": "fa-solid fa-door-open",
+      "name": "Door Open"
+    },
+    {
+      "class": "fa-solid fa-dove",
+      "name": "Dove"
+    },
+    {
+      "class": "fa-solid fa-down-left-and-up-right-to-center",
+      "name": "Down Left And Up Right To Center"
+    },
+    {
+      "class": "fa-solid fa-down-long",
+      "name": "Down Long"
+    },
+    {
+      "class": "fa-solid fa-dragon",
+      "name": "Dragon"
+    },
+    {
+      "class": "fa-solid fa-draw-polygon",
+      "name": "Draw Polygon"
+    },
+    {
+      "class": "fa-solid fa-droplet",
+      "name": "Droplet"
+    },
+    {
+      "class": "fa-solid fa-droplet-slash",
+      "name": "Droplet Slash"
+    },
+    {
+      "class": "fa-solid fa-drum",
+      "name": "Drum"
+    },
+    {
+      "class": "fa-solid fa-drum-steelpan",
+      "name": "Drum Steelpan"
+    },
+    {
+      "class": "fa-solid fa-drumstick-bite",
+      "name": "Drumstick Bite"
+    },
+    {
+      "class": "fa-solid fa-dumbbell",
+      "name": "Dumbbell"
+    },
+    {
+      "class": "fa-solid fa-dumpster",
+      "name": "Dumpster"
+    },
+    {
+      "class": "fa-solid fa-dumpster-fire",
+      "name": "Dumpster Fire"
+    },
+    {
+      "class": "fa-solid fa-dungeon",
+      "name": "Dungeon"
+    },
+    {
+      "class": "fa-solid fa-e",
+      "name": "E"
+    },
+    {
+      "class": "fa-solid fa-ear-deaf",
+      "name": "Ear Deaf"
+    },
+    {
+      "class": "fa-solid fa-ear-listen",
+      "name": "Ear Listen"
+    },
+    {
+      "class": "fa-solid fa-earth-africa",
+      "name": "Earth Africa"
+    },
+    {
+      "class": "fa-solid fa-earth-americas",
+      "name": "Earth Americas"
+    },
+    {
+      "class": "fa-solid fa-earth-asia",
+      "name": "Earth Asia"
+    },
+    {
+      "class": "fa-solid fa-earth-europe",
+      "name": "Earth Europe"
+    },
+    {
+      "class": "fa-solid fa-earth-oceania",
+      "name": "Earth Oceania"
+    },
+    {
+      "class": "fa-solid fa-egg",
+      "name": "Egg"
+    },
+    {
+      "class": "fa-solid fa-eject",
+      "name": "Eject"
+    },
+    {
+      "class": "fa-solid fa-elevator",
+      "name": "Elevator"
+    },
+    {
+      "class": "fa-solid fa-ellipsis",
+      "name": "Ellipsis"
+    },
+    {
+      "class": "fa-solid fa-ellipsis-vertical",
+      "name": "Ellipsis Vertical"
+    },
+    {
+      "class": "fa-solid fa-envelope-circle-check",
+      "name": "Envelope Circle Check"
+    },
+    {
+      "class": "fa-solid fa-envelope-open",
+      "name": "Envelope Open"
+    },
+    {
+      "class": "fa-solid fa-envelope-open-text",
+      "name": "Envelope Open Text"
+    },
+    {
+      "class": "fa-solid fa-envelopes-bulk",
+      "name": "Envelopes Bulk"
+    },
+    {
+      "class": "fa-solid fa-equals",
+      "name": "Equals"
+    },
+    {
+      "class": "fa-solid fa-eraser",
+      "name": "Eraser"
+    },
+    {
+      "class": "fa-solid fa-ethernet",
+      "name": "Ethernet"
+    },
+    {
+      "class": "fa-solid fa-euro-sign",
+      "name": "Euro Sign"
+    },
+    {
+      "class": "fa-solid fa-exclamation",
+      "name": "Exclamation"
+    },
+    {
+      "class": "fa-solid fa-expand",
+      "name": "Expand"
+    },
+    {
+      "class": "fa-solid fa-explosion",
+      "name": "Explosion"
+    },
+    {
+      "class": "fa-solid fa-eye-dropper",
+      "name": "Eye Dropper"
+    },
+    {
+      "class": "fa-solid fa-eye-low-vision",
+      "name": "Eye Low Vision"
+    },
+    {
+      "class": "fa-solid fa-f",
+      "name": "F"
+    },
+    {
+      "class": "fa-solid fa-face-angry",
+      "name": "Face Angry"
+    },
+    {
+      "class": "fa-solid fa-face-dizzy",
+      "name": "Face Dizzy"
+    },
+    {
+      "class": "fa-solid fa-face-flushed",
+      "name": "Face Flushed"
+    },
+    {
+      "class": "fa-solid fa-face-frown",
+      "name": "Face Frown"
+    },
+    {
+      "class": "fa-solid fa-face-frown-open",
+      "name": "Face Frown Open"
+    },
+    {
+      "class": "fa-solid fa-face-grimace",
+      "name": "Face Grimace"
+    },
+    {
+      "class": "fa-solid fa-face-grin",
+      "name": "Face Grin"
+    },
+    {
+      "class": "fa-solid fa-face-grin-beam",
+      "name": "Face Grin Beam"
+    },
+    {
+      "class": "fa-solid fa-face-grin-beam-sweat",
+      "name": "Face Grin Beam Sweat"
+    },
+    {
+      "class": "fa-solid fa-face-grin-hearts",
+      "name": "Face Grin Hearts"
+    },
+    {
+      "class": "fa-solid fa-face-grin-squint",
+      "name": "Face Grin Squint"
+    },
+    {
+      "class": "fa-solid fa-face-grin-squint-tears",
+      "name": "Face Grin Squint Tears"
+    },
+    {
+      "class": "fa-solid fa-face-grin-stars",
+      "name": "Face Grin Stars"
+    },
+    {
+      "class": "fa-solid fa-face-grin-tears",
+      "name": "Face Grin Tears"
+    },
+    {
+      "class": "fa-solid fa-face-grin-tongue",
+      "name": "Face Grin Tongue"
+    },
+    {
+      "class": "fa-solid fa-face-grin-tongue-squint",
+      "name": "Face Grin Tongue Squint"
+    },
+    {
+      "class": "fa-solid fa-face-grin-tongue-wink",
+      "name": "Face Grin Tongue Wink"
+    },
+    {
+      "class": "fa-solid fa-face-grin-wide",
+      "name": "Face Grin Wide"
+    },
+    {
+      "class": "fa-solid fa-face-grin-wink",
+      "name": "Face Grin Wink"
+    },
+    {
+      "class": "fa-solid fa-face-kiss",
+      "name": "Face Kiss"
+    },
+    {
+      "class": "fa-solid fa-face-kiss-beam",
+      "name": "Face Kiss Beam"
+    },
+    {
+      "class": "fa-solid fa-face-kiss-wink-heart",
+      "name": "Face Kiss Wink Heart"
+    },
+    {
+      "class": "fa-solid fa-face-laugh",
+      "name": "Face Laugh"
+    },
+    {
+      "class": "fa-solid fa-face-laugh-beam",
+      "name": "Face Laugh Beam"
+    },
+    {
+      "class": "fa-solid fa-face-laugh-squint",
+      "name": "Face Laugh Squint"
+    },
+    {
+      "class": "fa-solid fa-face-laugh-wink",
+      "name": "Face Laugh Wink"
+    },
+    {
+      "class": "fa-solid fa-face-meh",
+      "name": "Face Meh"
+    },
+    {
+      "class": "fa-solid fa-face-meh-blank",
+      "name": "Face Meh Blank"
+    },
+    {
+      "class": "fa-solid fa-face-rolling-eyes",
+      "name": "Face Rolling Eyes"
+    },
+    {
+      "class": "fa-solid fa-face-sad-cry",
+      "name": "Face Sad Cry"
+    },
+    {
+      "class": "fa-solid fa-face-sad-tear",
+      "name": "Face Sad Tear"
+    },
+    {
+      "class": "fa-solid fa-face-smile",
+      "name": "Face Smile"
+    },
+    {
+      "class": "fa-solid fa-face-smile-beam",
+      "name": "Face Smile Beam"
+    },
+    {
+      "class": "fa-solid fa-face-smile-wink",
+      "name": "Face Smile Wink"
+    },
+    {
+      "class": "fa-solid fa-face-surprise",
+      "name": "Face Surprise"
+    },
+    {
+      "class": "fa-solid fa-face-tired",
+      "name": "Face Tired"
+    },
+    {
+      "class": "fa-solid fa-fan",
+      "name": "Fan"
+    },
+    {
+      "class": "fa-solid fa-faucet",
+      "name": "Faucet"
+    },
+    {
+      "class": "fa-solid fa-faucet-drip",
+      "name": "Faucet Drip"
+    },
+    {
+      "class": "fa-solid fa-fax",
+      "name": "Fax"
+    },
+    {
+      "class": "fa-solid fa-feather",
+      "name": "Feather"
+    },
+    {
+      "class": "fa-solid fa-feather-pointed",
+      "name": "Feather Pointed"
+    },
+    {
+      "class": "fa-solid fa-ferry",
+      "name": "Ferry"
+    },
+    {
+      "class": "fa-solid fa-file-arrow-down",
+      "name": "File Arrow Down"
+    },
+    {
+      "class": "fa-solid fa-file-arrow-up",
+      "name": "File Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-file-audio",
+      "name": "File Audio"
+    },
+    {
+      "class": "fa-solid fa-file-circle-check",
+      "name": "File Circle Check"
+    },
+    {
+      "class": "fa-solid fa-file-circle-exclamation",
+      "name": "File Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-file-circle-minus",
+      "name": "File Circle Minus"
+    },
+    {
+      "class": "fa-solid fa-file-circle-plus",
+      "name": "File Circle Plus"
+    },
+    {
+      "class": "fa-solid fa-file-circle-question",
+      "name": "File Circle Question"
+    },
+    {
+      "class": "fa-solid fa-file-circle-xmark",
+      "name": "File Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-file-code",
+      "name": "File Code"
+    },
+    {
+      "class": "fa-solid fa-file-contract",
+      "name": "File Contract"
+    },
+    {
+      "class": "fa-solid fa-file-csv",
+      "name": "File Csv"
+    },
+    {
+      "class": "fa-solid fa-file-excel",
+      "name": "File Excel"
+    },
+    {
+      "class": "fa-solid fa-file-export",
+      "name": "File Export"
+    },
+    {
+      "class": "fa-solid fa-file-image",
+      "name": "File Image"
+    },
+    {
+      "class": "fa-solid fa-file-import",
+      "name": "File Import"
+    },
+    {
+      "class": "fa-solid fa-file-invoice",
+      "name": "File Invoice"
+    },
+    {
+      "class": "fa-solid fa-file-invoice-dollar",
+      "name": "File Invoice Dollar"
+    },
+    {
+      "class": "fa-solid fa-file-lines",
+      "name": "File Lines"
+    },
+    {
+      "class": "fa-solid fa-file-medical",
+      "name": "File Medical"
+    },
+    {
+      "class": "fa-solid fa-file-pdf",
+      "name": "File Pdf"
+    },
+    {
+      "class": "fa-solid fa-file-pen",
+      "name": "File Pen"
+    },
+    {
+      "class": "fa-solid fa-file-powerpoint",
+      "name": "File Powerpoint"
+    },
+    {
+      "class": "fa-solid fa-file-prescription",
+      "name": "File Prescription"
+    },
+    {
+      "class": "fa-solid fa-file-shield",
+      "name": "File Shield"
+    },
+    {
+      "class": "fa-solid fa-file-signature",
+      "name": "File Signature"
+    },
+    {
+      "class": "fa-solid fa-file-video",
+      "name": "File Video"
+    },
+    {
+      "class": "fa-solid fa-file-waveform",
+      "name": "File Waveform"
+    },
+    {
+      "class": "fa-solid fa-file-word",
+      "name": "File Word"
+    },
+    {
+      "class": "fa-solid fa-file-zipper",
+      "name": "File Zipper"
+    },
+    {
+      "class": "fa-solid fa-fill",
+      "name": "Fill"
+    },
+    {
+      "class": "fa-solid fa-fill-drip",
+      "name": "Fill Drip"
+    },
+    {
+      "class": "fa-solid fa-film",
+      "name": "Film"
+    },
+    {
+      "class": "fa-solid fa-filter",
+      "name": "Filter"
+    },
+    {
+      "class": "fa-solid fa-filter-circle-dollar",
+      "name": "Filter Circle Dollar"
+    },
+    {
+      "class": "fa-solid fa-filter-circle-xmark",
+      "name": "Filter Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-fingerprint",
+      "name": "Fingerprint"
+    },
+    {
+      "class": "fa-solid fa-fire-burner",
+      "name": "Fire Burner"
+    },
+    {
+      "class": "fa-solid fa-fire-extinguisher",
+      "name": "Fire Extinguisher"
+    },
+    {
+      "class": "fa-solid fa-fire-flame-curved",
+      "name": "Fire Flame Curved"
+    },
+    {
+      "class": "fa-solid fa-fire-flame-simple",
+      "name": "Fire Flame Simple"
+    },
+    {
+      "class": "fa-solid fa-fish",
+      "name": "Fish"
+    },
+    {
+      "class": "fa-solid fa-fish-fins",
+      "name": "Fish Fins"
+    },
+    {
+      "class": "fa-solid fa-flag-checkered",
+      "name": "Flag Checkered"
+    },
+    {
+      "class": "fa-solid fa-flag-usa",
+      "name": "Flag Usa"
+    },
+    {
+      "class": "fa-solid fa-flask",
+      "name": "Flask"
+    },
+    {
+      "class": "fa-solid fa-flask-vial",
+      "name": "Flask Vial"
+    },
+    {
+      "class": "fa-solid fa-florin-sign",
+      "name": "Florin Sign"
+    },
+    {
+      "class": "fa-solid fa-folder-closed",
+      "name": "Folder Closed"
+    },
+    {
+      "class": "fa-solid fa-folder-minus",
+      "name": "Folder Minus"
+    },
+    {
+      "class": "fa-solid fa-folder-open",
+      "name": "Folder Open"
+    },
+    {
+      "class": "fa-solid fa-folder-plus",
+      "name": "Folder Plus"
+    },
+    {
+      "class": "fa-solid fa-folder-tree",
+      "name": "Folder Tree"
+    },
+    {
+      "class": "fa-solid fa-font",
+      "name": "Font"
+    },
+    {
+      "class": "fa-solid fa-font-awesome",
+      "name": "Font Awesome"
+    },
+    {
+      "class": "fa-solid fa-football",
+      "name": "Football"
+    },
+    {
+      "class": "fa-solid fa-forward",
+      "name": "Forward"
+    },
+    {
+      "class": "fa-solid fa-forward-fast",
+      "name": "Forward Fast"
+    },
+    {
+      "class": "fa-solid fa-forward-step",
+      "name": "Forward Step"
+    },
+    {
+      "class": "fa-solid fa-franc-sign",
+      "name": "Franc Sign"
+    },
+    {
+      "class": "fa-solid fa-frog",
+      "name": "Frog"
+    },
+    {
+      "class": "fa-solid fa-futbol",
+      "name": "Futbol"
+    },
+    {
+      "class": "fa-solid fa-g",
+      "name": "G"
+    },
+    {
+      "class": "fa-solid fa-gamepad",
+      "name": "Gamepad"
+    },
+    {
+      "class": "fa-solid fa-gas-pump",
+      "name": "Gas Pump"
+    },
+    {
+      "class": "fa-solid fa-gauge",
+      "name": "Gauge"
+    },
+    {
+      "class": "fa-solid fa-gauge-high",
+      "name": "Gauge High"
+    },
+    {
+      "class": "fa-solid fa-gauge-simple",
+      "name": "Gauge Simple"
+    },
+    {
+      "class": "fa-solid fa-gauge-simple-high",
+      "name": "Gauge Simple High"
+    },
+    {
+      "class": "fa-solid fa-gavel",
+      "name": "Gavel"
+    },
+    {
+      "class": "fa-solid fa-gears",
+      "name": "Gears"
+    },
+    {
+      "class": "fa-solid fa-gem",
+      "name": "Gem"
+    },
+    {
+      "class": "fa-solid fa-genderless",
+      "name": "Genderless"
+    },
+    {
+      "class": "fa-solid fa-ghost",
+      "name": "Ghost"
+    },
+    {
+      "class": "fa-solid fa-gifts",
+      "name": "Gifts"
+    },
+    {
+      "class": "fa-solid fa-glass-water",
+      "name": "Glass Water"
+    },
+    {
+      "class": "fa-solid fa-glass-water-droplet",
+      "name": "Glass Water Droplet"
+    },
+    {
+      "class": "fa-solid fa-glasses",
+      "name": "Glasses"
+    },
+    {
+      "class": "fa-solid fa-golf-ball-tee",
+      "name": "Golf Ball Tee"
+    },
+    {
+      "class": "fa-solid fa-gopuram",
+      "name": "Gopuram"
+    },
+    {
+      "class": "fa-solid fa-graduation-cap",
+      "name": "Graduation Cap"
+    },
+    {
+      "class": "fa-solid fa-greater-than",
+      "name": "Greater Than"
+    },
+    {
+      "class": "fa-solid fa-greater-than-equal",
+      "name": "Greater Than Equal"
+    },
+    {
+      "class": "fa-solid fa-grip",
+      "name": "Grip"
+    },
+    {
+      "class": "fa-solid fa-grip-lines",
+      "name": "Grip Lines"
+    },
+    {
+      "class": "fa-solid fa-grip-lines-vertical",
+      "name": "Grip Lines Vertical"
+    },
+    {
+      "class": "fa-solid fa-grip-vertical",
+      "name": "Grip Vertical"
+    },
+    {
+      "class": "fa-solid fa-group-arrows-rotate",
+      "name": "Group Arrows Rotate"
+    },
+    {
+      "class": "fa-solid fa-guarani-sign",
+      "name": "Guarani Sign"
+    },
+    {
+      "class": "fa-solid fa-guitar",
+      "name": "Guitar"
+    },
+    {
+      "class": "fa-solid fa-gun",
+      "name": "Gun"
+    },
+    {
+      "class": "fa-solid fa-h",
+      "name": "H"
+    },
+    {
+      "class": "fa-solid fa-hammer",
+      "name": "Hammer"
+    },
+    {
+      "class": "fa-solid fa-hamsa",
+      "name": "Hamsa"
+    },
+    {
+      "class": "fa-solid fa-hand",
+      "name": "Hand"
+    },
+    {
+      "class": "fa-solid fa-hand-back-fist",
+      "name": "Hand Back Fist"
+    },
+    {
+      "class": "fa-solid fa-hand-dots",
+      "name": "Hand Dots"
+    },
+    {
+      "class": "fa-solid fa-hand-fist",
+      "name": "Hand Fist"
+    },
+    {
+      "class": "fa-solid fa-hand-holding",
+      "name": "Hand Holding"
+    },
+    {
+      "class": "fa-solid fa-hand-holding-dollar",
+      "name": "Hand Holding Dollar"
+    },
+    {
+      "class": "fa-solid fa-hand-holding-droplet",
+      "name": "Hand Holding Droplet"
+    },
+    {
+      "class": "fa-solid fa-hand-holding-hand",
+      "name": "Hand Holding Hand"
+    },
+    {
+      "class": "fa-solid fa-hand-holding-heart",
+      "name": "Hand Holding Heart"
+    },
+    {
+      "class": "fa-solid fa-hand-holding-medical",
+      "name": "Hand Holding Medical"
+    },
+    {
+      "class": "fa-solid fa-hand-lizard",
+      "name": "Hand Lizard"
+    },
+    {
+      "class": "fa-solid fa-hand-middle-finger",
+      "name": "Hand Middle Finger"
+    },
+    {
+      "class": "fa-solid fa-hand-peace",
+      "name": "Hand Peace"
+    },
+    {
+      "class": "fa-solid fa-hand-point-down",
+      "name": "Hand Point Down"
+    },
+    {
+      "class": "fa-solid fa-hand-point-left",
+      "name": "Hand Point Left"
+    },
+    {
+      "class": "fa-solid fa-hand-point-right",
+      "name": "Hand Point Right"
+    },
+    {
+      "class": "fa-solid fa-hand-point-up",
+      "name": "Hand Point Up"
+    },
+    {
+      "class": "fa-solid fa-hand-pointer",
+      "name": "Hand Pointer"
+    },
+    {
+      "class": "fa-solid fa-hand-scissors",
+      "name": "Hand Scissors"
+    },
+    {
+      "class": "fa-solid fa-hand-sparkles",
+      "name": "Hand Sparkles"
+    },
+    {
+      "class": "fa-solid fa-hand-spock",
+      "name": "Hand Spock"
+    },
+    {
+      "class": "fa-solid fa-handcuffs",
+      "name": "Handcuffs"
+    },
+    {
+      "class": "fa-solid fa-hands",
+      "name": "Hands"
+    },
+    {
+      "class": "fa-solid fa-hands-asl-interpreting",
+      "name": "Hands Asl Interpreting"
+    },
+    {
+      "class": "fa-solid fa-hands-bound",
+      "name": "Hands Bound"
+    },
+    {
+      "class": "fa-solid fa-hands-bubbles",
+      "name": "Hands Bubbles"
+    },
+    {
+      "class": "fa-solid fa-hands-clapping",
+      "name": "Hands Clapping"
+    },
+    {
+      "class": "fa-solid fa-hands-holding",
+      "name": "Hands Holding"
+    },
+    {
+      "class": "fa-solid fa-hands-holding-child",
+      "name": "Hands Holding Child"
+    },
+    {
+      "class": "fa-solid fa-hands-holding-circle",
+      "name": "Hands Holding Circle"
+    },
+    {
+      "class": "fa-solid fa-hands-praying",
+      "name": "Hands Praying"
+    },
+    {
+      "class": "fa-solid fa-handshake",
+      "name": "Handshake"
+    },
+    {
+      "class": "fa-solid fa-handshake-angle",
+      "name": "Handshake Angle"
+    },
+    {
+      "class": "fa-solid fa-handshake-simple",
+      "name": "Handshake Simple"
+    },
+    {
+      "class": "fa-solid fa-handshake-simple-slash",
+      "name": "Handshake Simple Slash"
+    },
+    {
+      "class": "fa-solid fa-handshake-slash",
+      "name": "Handshake Slash"
+    },
+    {
+      "class": "fa-solid fa-hanukiah",
+      "name": "Hanukiah"
+    },
+    {
+      "class": "fa-solid fa-hard-drive",
+      "name": "Hard Drive"
+    },
+    {
+      "class": "fa-solid fa-hashtag",
+      "name": "Hashtag"
+    },
+    {
+      "class": "fa-solid fa-hat-cowboy",
+      "name": "Hat Cowboy"
+    },
+    {
+      "class": "fa-solid fa-hat-cowboy-side",
+      "name": "Hat Cowboy Side"
+    },
+    {
+      "class": "fa-solid fa-hat-wizard",
+      "name": "Hat Wizard"
+    },
+    {
+      "class": "fa-solid fa-head-side-cough",
+      "name": "Head Side Cough"
+    },
+    {
+      "class": "fa-solid fa-head-side-cough-slash",
+      "name": "Head Side Cough Slash"
+    },
+    {
+      "class": "fa-solid fa-head-side-mask",
+      "name": "Head Side Mask"
+    },
+    {
+      "class": "fa-solid fa-head-side-virus",
+      "name": "Head Side Virus"
+    },
+    {
+      "class": "fa-solid fa-heading",
+      "name": "Heading"
+    },
+    {
+      "class": "fa-solid fa-headphones",
+      "name": "Headphones"
+    },
+    {
+      "class": "fa-solid fa-headphones-simple",
+      "name": "Headphones Simple"
+    },
+    {
+      "class": "fa-solid fa-headset",
+      "name": "Headset"
+    },
+    {
+      "class": "fa-solid fa-heart-circle-bolt",
+      "name": "Heart Circle Bolt"
+    },
+    {
+      "class": "fa-solid fa-heart-circle-check",
+      "name": "Heart Circle Check"
+    },
+    {
+      "class": "fa-solid fa-heart-circle-exclamation",
+      "name": "Heart Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-heart-circle-minus",
+      "name": "Heart Circle Minus"
+    },
+    {
+      "class": "fa-solid fa-heart-circle-plus",
+      "name": "Heart Circle Plus"
+    },
+    {
+      "class": "fa-solid fa-heart-circle-xmark",
+      "name": "Heart Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-heart-crack",
+      "name": "Heart Crack"
+    },
+    {
+      "class": "fa-solid fa-heart-pulse",
+      "name": "Heart Pulse"
+    },
+    {
+      "class": "fa-solid fa-helicopter",
+      "name": "Helicopter"
+    },
+    {
+      "class": "fa-solid fa-helicopter-symbol",
+      "name": "Helicopter Symbol"
+    },
+    {
+      "class": "fa-solid fa-helmet-safety",
+      "name": "Helmet Safety"
+    },
+    {
+      "class": "fa-solid fa-helmet-un",
+      "name": "Helmet Un"
+    },
+    {
+      "class": "fa-solid fa-highlighter",
+      "name": "Highlighter"
+    },
+    {
+      "class": "fa-solid fa-hill-avalanche",
+      "name": "Hill Avalanche"
+    },
+    {
+      "class": "fa-solid fa-hill-rockslide",
+      "name": "Hill Rockslide"
+    },
+    {
+      "class": "fa-solid fa-hippo",
+      "name": "Hippo"
+    },
+    {
+      "class": "fa-solid fa-hockey-puck",
+      "name": "Hockey Puck"
+    },
+    {
+      "class": "fa-solid fa-holly-berry",
+      "name": "Holly Berry"
+    },
+    {
+      "class": "fa-solid fa-horse",
+      "name": "Horse"
+    },
+    {
+      "class": "fa-solid fa-horse-head",
+      "name": "Horse Head"
+    },
+    {
+      "class": "fa-solid fa-hospital",
+      "name": "Hospital"
+    },
+    {
+      "class": "fa-solid fa-hospital-user",
+      "name": "Hospital User"
+    },
+    {
+      "class": "fa-solid fa-hot-tub-person",
+      "name": "Hot Tub Person"
+    },
+    {
+      "class": "fa-solid fa-hotdog",
+      "name": "Hotdog"
+    },
+    {
+      "class": "fa-solid fa-hotel",
+      "name": "Hotel"
+    },
+    {
+      "class": "fa-solid fa-hourglass",
+      "name": "Hourglass"
+    },
+    {
+      "class": "fa-solid fa-hourglass-end",
+      "name": "Hourglass End"
+    },
+    {
+      "class": "fa-solid fa-hourglass-half",
+      "name": "Hourglass Half"
+    },
+    {
+      "class": "fa-solid fa-hourglass-start",
+      "name": "Hourglass Start"
+    },
+    {
+      "class": "fa-solid fa-house-chimney",
+      "name": "House Chimney"
+    },
+    {
+      "class": "fa-solid fa-house-chimney-crack",
+      "name": "House Chimney Crack"
+    },
+    {
+      "class": "fa-solid fa-house-chimney-medical",
+      "name": "House Chimney Medical"
+    },
+    {
+      "class": "fa-solid fa-house-chimney-user",
+      "name": "House Chimney User"
+    },
+    {
+      "class": "fa-solid fa-house-chimney-window",
+      "name": "House Chimney Window"
+    },
+    {
+      "class": "fa-solid fa-house-circle-check",
+      "name": "House Circle Check"
+    },
+    {
+      "class": "fa-solid fa-house-circle-exclamation",
+      "name": "House Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-house-circle-xmark",
+      "name": "House Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-house-crack",
+      "name": "House Crack"
+    },
+    {
+      "class": "fa-solid fa-house-fire",
+      "name": "House Fire"
+    },
+    {
+      "class": "fa-solid fa-house-flag",
+      "name": "House Flag"
+    },
+    {
+      "class": "fa-solid fa-house-flood-water",
+      "name": "House Flood Water"
+    },
+    {
+      "class": "fa-solid fa-house-flood-water-circle-arrow-right",
+      "name": "House Flood Water Circle Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-house-laptop",
+      "name": "House Laptop"
+    },
+    {
+      "class": "fa-solid fa-house-lock",
+      "name": "House Lock"
+    },
+    {
+      "class": "fa-solid fa-house-medical",
+      "name": "House Medical"
+    },
+    {
+      "class": "fa-solid fa-house-medical-circle-check",
+      "name": "House Medical Circle Check"
+    },
+    {
+      "class": "fa-solid fa-house-medical-circle-exclamation",
+      "name": "House Medical Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-house-medical-circle-xmark",
+      "name": "House Medical Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-house-medical-flag",
+      "name": "House Medical Flag"
+    },
+    {
+      "class": "fa-solid fa-house-signal",
+      "name": "House Signal"
+    },
+    {
+      "class": "fa-solid fa-house-tsunami",
+      "name": "House Tsunami"
+    },
+    {
+      "class": "fa-solid fa-house-user",
+      "name": "House User"
+    },
+    {
+      "class": "fa-solid fa-hryvnia-sign",
+      "name": "Hryvnia Sign"
+    },
+    {
+      "class": "fa-solid fa-hurricane",
+      "name": "Hurricane"
+    },
+    {
+      "class": "fa-solid fa-i",
+      "name": "I"
+    },
+    {
+      "class": "fa-solid fa-i-cursor",
+      "name": "I Cursor"
+    },
+    {
+      "class": "fa-solid fa-ice-cream",
+      "name": "Ice Cream"
+    },
+    {
+      "class": "fa-solid fa-icicles",
+      "name": "Icicles"
+    },
+    {
+      "class": "fa-solid fa-icons",
+      "name": "Icons"
+    },
+    {
+      "class": "fa-solid fa-id-badge",
+      "name": "Id Badge"
+    },
+    {
+      "class": "fa-solid fa-id-card",
+      "name": "Id Card"
+    },
+    {
+      "class": "fa-solid fa-id-card-clip",
+      "name": "Id Card Clip"
+    },
+    {
+      "class": "fa-solid fa-igloo",
+      "name": "Igloo"
+    },
+    {
+      "class": "fa-solid fa-image-portrait",
+      "name": "Image Portrait"
+    },
+    {
+      "class": "fa-solid fa-images",
+      "name": "Images"
+    },
+    {
+      "class": "fa-solid fa-inbox",
+      "name": "Inbox"
+    },
+    {
+      "class": "fa-solid fa-indent",
+      "name": "Indent"
+    },
+    {
+      "class": "fa-solid fa-indian-rupee-sign",
+      "name": "Indian Rupee Sign"
+    },
+    {
+      "class": "fa-solid fa-industry",
+      "name": "Industry"
+    },
+    {
+      "class": "fa-solid fa-infinity",
+      "name": "Infinity"
+    },
+    {
+      "class": "fa-solid fa-info",
+      "name": "Info"
+    },
+    {
+      "class": "fa-solid fa-italic",
+      "name": "Italic"
+    },
+    {
+      "class": "fa-solid fa-j",
+      "name": "J"
+    },
+    {
+      "class": "fa-solid fa-jar",
+      "name": "Jar"
+    },
+    {
+      "class": "fa-solid fa-jar-wheat",
+      "name": "Jar Wheat"
+    },
+    {
+      "class": "fa-solid fa-jedi",
+      "name": "Jedi"
+    },
+    {
+      "class": "fa-solid fa-jet-fighter",
+      "name": "Jet Fighter"
+    },
+    {
+      "class": "fa-solid fa-jet-fighter-up",
+      "name": "Jet Fighter Up"
+    },
+    {
+      "class": "fa-solid fa-joint",
+      "name": "Joint"
+    },
+    {
+      "class": "fa-solid fa-jug-detergent",
+      "name": "Jug Detergent"
+    },
+    {
+      "class": "fa-solid fa-k",
+      "name": "K"
+    },
+    {
+      "class": "fa-solid fa-kaaba",
+      "name": "Kaaba"
+    },
+    {
+      "class": "fa-solid fa-keyboard",
+      "name": "Keyboard"
+    },
+    {
+      "class": "fa-solid fa-khanda",
+      "name": "Khanda"
+    },
+    {
+      "class": "fa-solid fa-kip-sign",
+      "name": "Kip Sign"
+    },
+    {
+      "class": "fa-solid fa-kit-medical",
+      "name": "Kit Medical"
+    },
+    {
+      "class": "fa-solid fa-kitchen-set",
+      "name": "Kitchen Set"
+    },
+    {
+      "class": "fa-solid fa-kiwi-bird",
+      "name": "Kiwi Bird"
+    },
+    {
+      "class": "fa-solid fa-l",
+      "name": "L"
+    },
+    {
+      "class": "fa-solid fa-land-mine-on",
+      "name": "Land Mine On"
+    },
+    {
+      "class": "fa-solid fa-landmark",
+      "name": "Landmark"
+    },
+    {
+      "class": "fa-solid fa-landmark-dome",
+      "name": "Landmark Dome"
+    },
+    {
+      "class": "fa-solid fa-landmark-flag",
+      "name": "Landmark Flag"
+    },
+    {
+      "class": "fa-solid fa-language",
+      "name": "Language"
+    },
+    {
+      "class": "fa-solid fa-laptop",
+      "name": "Laptop"
+    },
+    {
+      "class": "fa-solid fa-laptop-code",
+      "name": "Laptop Code"
+    },
+    {
+      "class": "fa-solid fa-laptop-file",
+      "name": "Laptop File"
+    },
+    {
+      "class": "fa-solid fa-laptop-medical",
+      "name": "Laptop Medical"
+    },
+    {
+      "class": "fa-solid fa-lari-sign",
+      "name": "Lari Sign"
+    },
+    {
+      "class": "fa-solid fa-layer-group",
+      "name": "Layer Group"
+    },
+    {
+      "class": "fa-solid fa-leaf",
+      "name": "Leaf"
+    },
+    {
+      "class": "fa-solid fa-left-long",
+      "name": "Left Long"
+    },
+    {
+      "class": "fa-solid fa-left-right",
+      "name": "Left Right"
+    },
+    {
+      "class": "fa-solid fa-lemon",
+      "name": "Lemon"
+    },
+    {
+      "class": "fa-solid fa-less-than",
+      "name": "Less Than"
+    },
+    {
+      "class": "fa-solid fa-less-than-equal",
+      "name": "Less Than Equal"
+    },
+    {
+      "class": "fa-solid fa-life-ring",
+      "name": "Life Ring"
+    },
+    {
+      "class": "fa-solid fa-lightbulb",
+      "name": "Lightbulb"
+    },
+    {
+      "class": "fa-solid fa-lines-leaning",
+      "name": "Lines Leaning"
+    },
+    {
+      "class": "fa-solid fa-link-slash",
+      "name": "Link Slash"
+    },
+    {
+      "class": "fa-solid fa-lira-sign",
+      "name": "Lira Sign"
+    },
+    {
+      "class": "fa-solid fa-list",
+      "name": "List"
+    },
+    {
+      "class": "fa-solid fa-list-check",
+      "name": "List Check"
+    },
+    {
+      "class": "fa-solid fa-list-ol",
+      "name": "List Ol"
+    },
+    {
+      "class": "fa-solid fa-list-ul",
+      "name": "List Ul"
+    },
+    {
+      "class": "fa-solid fa-litecoin-sign",
+      "name": "Litecoin Sign"
+    },
+    {
+      "class": "fa-solid fa-location-arrow",
+      "name": "Location Arrow"
+    },
+    {
+      "class": "fa-solid fa-location-crosshairs",
+      "name": "Location Crosshairs"
+    },
+    {
+      "class": "fa-solid fa-location-pin",
+      "name": "Location Pin"
+    },
+    {
+      "class": "fa-solid fa-location-pin-lock",
+      "name": "Location Pin Lock"
+    },
+    {
+      "class": "fa-solid fa-lock-open",
+      "name": "Lock Open"
+    },
+    {
+      "class": "fa-solid fa-locust",
+      "name": "Locust"
+    },
+    {
+      "class": "fa-solid fa-lungs",
+      "name": "Lungs"
+    },
+    {
+      "class": "fa-solid fa-lungs-virus",
+      "name": "Lungs Virus"
+    },
+    {
+      "class": "fa-solid fa-m",
+      "name": "M"
+    },
+    {
+      "class": "fa-solid fa-magnet",
+      "name": "Magnet"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass-arrow-right",
+      "name": "Magnifying Glass Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass-chart",
+      "name": "Magnifying Glass Chart"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass-dollar",
+      "name": "Magnifying Glass Dollar"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass-location",
+      "name": "Magnifying Glass Location"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass-minus",
+      "name": "Magnifying Glass Minus"
+    },
+    {
+      "class": "fa-solid fa-magnifying-glass-plus",
+      "name": "Magnifying Glass Plus"
+    },
+    {
+      "class": "fa-solid fa-manat-sign",
+      "name": "Manat Sign"
+    },
+    {
+      "class": "fa-solid fa-map",
+      "name": "Map"
+    },
+    {
+      "class": "fa-solid fa-map-location",
+      "name": "Map Location"
+    },
+    {
+      "class": "fa-solid fa-map-location-dot",
+      "name": "Map Location Dot"
+    },
+    {
+      "class": "fa-solid fa-map-pin",
+      "name": "Map Pin"
+    },
+    {
+      "class": "fa-solid fa-marker",
+      "name": "Marker"
+    },
+    {
+      "class": "fa-solid fa-mars",
+      "name": "Mars"
+    },
+    {
+      "class": "fa-solid fa-mars-and-venus",
+      "name": "Mars And Venus"
+    },
+    {
+      "class": "fa-solid fa-mars-and-venus-burst",
+      "name": "Mars And Venus Burst"
+    },
+    {
+      "class": "fa-solid fa-mars-double",
+      "name": "Mars Double"
+    },
+    {
+      "class": "fa-solid fa-mars-stroke",
+      "name": "Mars Stroke"
+    },
+    {
+      "class": "fa-solid fa-mars-stroke-right",
+      "name": "Mars Stroke Right"
+    },
+    {
+      "class": "fa-solid fa-mars-stroke-up",
+      "name": "Mars Stroke Up"
+    },
+    {
+      "class": "fa-solid fa-martini-glass",
+      "name": "Martini Glass"
+    },
+    {
+      "class": "fa-solid fa-martini-glass-citrus",
+      "name": "Martini Glass Citrus"
+    },
+    {
+      "class": "fa-solid fa-martini-glass-empty",
+      "name": "Martini Glass Empty"
+    },
+    {
+      "class": "fa-solid fa-mask",
+      "name": "Mask"
+    },
+    {
+      "class": "fa-solid fa-mask-face",
+      "name": "Mask Face"
+    },
+    {
+      "class": "fa-solid fa-mask-ventilator",
+      "name": "Mask Ventilator"
+    },
+    {
+      "class": "fa-solid fa-masks-theater",
+      "name": "Masks Theater"
+    },
+    {
+      "class": "fa-solid fa-mattress-pillow",
+      "name": "Mattress Pillow"
+    },
+    {
+      "class": "fa-solid fa-maximize",
+      "name": "Maximize"
+    },
+    {
+      "class": "fa-solid fa-medal",
+      "name": "Medal"
+    },
+    {
+      "class": "fa-solid fa-memory",
+      "name": "Memory"
+    },
+    {
+      "class": "fa-solid fa-menorah",
+      "name": "Menorah"
+    },
+    {
+      "class": "fa-solid fa-mercury",
+      "name": "Mercury"
+    },
+    {
+      "class": "fa-solid fa-message",
+      "name": "Message"
+    },
+    {
+      "class": "fa-solid fa-meteor",
+      "name": "Meteor"
+    },
+    {
+      "class": "fa-solid fa-microchip",
+      "name": "Microchip"
+    },
+    {
+      "class": "fa-solid fa-microphone",
+      "name": "Microphone"
+    },
+    {
+      "class": "fa-solid fa-microphone-lines",
+      "name": "Microphone Lines"
+    },
+    {
+      "class": "fa-solid fa-microphone-lines-slash",
+      "name": "Microphone Lines Slash"
+    },
+    {
+      "class": "fa-solid fa-microphone-slash",
+      "name": "Microphone Slash"
+    },
+    {
+      "class": "fa-solid fa-microscope",
+      "name": "Microscope"
+    },
+    {
+      "class": "fa-solid fa-mill-sign",
+      "name": "Mill Sign"
+    },
+    {
+      "class": "fa-solid fa-minimize",
+      "name": "Minimize"
+    },
+    {
+      "class": "fa-solid fa-minus",
+      "name": "Minus"
+    },
+    {
+      "class": "fa-solid fa-mitten",
+      "name": "Mitten"
+    },
+    {
+      "class": "fa-solid fa-mobile",
+      "name": "Mobile"
+    },
+    {
+      "class": "fa-solid fa-mobile-button",
+      "name": "Mobile Button"
+    },
+    {
+      "class": "fa-solid fa-mobile-retro",
+      "name": "Mobile Retro"
+    },
+    {
+      "class": "fa-solid fa-mobile-screen",
+      "name": "Mobile Screen"
+    },
+    {
+      "class": "fa-solid fa-mobile-screen-button",
+      "name": "Mobile Screen Button"
+    },
+    {
+      "class": "fa-solid fa-money-bill",
+      "name": "Money Bill"
+    },
+    {
+      "class": "fa-solid fa-money-bill-1",
+      "name": "Money Bill 1"
+    },
+    {
+      "class": "fa-solid fa-money-bill-1-wave",
+      "name": "Money Bill 1 Wave"
+    },
+    {
+      "class": "fa-solid fa-money-bill-transfer",
+      "name": "Money Bill Transfer"
+    },
+    {
+      "class": "fa-solid fa-money-bill-trend-up",
+      "name": "Money Bill Trend Up"
+    },
+    {
+      "class": "fa-solid fa-money-bill-wave",
+      "name": "Money Bill Wave"
+    },
+    {
+      "class": "fa-solid fa-money-bill-wheat",
+      "name": "Money Bill Wheat"
+    },
+    {
+      "class": "fa-solid fa-money-bills",
+      "name": "Money Bills"
+    },
+    {
+      "class": "fa-solid fa-money-check",
+      "name": "Money Check"
+    },
+    {
+      "class": "fa-solid fa-money-check-dollar",
+      "name": "Money Check Dollar"
+    },
+    {
+      "class": "fa-solid fa-monument",
+      "name": "Monument"
+    },
+    {
+      "class": "fa-solid fa-moon",
+      "name": "Moon"
+    },
+    {
+      "class": "fa-solid fa-mortar-pestle",
+      "name": "Mortar Pestle"
+    },
+    {
+      "class": "fa-solid fa-mosque",
+      "name": "Mosque"
+    },
+    {
+      "class": "fa-solid fa-mosquito",
+      "name": "Mosquito"
+    },
+    {
+      "class": "fa-solid fa-mosquito-net",
+      "name": "Mosquito Net"
+    },
+    {
+      "class": "fa-solid fa-motorcycle",
+      "name": "Motorcycle"
+    },
+    {
+      "class": "fa-solid fa-mound",
+      "name": "Mound"
+    },
+    {
+      "class": "fa-solid fa-mountain",
+      "name": "Mountain"
+    },
+    {
+      "class": "fa-solid fa-mountain-city",
+      "name": "Mountain City"
+    },
+    {
+      "class": "fa-solid fa-mountain-sun",
+      "name": "Mountain Sun"
+    },
+    {
+      "class": "fa-solid fa-mug-hot",
+      "name": "Mug Hot"
+    },
+    {
+      "class": "fa-solid fa-mug-saucer",
+      "name": "Mug Saucer"
+    },
+    {
+      "class": "fa-solid fa-n",
+      "name": "N"
+    },
+    {
+      "class": "fa-solid fa-naira-sign",
+      "name": "Naira Sign"
+    },
+    {
+      "class": "fa-solid fa-network-wired",
+      "name": "Network Wired"
+    },
+    {
+      "class": "fa-solid fa-neuter",
+      "name": "Neuter"
+    },
+    {
+      "class": "fa-solid fa-newspaper",
+      "name": "Newspaper"
+    },
+    {
+      "class": "fa-solid fa-not-equal",
+      "name": "Not Equal"
+    },
+    {
+      "class": "fa-solid fa-notdef",
+      "name": "Notdef"
+    },
+    {
+      "class": "fa-solid fa-note-sticky",
+      "name": "Note Sticky"
+    },
+    {
+      "class": "fa-solid fa-notes-medical",
+      "name": "Notes Medical"
+    },
+    {
+      "class": "fa-solid fa-o",
+      "name": "O"
+    },
+    {
+      "class": "fa-solid fa-object-group",
+      "name": "Object Group"
+    },
+    {
+      "class": "fa-solid fa-object-ungroup",
+      "name": "Object Ungroup"
+    },
+    {
+      "class": "fa-solid fa-oil-can",
+      "name": "Oil Can"
+    },
+    {
+      "class": "fa-solid fa-oil-well",
+      "name": "Oil Well"
+    },
+    {
+      "class": "fa-solid fa-om",
+      "name": "Om"
+    },
+    {
+      "class": "fa-solid fa-otter",
+      "name": "Otter"
+    },
+    {
+      "class": "fa-solid fa-outdent",
+      "name": "Outdent"
+    },
+    {
+      "class": "fa-solid fa-p",
+      "name": "P"
+    },
+    {
+      "class": "fa-solid fa-pager",
+      "name": "Pager"
+    },
+    {
+      "class": "fa-solid fa-paint-roller",
+      "name": "Paint Roller"
+    },
+    {
+      "class": "fa-solid fa-paintbrush",
+      "name": "Paintbrush"
+    },
+    {
+      "class": "fa-solid fa-palette",
+      "name": "Palette"
+    },
+    {
+      "class": "fa-solid fa-pallet",
+      "name": "Pallet"
+    },
+    {
+      "class": "fa-solid fa-panorama",
+      "name": "Panorama"
+    },
+    {
+      "class": "fa-solid fa-paper-plane",
+      "name": "Paper Plane"
+    },
+    {
+      "class": "fa-solid fa-paperclip",
+      "name": "Paperclip"
+    },
+    {
+      "class": "fa-solid fa-parachute-box",
+      "name": "Parachute Box"
+    },
+    {
+      "class": "fa-solid fa-paragraph",
+      "name": "Paragraph"
+    },
+    {
+      "class": "fa-solid fa-passport",
+      "name": "Passport"
+    },
+    {
+      "class": "fa-solid fa-paste",
+      "name": "Paste"
+    },
+    {
+      "class": "fa-solid fa-paw",
+      "name": "Paw"
+    },
+    {
+      "class": "fa-solid fa-peace",
+      "name": "Peace"
+    },
+    {
+      "class": "fa-solid fa-pen",
+      "name": "Pen"
+    },
+    {
+      "class": "fa-solid fa-pen-clip",
+      "name": "Pen Clip"
+    },
+    {
+      "class": "fa-solid fa-pen-fancy",
+      "name": "Pen Fancy"
+    },
+    {
+      "class": "fa-solid fa-pen-nib",
+      "name": "Pen Nib"
+    },
+    {
+      "class": "fa-solid fa-pen-ruler",
+      "name": "Pen Ruler"
+    },
+    {
+      "class": "fa-solid fa-pencil",
+      "name": "Pencil"
+    },
+    {
+      "class": "fa-solid fa-people-arrows",
+      "name": "People Arrows"
+    },
+    {
+      "class": "fa-solid fa-people-carry-box",
+      "name": "People Carry Box"
+    },
+    {
+      "class": "fa-solid fa-people-group",
+      "name": "People Group"
+    },
+    {
+      "class": "fa-solid fa-people-line",
+      "name": "People Line"
+    },
+    {
+      "class": "fa-solid fa-people-pulling",
+      "name": "People Pulling"
+    },
+    {
+      "class": "fa-solid fa-people-robbery",
+      "name": "People Robbery"
+    },
+    {
+      "class": "fa-solid fa-people-roof",
+      "name": "People Roof"
+    },
+    {
+      "class": "fa-solid fa-pepper-hot",
+      "name": "Pepper Hot"
+    },
+    {
+      "class": "fa-solid fa-percent",
+      "name": "Percent"
+    },
+    {
+      "class": "fa-solid fa-person",
+      "name": "Person"
+    },
+    {
+      "class": "fa-solid fa-person-arrow-down-to-line",
+      "name": "Person Arrow Down To Line"
+    },
+    {
+      "class": "fa-solid fa-person-arrow-up-from-line",
+      "name": "Person Arrow Up From Line"
+    },
+    {
+      "class": "fa-solid fa-person-biking",
+      "name": "Person Biking"
+    },
+    {
+      "class": "fa-solid fa-person-booth",
+      "name": "Person Booth"
+    },
+    {
+      "class": "fa-solid fa-person-breastfeeding",
+      "name": "Person Breastfeeding"
+    },
+    {
+      "class": "fa-solid fa-person-burst",
+      "name": "Person Burst"
+    },
+    {
+      "class": "fa-solid fa-person-cane",
+      "name": "Person Cane"
+    },
+    {
+      "class": "fa-solid fa-person-chalkboard",
+      "name": "Person Chalkboard"
+    },
+    {
+      "class": "fa-solid fa-person-circle-check",
+      "name": "Person Circle Check"
+    },
+    {
+      "class": "fa-solid fa-person-circle-exclamation",
+      "name": "Person Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-person-circle-minus",
+      "name": "Person Circle Minus"
+    },
+    {
+      "class": "fa-solid fa-person-circle-plus",
+      "name": "Person Circle Plus"
+    },
+    {
+      "class": "fa-solid fa-person-circle-question",
+      "name": "Person Circle Question"
+    },
+    {
+      "class": "fa-solid fa-person-circle-xmark",
+      "name": "Person Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-person-digging",
+      "name": "Person Digging"
+    },
+    {
+      "class": "fa-solid fa-person-dots-from-line",
+      "name": "Person Dots From Line"
+    },
+    {
+      "class": "fa-solid fa-person-dress",
+      "name": "Person Dress"
+    },
+    {
+      "class": "fa-solid fa-person-dress-burst",
+      "name": "Person Dress Burst"
+    },
+    {
+      "class": "fa-solid fa-person-drowning",
+      "name": "Person Drowning"
+    },
+    {
+      "class": "fa-solid fa-person-falling",
+      "name": "Person Falling"
+    },
+    {
+      "class": "fa-solid fa-person-falling-burst",
+      "name": "Person Falling Burst"
+    },
+    {
+      "class": "fa-solid fa-person-half-dress",
+      "name": "Person Half Dress"
+    },
+    {
+      "class": "fa-solid fa-person-harassing",
+      "name": "Person Harassing"
+    },
+    {
+      "class": "fa-solid fa-person-hiking",
+      "name": "Person Hiking"
+    },
+    {
+      "class": "fa-solid fa-person-military-pointing",
+      "name": "Person Military Pointing"
+    },
+    {
+      "class": "fa-solid fa-person-military-rifle",
+      "name": "Person Military Rifle"
+    },
+    {
+      "class": "fa-solid fa-person-military-to-person",
+      "name": "Person Military To Person"
+    },
+    {
+      "class": "fa-solid fa-person-praying",
+      "name": "Person Praying"
+    },
+    {
+      "class": "fa-solid fa-person-pregnant",
+      "name": "Person Pregnant"
+    },
+    {
+      "class": "fa-solid fa-person-rays",
+      "name": "Person Rays"
+    },
+    {
+      "class": "fa-solid fa-person-rifle",
+      "name": "Person Rifle"
+    },
+    {
+      "class": "fa-solid fa-person-running",
+      "name": "Person Running"
+    },
+    {
+      "class": "fa-solid fa-person-shelter",
+      "name": "Person Shelter"
+    },
+    {
+      "class": "fa-solid fa-person-skating",
+      "name": "Person Skating"
+    },
+    {
+      "class": "fa-solid fa-person-skiing",
+      "name": "Person Skiing"
+    },
+    {
+      "class": "fa-solid fa-person-skiing-nordic",
+      "name": "Person Skiing Nordic"
+    },
+    {
+      "class": "fa-solid fa-person-snowboarding",
+      "name": "Person Snowboarding"
+    },
+    {
+      "class": "fa-solid fa-person-swimming",
+      "name": "Person Swimming"
+    },
+    {
+      "class": "fa-solid fa-person-through-window",
+      "name": "Person Through Window"
+    },
+    {
+      "class": "fa-solid fa-person-walking",
+      "name": "Person Walking"
+    },
+    {
+      "class": "fa-solid fa-person-walking-arrow-loop-left",
+      "name": "Person Walking Arrow Loop Left"
+    },
+    {
+      "class": "fa-solid fa-person-walking-arrow-right",
+      "name": "Person Walking Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-person-walking-dashed-line-arrow-right",
+      "name": "Person Walking Dashed Line Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-person-walking-luggage",
+      "name": "Person Walking Luggage"
+    },
+    {
+      "class": "fa-solid fa-person-walking-with-cane",
+      "name": "Person Walking With Cane"
+    },
+    {
+      "class": "fa-solid fa-peseta-sign",
+      "name": "Peseta Sign"
+    },
+    {
+      "class": "fa-solid fa-peso-sign",
+      "name": "Peso Sign"
+    },
+    {
+      "class": "fa-solid fa-phone",
+      "name": "Phone"
+    },
+    {
+      "class": "fa-solid fa-phone-flip",
+      "name": "Phone Flip"
+    },
+    {
+      "class": "fa-solid fa-phone-slash",
+      "name": "Phone Slash"
+    },
+    {
+      "class": "fa-solid fa-phone-volume",
+      "name": "Phone Volume"
+    },
+    {
+      "class": "fa-solid fa-photo-film",
+      "name": "Photo Film"
+    },
+    {
+      "class": "fa-solid fa-piggy-bank",
+      "name": "Piggy Bank"
+    },
+    {
+      "class": "fa-solid fa-pills",
+      "name": "Pills"
+    },
+    {
+      "class": "fa-solid fa-pizza-slice",
+      "name": "Pizza Slice"
+    },
+    {
+      "class": "fa-solid fa-place-of-worship",
+      "name": "Place Of Worship"
+    },
+    {
+      "class": "fa-solid fa-plane",
+      "name": "Plane"
+    },
+    {
+      "class": "fa-solid fa-plane-arrival",
+      "name": "Plane Arrival"
+    },
+    {
+      "class": "fa-solid fa-plane-circle-check",
+      "name": "Plane Circle Check"
+    },
+    {
+      "class": "fa-solid fa-plane-circle-exclamation",
+      "name": "Plane Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-plane-circle-xmark",
+      "name": "Plane Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-plane-departure",
+      "name": "Plane Departure"
+    },
+    {
+      "class": "fa-solid fa-plane-lock",
+      "name": "Plane Lock"
+    },
+    {
+      "class": "fa-solid fa-plane-slash",
+      "name": "Plane Slash"
+    },
+    {
+      "class": "fa-solid fa-plane-up",
+      "name": "Plane Up"
+    },
+    {
+      "class": "fa-solid fa-plant-wilt",
+      "name": "Plant Wilt"
+    },
+    {
+      "class": "fa-solid fa-plate-wheat",
+      "name": "Plate Wheat"
+    },
+    {
+      "class": "fa-solid fa-plug",
+      "name": "Plug"
+    },
+    {
+      "class": "fa-solid fa-plug-circle-bolt",
+      "name": "Plug Circle Bolt"
+    },
+    {
+      "class": "fa-solid fa-plug-circle-check",
+      "name": "Plug Circle Check"
+    },
+    {
+      "class": "fa-solid fa-plug-circle-exclamation",
+      "name": "Plug Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-plug-circle-minus",
+      "name": "Plug Circle Minus"
+    },
+    {
+      "class": "fa-solid fa-plug-circle-plus",
+      "name": "Plug Circle Plus"
+    },
+    {
+      "class": "fa-solid fa-plug-circle-xmark",
+      "name": "Plug Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-plus",
+      "name": "Plus"
+    },
+    {
+      "class": "fa-solid fa-plus-minus",
+      "name": "Plus Minus"
+    },
+    {
+      "class": "fa-solid fa-podcast",
+      "name": "Podcast"
+    },
+    {
+      "class": "fa-solid fa-poo",
+      "name": "Poo"
+    },
+    {
+      "class": "fa-solid fa-poo-storm",
+      "name": "Poo Storm"
+    },
+    {
+      "class": "fa-solid fa-poop",
+      "name": "Poop"
+    },
+    {
+      "class": "fa-solid fa-power-off",
+      "name": "Power Off"
+    },
+    {
+      "class": "fa-solid fa-prescription",
+      "name": "Prescription"
+    },
+    {
+      "class": "fa-solid fa-prescription-bottle",
+      "name": "Prescription Bottle"
+    },
+    {
+      "class": "fa-solid fa-prescription-bottle-medical",
+      "name": "Prescription Bottle Medical"
+    },
+    {
+      "class": "fa-solid fa-pump-medical",
+      "name": "Pump Medical"
+    },
+    {
+      "class": "fa-solid fa-pump-soap",
+      "name": "Pump Soap"
+    },
+    {
+      "class": "fa-solid fa-puzzle-piece",
+      "name": "Puzzle Piece"
+    },
+    {
+      "class": "fa-solid fa-q",
+      "name": "Q"
+    },
+    {
+      "class": "fa-solid fa-qrcode",
+      "name": "Qrcode"
+    },
+    {
+      "class": "fa-solid fa-question",
+      "name": "Question"
+    },
+    {
+      "class": "fa-solid fa-quote-left",
+      "name": "Quote Left"
+    },
+    {
+      "class": "fa-solid fa-quote-right",
+      "name": "Quote Right"
+    },
+    {
+      "class": "fa-solid fa-r",
+      "name": "R"
+    },
+    {
+      "class": "fa-solid fa-radiation",
+      "name": "Radiation"
+    },
+    {
+      "class": "fa-solid fa-radio",
+      "name": "Radio"
+    },
+    {
+      "class": "fa-solid fa-rainbow",
+      "name": "Rainbow"
+    },
+    {
+      "class": "fa-solid fa-ranking-star",
+      "name": "Ranking Star"
+    },
+    {
+      "class": "fa-solid fa-receipt",
+      "name": "Receipt"
+    },
+    {
+      "class": "fa-solid fa-record-vinyl",
+      "name": "Record Vinyl"
+    },
+    {
+      "class": "fa-solid fa-rectangle-ad",
+      "name": "Rectangle Ad"
+    },
+    {
+      "class": "fa-solid fa-rectangle-list",
+      "name": "Rectangle List"
+    },
+    {
+      "class": "fa-solid fa-rectangle-xmark",
+      "name": "Rectangle Xmark"
+    },
+    {
+      "class": "fa-solid fa-recycle",
+      "name": "Recycle"
+    },
+    {
+      "class": "fa-solid fa-registered",
+      "name": "Registered"
+    },
+    {
+      "class": "fa-solid fa-repeat",
+      "name": "Repeat"
+    },
+    {
+      "class": "fa-solid fa-reply",
+      "name": "Reply"
+    },
+    {
+      "class": "fa-solid fa-reply-all",
+      "name": "Reply All"
+    },
+    {
+      "class": "fa-solid fa-republican",
+      "name": "Republican"
+    },
+    {
+      "class": "fa-solid fa-restroom",
+      "name": "Restroom"
+    },
+    {
+      "class": "fa-solid fa-retweet",
+      "name": "Retweet"
+    },
+    {
+      "class": "fa-solid fa-ribbon",
+      "name": "Ribbon"
+    },
+    {
+      "class": "fa-solid fa-right-from-bracket",
+      "name": "Right From Bracket"
+    },
+    {
+      "class": "fa-solid fa-right-left",
+      "name": "Right Left"
+    },
+    {
+      "class": "fa-solid fa-right-long",
+      "name": "Right Long"
+    },
+    {
+      "class": "fa-solid fa-right-to-bracket",
+      "name": "Right To Bracket"
+    },
+    {
+      "class": "fa-solid fa-ring",
+      "name": "Ring"
+    },
+    {
+      "class": "fa-solid fa-road",
+      "name": "Road"
+    },
+    {
+      "class": "fa-solid fa-road-barrier",
+      "name": "Road Barrier"
+    },
+    {
+      "class": "fa-solid fa-road-bridge",
+      "name": "Road Bridge"
+    },
+    {
+      "class": "fa-solid fa-road-circle-check",
+      "name": "Road Circle Check"
+    },
+    {
+      "class": "fa-solid fa-road-circle-exclamation",
+      "name": "Road Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-road-circle-xmark",
+      "name": "Road Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-road-lock",
+      "name": "Road Lock"
+    },
+    {
+      "class": "fa-solid fa-road-spikes",
+      "name": "Road Spikes"
+    },
+    {
+      "class": "fa-solid fa-robot",
+      "name": "Robot"
+    },
+    {
+      "class": "fa-solid fa-rocket",
+      "name": "Rocket"
+    },
+    {
+      "class": "fa-solid fa-rotate-left",
+      "name": "Rotate Left"
+    },
+    {
+      "class": "fa-solid fa-rotate-right",
+      "name": "Rotate Right"
+    },
+    {
+      "class": "fa-solid fa-route",
+      "name": "Route"
+    },
+    {
+      "class": "fa-solid fa-rss",
+      "name": "Rss"
+    },
+    {
+      "class": "fa-solid fa-ruble-sign",
+      "name": "Ruble Sign"
+    },
+    {
+      "class": "fa-solid fa-rug",
+      "name": "Rug"
+    },
+    {
+      "class": "fa-solid fa-ruler",
+      "name": "Ruler"
+    },
+    {
+      "class": "fa-solid fa-ruler-combined",
+      "name": "Ruler Combined"
+    },
+    {
+      "class": "fa-solid fa-ruler-horizontal",
+      "name": "Ruler Horizontal"
+    },
+    {
+      "class": "fa-solid fa-ruler-vertical",
+      "name": "Ruler Vertical"
+    },
+    {
+      "class": "fa-solid fa-rupee-sign",
+      "name": "Rupee Sign"
+    },
+    {
+      "class": "fa-solid fa-rupiah-sign",
+      "name": "Rupiah Sign"
+    },
+    {
+      "class": "fa-solid fa-s",
+      "name": "S"
+    },
+    {
+      "class": "fa-solid fa-sack-dollar",
+      "name": "Sack Dollar"
+    },
+    {
+      "class": "fa-solid fa-sack-xmark",
+      "name": "Sack Xmark"
+    },
+    {
+      "class": "fa-solid fa-sailboat",
+      "name": "Sailboat"
+    },
+    {
+      "class": "fa-solid fa-satellite",
+      "name": "Satellite"
+    },
+    {
+      "class": "fa-solid fa-satellite-dish",
+      "name": "Satellite Dish"
+    },
+    {
+      "class": "fa-solid fa-scale-balanced",
+      "name": "Scale Balanced"
+    },
+    {
+      "class": "fa-solid fa-scale-unbalanced",
+      "name": "Scale Unbalanced"
+    },
+    {
+      "class": "fa-solid fa-scale-unbalanced-flip",
+      "name": "Scale Unbalanced Flip"
+    },
+    {
+      "class": "fa-solid fa-school",
+      "name": "School"
+    },
+    {
+      "class": "fa-solid fa-school-circle-check",
+      "name": "School Circle Check"
+    },
+    {
+      "class": "fa-solid fa-school-circle-exclamation",
+      "name": "School Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-school-circle-xmark",
+      "name": "School Circle Xmark"
+    },
+    {
+      "class": "fa-solid fa-school-flag",
+      "name": "School Flag"
+    },
+    {
+      "class": "fa-solid fa-school-lock",
+      "name": "School Lock"
+    },
+    {
+      "class": "fa-solid fa-scissors",
+      "name": "Scissors"
+    },
+    {
+      "class": "fa-solid fa-screwdriver",
+      "name": "Screwdriver"
+    },
+    {
+      "class": "fa-solid fa-screwdriver-wrench",
+      "name": "Screwdriver Wrench"
+    },
+    {
+      "class": "fa-solid fa-scroll",
+      "name": "Scroll"
+    },
+    {
+      "class": "fa-solid fa-scroll-torah",
+      "name": "Scroll Torah"
+    },
+    {
+      "class": "fa-solid fa-sd-card",
+      "name": "Sd Card"
+    },
+    {
+      "class": "fa-solid fa-section",
+      "name": "Section"
+    },
+    {
+      "class": "fa-solid fa-seedling",
+      "name": "Seedling"
+    },
+    {
+      "class": "fa-solid fa-server",
+      "name": "Server"
+    },
+    {
+      "class": "fa-solid fa-shapes",
+      "name": "Shapes"
+    },
+    {
+      "class": "fa-solid fa-share-from-square",
+      "name": "Share From Square"
+    },
+    {
+      "class": "fa-solid fa-share-nodes",
+      "name": "Share Nodes"
+    },
+    {
+      "class": "fa-solid fa-sheet-plastic",
+      "name": "Sheet Plastic"
+    },
+    {
+      "class": "fa-solid fa-shekel-sign",
+      "name": "Shekel Sign"
+    },
+    {
+      "class": "fa-solid fa-shield-cat",
+      "name": "Shield Cat"
+    },
+    {
+      "class": "fa-solid fa-shield-dog",
+      "name": "Shield Dog"
+    },
+    {
+      "class": "fa-solid fa-shield-halved",
+      "name": "Shield Halved"
+    },
+    {
+      "class": "fa-solid fa-shield-heart",
+      "name": "Shield Heart"
+    },
+    {
+      "class": "fa-solid fa-shield-virus",
+      "name": "Shield Virus"
+    },
+    {
+      "class": "fa-solid fa-ship",
+      "name": "Ship"
+    },
+    {
+      "class": "fa-solid fa-shirt",
+      "name": "Shirt"
+    },
+    {
+      "class": "fa-solid fa-shoe-prints",
+      "name": "Shoe Prints"
+    },
+    {
+      "class": "fa-solid fa-shop",
+      "name": "Shop"
+    },
+    {
+      "class": "fa-solid fa-shop-lock",
+      "name": "Shop Lock"
+    },
+    {
+      "class": "fa-solid fa-shop-slash",
+      "name": "Shop Slash"
+    },
+    {
+      "class": "fa-solid fa-shower",
+      "name": "Shower"
+    },
+    {
+      "class": "fa-solid fa-shrimp",
+      "name": "Shrimp"
+    },
+    {
+      "class": "fa-solid fa-shuffle",
+      "name": "Shuffle"
+    },
+    {
+      "class": "fa-solid fa-shuttle-space",
+      "name": "Shuttle Space"
+    },
+    {
+      "class": "fa-solid fa-sign-hanging",
+      "name": "Sign Hanging"
+    },
+    {
+      "class": "fa-solid fa-signal",
+      "name": "Signal"
+    },
+    {
+      "class": "fa-solid fa-signature",
+      "name": "Signature"
+    },
+    {
+      "class": "fa-solid fa-signs-post",
+      "name": "Signs Post"
+    },
+    {
+      "class": "fa-solid fa-sim-card",
+      "name": "Sim Card"
+    },
+    {
+      "class": "fa-solid fa-sink",
+      "name": "Sink"
+    },
+    {
+      "class": "fa-solid fa-sitemap",
+      "name": "Sitemap"
+    },
+    {
+      "class": "fa-solid fa-skull",
+      "name": "Skull"
+    },
+    {
+      "class": "fa-solid fa-skull-crossbones",
+      "name": "Skull Crossbones"
+    },
+    {
+      "class": "fa-solid fa-slash",
+      "name": "Slash"
+    },
+    {
+      "class": "fa-solid fa-sleigh",
+      "name": "Sleigh"
+    },
+    {
+      "class": "fa-solid fa-sliders",
+      "name": "Sliders"
+    },
+    {
+      "class": "fa-solid fa-smog",
+      "name": "Smog"
+    },
+    {
+      "class": "fa-solid fa-smoking",
+      "name": "Smoking"
+    },
+    {
+      "class": "fa-solid fa-snowflake",
+      "name": "Snowflake"
+    },
+    {
+      "class": "fa-solid fa-snowman",
+      "name": "Snowman"
+    },
+    {
+      "class": "fa-solid fa-snowplow",
+      "name": "Snowplow"
+    },
+    {
+      "class": "fa-solid fa-soap",
+      "name": "Soap"
+    },
+    {
+      "class": "fa-solid fa-socks",
+      "name": "Socks"
+    },
+    {
+      "class": "fa-solid fa-solar-panel",
+      "name": "Solar Panel"
+    },
+    {
+      "class": "fa-solid fa-sort",
+      "name": "Sort"
+    },
+    {
+      "class": "fa-solid fa-sort-down",
+      "name": "Sort Down"
+    },
+    {
+      "class": "fa-solid fa-sort-up",
+      "name": "Sort Up"
+    },
+    {
+      "class": "fa-solid fa-spa",
+      "name": "Spa"
+    },
+    {
+      "class": "fa-solid fa-spaghetti-monster-flying",
+      "name": "Spaghetti Monster Flying"
+    },
+    {
+      "class": "fa-solid fa-spell-check",
+      "name": "Spell Check"
+    },
+    {
+      "class": "fa-solid fa-spider",
+      "name": "Spider"
+    },
+    {
+      "class": "fa-solid fa-spinner",
+      "name": "Spinner"
+    },
+    {
+      "class": "fa-solid fa-splotch",
+      "name": "Splotch"
+    },
+    {
+      "class": "fa-solid fa-spoon",
+      "name": "Spoon"
+    },
+    {
+      "class": "fa-solid fa-spray-can",
+      "name": "Spray Can"
+    },
+    {
+      "class": "fa-solid fa-spray-can-sparkles",
+      "name": "Spray Can Sparkles"
+    },
+    {
+      "class": "fa-solid fa-square",
+      "name": "Square"
+    },
+    {
+      "class": "fa-solid fa-square-arrow-up-right",
+      "name": "Square Arrow Up Right"
+    },
+    {
+      "class": "fa-solid fa-square-caret-down",
+      "name": "Square Caret Down"
+    },
+    {
+      "class": "fa-solid fa-square-caret-left",
+      "name": "Square Caret Left"
+    },
+    {
+      "class": "fa-solid fa-square-caret-right",
+      "name": "Square Caret Right"
+    },
+    {
+      "class": "fa-solid fa-square-caret-up",
+      "name": "Square Caret Up"
+    },
+    {
+      "class": "fa-solid fa-square-check",
+      "name": "Square Check"
+    },
+    {
+      "class": "fa-solid fa-square-envelope",
+      "name": "Square Envelope"
+    },
+    {
+      "class": "fa-solid fa-square-full",
+      "name": "Square Full"
+    },
+    {
+      "class": "fa-solid fa-square-h",
+      "name": "Square H"
+    },
+    {
+      "class": "fa-solid fa-square-minus",
+      "name": "Square Minus"
+    },
+    {
+      "class": "fa-solid fa-square-nfi",
+      "name": "Square Nfi"
+    },
+    {
+      "class": "fa-solid fa-square-parking",
+      "name": "Square Parking"
+    },
+    {
+      "class": "fa-solid fa-square-pen",
+      "name": "Square Pen"
+    },
+    {
+      "class": "fa-solid fa-square-person-confined",
+      "name": "Square Person Confined"
+    },
+    {
+      "class": "fa-solid fa-square-phone",
+      "name": "Square Phone"
+    },
+    {
+      "class": "fa-solid fa-square-phone-flip",
+      "name": "Square Phone Flip"
+    },
+    {
+      "class": "fa-solid fa-square-plus",
+      "name": "Square Plus"
+    },
+    {
+      "class": "fa-solid fa-square-poll-horizontal",
+      "name": "Square Poll Horizontal"
+    },
+    {
+      "class": "fa-solid fa-square-poll-vertical",
+      "name": "Square Poll Vertical"
+    },
+    {
+      "class": "fa-solid fa-square-root-variable",
+      "name": "Square Root Variable"
+    },
+    {
+      "class": "fa-solid fa-square-rss",
+      "name": "Square Rss"
+    },
+    {
+      "class": "fa-solid fa-square-share-nodes",
+      "name": "Square Share Nodes"
+    },
+    {
+      "class": "fa-solid fa-square-up-right",
+      "name": "Square Up Right"
+    },
+    {
+      "class": "fa-solid fa-square-virus",
+      "name": "Square Virus"
+    },
+    {
+      "class": "fa-solid fa-square-xmark",
+      "name": "Square Xmark"
+    },
+    {
+      "class": "fa-solid fa-staff-snake",
+      "name": "Staff Snake"
+    },
+    {
+      "class": "fa-solid fa-stairs",
+      "name": "Stairs"
+    },
+    {
+      "class": "fa-solid fa-stamp",
+      "name": "Stamp"
+    },
+    {
+      "class": "fa-solid fa-stapler",
+      "name": "Stapler"
+    },
+    {
+      "class": "fa-solid fa-star-and-crescent",
+      "name": "Star And Crescent"
+    },
+    {
+      "class": "fa-solid fa-star-half",
+      "name": "Star Half"
+    },
+    {
+      "class": "fa-solid fa-star-half-stroke",
+      "name": "Star Half Stroke"
+    },
+    {
+      "class": "fa-solid fa-star-of-david",
+      "name": "Star Of David"
+    },
+    {
+      "class": "fa-solid fa-star-of-life",
+      "name": "Star Of Life"
+    },
+    {
+      "class": "fa-solid fa-sterling-sign",
+      "name": "Sterling Sign"
+    },
+    {
+      "class": "fa-solid fa-stethoscope",
+      "name": "Stethoscope"
+    },
+    {
+      "class": "fa-solid fa-stop",
+      "name": "Stop"
+    },
+    {
+      "class": "fa-solid fa-stopwatch",
+      "name": "Stopwatch"
+    },
+    {
+      "class": "fa-solid fa-stopwatch-20",
+      "name": "Stopwatch 20"
+    },
+    {
+      "class": "fa-solid fa-store",
+      "name": "Store"
+    },
+    {
+      "class": "fa-solid fa-store-slash",
+      "name": "Store Slash"
+    },
+    {
+      "class": "fa-solid fa-street-view",
+      "name": "Street View"
+    },
+    {
+      "class": "fa-solid fa-strikethrough",
+      "name": "Strikethrough"
+    },
+    {
+      "class": "fa-solid fa-stroopwafel",
+      "name": "Stroopwafel"
+    },
+    {
+      "class": "fa-solid fa-subscript",
+      "name": "Subscript"
+    },
+    {
+      "class": "fa-solid fa-suitcase",
+      "name": "Suitcase"
+    },
+    {
+      "class": "fa-solid fa-suitcase-medical",
+      "name": "Suitcase Medical"
+    },
+    {
+      "class": "fa-solid fa-suitcase-rolling",
+      "name": "Suitcase Rolling"
+    },
+    {
+      "class": "fa-solid fa-sun",
+      "name": "Sun"
+    },
+    {
+      "class": "fa-solid fa-sun-plant-wilt",
+      "name": "Sun Plant Wilt"
+    },
+    {
+      "class": "fa-solid fa-superscript",
+      "name": "Superscript"
+    },
+    {
+      "class": "fa-solid fa-swatchbook",
+      "name": "Swatchbook"
+    },
+    {
+      "class": "fa-solid fa-synagogue",
+      "name": "Synagogue"
+    },
+    {
+      "class": "fa-solid fa-syringe",
+      "name": "Syringe"
+    },
+    {
+      "class": "fa-solid fa-t",
+      "name": "T"
+    },
+    {
+      "class": "fa-solid fa-table",
+      "name": "Table"
+    },
+    {
+      "class": "fa-solid fa-table-cells",
+      "name": "Table Cells"
+    },
+    {
+      "class": "fa-solid fa-table-cells-large",
+      "name": "Table Cells Large"
+    },
+    {
+      "class": "fa-solid fa-table-columns",
+      "name": "Table Columns"
+    },
+    {
+      "class": "fa-solid fa-table-list",
+      "name": "Table List"
+    },
+    {
+      "class": "fa-solid fa-table-tennis-paddle-ball",
+      "name": "Table Tennis Paddle Ball"
+    },
+    {
+      "class": "fa-solid fa-tablet",
+      "name": "Tablet"
+    },
+    {
+      "class": "fa-solid fa-tablet-button",
+      "name": "Tablet Button"
+    },
+    {
+      "class": "fa-solid fa-tablet-screen-button",
+      "name": "Tablet Screen Button"
+    },
+    {
+      "class": "fa-solid fa-tablets",
+      "name": "Tablets"
+    },
+    {
+      "class": "fa-solid fa-tachograph-digital",
+      "name": "Tachograph Digital"
+    },
+    {
+      "class": "fa-solid fa-tags",
+      "name": "Tags"
+    },
+    {
+      "class": "fa-solid fa-tape",
+      "name": "Tape"
+    },
+    {
+      "class": "fa-solid fa-tarp",
+      "name": "Tarp"
+    },
+    {
+      "class": "fa-solid fa-tarp-droplet",
+      "name": "Tarp Droplet"
+    },
+    {
+      "class": "fa-solid fa-taxi",
+      "name": "Taxi"
+    },
+    {
+      "class": "fa-solid fa-teeth",
+      "name": "Teeth"
+    },
+    {
+      "class": "fa-solid fa-teeth-open",
+      "name": "Teeth Open"
+    },
+    {
+      "class": "fa-solid fa-temperature-arrow-down",
+      "name": "Temperature Arrow Down"
+    },
+    {
+      "class": "fa-solid fa-temperature-arrow-up",
+      "name": "Temperature Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-temperature-empty",
+      "name": "Temperature Empty"
+    },
+    {
+      "class": "fa-solid fa-temperature-full",
+      "name": "Temperature Full"
+    },
+    {
+      "class": "fa-solid fa-temperature-half",
+      "name": "Temperature Half"
+    },
+    {
+      "class": "fa-solid fa-temperature-high",
+      "name": "Temperature High"
+    },
+    {
+      "class": "fa-solid fa-temperature-low",
+      "name": "Temperature Low"
+    },
+    {
+      "class": "fa-solid fa-temperature-quarter",
+      "name": "Temperature Quarter"
+    },
+    {
+      "class": "fa-solid fa-temperature-three-quarters",
+      "name": "Temperature Three Quarters"
+    },
+    {
+      "class": "fa-solid fa-tenge-sign",
+      "name": "Tenge Sign"
+    },
+    {
+      "class": "fa-solid fa-tent",
+      "name": "Tent"
+    },
+    {
+      "class": "fa-solid fa-tent-arrow-down-to-line",
+      "name": "Tent Arrow Down To Line"
+    },
+    {
+      "class": "fa-solid fa-tent-arrow-left-right",
+      "name": "Tent Arrow Left Right"
+    },
+    {
+      "class": "fa-solid fa-tent-arrow-turn-left",
+      "name": "Tent Arrow Turn Left"
+    },
+    {
+      "class": "fa-solid fa-tent-arrows-down",
+      "name": "Tent Arrows Down"
+    },
+    {
+      "class": "fa-solid fa-tents",
+      "name": "Tents"
+    },
+    {
+      "class": "fa-solid fa-terminal",
+      "name": "Terminal"
+    },
+    {
+      "class": "fa-solid fa-text-height",
+      "name": "Text Height"
+    },
+    {
+      "class": "fa-solid fa-text-slash",
+      "name": "Text Slash"
+    },
+    {
+      "class": "fa-solid fa-text-width",
+      "name": "Text Width"
+    },
+    {
+      "class": "fa-solid fa-thermometer",
+      "name": "Thermometer"
+    },
+    {
+      "class": "fa-solid fa-thumbtack",
+      "name": "Thumbtack"
+    },
+    {
+      "class": "fa-solid fa-ticket",
+      "name": "Ticket"
+    },
+    {
+      "class": "fa-solid fa-ticket-simple",
+      "name": "Ticket Simple"
+    },
+    {
+      "class": "fa-solid fa-timeline",
+      "name": "Timeline"
+    },
+    {
+      "class": "fa-solid fa-toggle-off",
+      "name": "Toggle Off"
+    },
+    {
+      "class": "fa-solid fa-toggle-on",
+      "name": "Toggle On"
+    },
+    {
+      "class": "fa-solid fa-toilet",
+      "name": "Toilet"
+    },
+    {
+      "class": "fa-solid fa-toilet-paper",
+      "name": "Toilet Paper"
+    },
+    {
+      "class": "fa-solid fa-toilet-paper-slash",
+      "name": "Toilet Paper Slash"
+    },
+    {
+      "class": "fa-solid fa-toilet-portable",
+      "name": "Toilet Portable"
+    },
+    {
+      "class": "fa-solid fa-toilets-portable",
+      "name": "Toilets Portable"
+    },
+    {
+      "class": "fa-solid fa-toolbox",
+      "name": "Toolbox"
+    },
+    {
+      "class": "fa-solid fa-tooth",
+      "name": "Tooth"
+    },
+    {
+      "class": "fa-solid fa-torii-gate",
+      "name": "Torii Gate"
+    },
+    {
+      "class": "fa-solid fa-tornado",
+      "name": "Tornado"
+    },
+    {
+      "class": "fa-solid fa-tower-broadcast",
+      "name": "Tower Broadcast"
+    },
+    {
+      "class": "fa-solid fa-tower-cell",
+      "name": "Tower Cell"
+    },
+    {
+      "class": "fa-solid fa-tower-observation",
+      "name": "Tower Observation"
+    },
+    {
+      "class": "fa-solid fa-tractor",
+      "name": "Tractor"
+    },
+    {
+      "class": "fa-solid fa-trademark",
+      "name": "Trademark"
+    },
+    {
+      "class": "fa-solid fa-traffic-light",
+      "name": "Traffic Light"
+    },
+    {
+      "class": "fa-solid fa-trailer",
+      "name": "Trailer"
+    },
+    {
+      "class": "fa-solid fa-train",
+      "name": "Train"
+    },
+    {
+      "class": "fa-solid fa-train-subway",
+      "name": "Train Subway"
+    },
+    {
+      "class": "fa-solid fa-train-tram",
+      "name": "Train Tram"
+    },
+    {
+      "class": "fa-solid fa-transgender",
+      "name": "Transgender"
+    },
+    {
+      "class": "fa-solid fa-trash-arrow-up",
+      "name": "Trash Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-trash-can",
+      "name": "Trash Can"
+    },
+    {
+      "class": "fa-solid fa-trash-can-arrow-up",
+      "name": "Trash Can Arrow Up"
+    },
+    {
+      "class": "fa-solid fa-tree",
+      "name": "Tree"
+    },
+    {
+      "class": "fa-solid fa-tree-city",
+      "name": "Tree City"
+    },
+    {
+      "class": "fa-solid fa-triangle-exclamation",
+      "name": "Triangle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-trowel",
+      "name": "Trowel"
+    },
+    {
+      "class": "fa-solid fa-trowel-bricks",
+      "name": "Trowel Bricks"
+    },
+    {
+      "class": "fa-solid fa-truck",
+      "name": "Truck"
+    },
+    {
+      "class": "fa-solid fa-truck-arrow-right",
+      "name": "Truck Arrow Right"
+    },
+    {
+      "class": "fa-solid fa-truck-droplet",
+      "name": "Truck Droplet"
+    },
+    {
+      "class": "fa-solid fa-truck-fast",
+      "name": "Truck Fast"
+    },
+    {
+      "class": "fa-solid fa-truck-field",
+      "name": "Truck Field"
+    },
+    {
+      "class": "fa-solid fa-truck-field-un",
+      "name": "Truck Field Un"
+    },
+    {
+      "class": "fa-solid fa-truck-front",
+      "name": "Truck Front"
+    },
+    {
+      "class": "fa-solid fa-truck-medical",
+      "name": "Truck Medical"
+    },
+    {
+      "class": "fa-solid fa-truck-monster",
+      "name": "Truck Monster"
+    },
+    {
+      "class": "fa-solid fa-truck-moving",
+      "name": "Truck Moving"
+    },
+    {
+      "class": "fa-solid fa-truck-pickup",
+      "name": "Truck Pickup"
+    },
+    {
+      "class": "fa-solid fa-truck-plane",
+      "name": "Truck Plane"
+    },
+    {
+      "class": "fa-solid fa-truck-ramp-box",
+      "name": "Truck Ramp Box"
+    },
+    {
+      "class": "fa-solid fa-tty",
+      "name": "Tty"
+    },
+    {
+      "class": "fa-solid fa-turkish-lira-sign",
+      "name": "Turkish Lira Sign"
+    },
+    {
+      "class": "fa-solid fa-turn-down",
+      "name": "Turn Down"
+    },
+    {
+      "class": "fa-solid fa-turn-up",
+      "name": "Turn Up"
+    },
+    {
+      "class": "fa-solid fa-tv",
+      "name": "Tv"
+    },
+    {
+      "class": "fa-solid fa-u",
+      "name": "U"
+    },
+    {
+      "class": "fa-solid fa-umbrella",
+      "name": "Umbrella"
+    },
+    {
+      "class": "fa-solid fa-umbrella-beach",
+      "name": "Umbrella Beach"
+    },
+    {
+      "class": "fa-solid fa-underline",
+      "name": "Underline"
+    },
+    {
+      "class": "fa-solid fa-universal-access",
+      "name": "Universal Access"
+    },
+    {
+      "class": "fa-solid fa-unlock-keyhole",
+      "name": "Unlock Keyhole"
+    },
+    {
+      "class": "fa-solid fa-up-down",
+      "name": "Up Down"
+    },
+    {
+      "class": "fa-solid fa-up-down-left-right",
+      "name": "Up Down Left Right"
+    },
+    {
+      "class": "fa-solid fa-up-long",
+      "name": "Up Long"
+    },
+    {
+      "class": "fa-solid fa-up-right-and-down-left-from-center",
+      "name": "Up Right And Down Left From Center"
+    },
+    {
+      "class": "fa-solid fa-up-right-from-square",
+      "name": "Up Right From Square"
+    },
+    {
+      "class": "fa-solid fa-user-astronaut",
+      "name": "User Astronaut"
+    },
+    {
+      "class": "fa-solid fa-user-check",
+      "name": "User Check"
+    },
+    {
+      "class": "fa-solid fa-user-clock",
+      "name": "User Clock"
+    },
+    {
+      "class": "fa-solid fa-user-doctor",
+      "name": "User Doctor"
+    },
+    {
+      "class": "fa-solid fa-user-gear",
+      "name": "User Gear"
+    },
+    {
+      "class": "fa-solid fa-user-graduate",
+      "name": "User Graduate"
+    },
+    {
+      "class": "fa-solid fa-user-group",
+      "name": "User Group"
+    },
+    {
+      "class": "fa-solid fa-user-injured",
+      "name": "User Injured"
+    },
+    {
+      "class": "fa-solid fa-user-large",
+      "name": "User Large"
+    },
+    {
+      "class": "fa-solid fa-user-large-slash",
+      "name": "User Large Slash"
+    },
+    {
+      "class": "fa-solid fa-user-lock",
+      "name": "User Lock"
+    },
+    {
+      "class": "fa-solid fa-user-minus",
+      "name": "User Minus"
+    },
+    {
+      "class": "fa-solid fa-user-ninja",
+      "name": "User Ninja"
+    },
+    {
+      "class": "fa-solid fa-user-nurse",
+      "name": "User Nurse"
+    },
+    {
+      "class": "fa-solid fa-user-pen",
+      "name": "User Pen"
+    },
+    {
+      "class": "fa-solid fa-user-plus",
+      "name": "User Plus"
+    },
+    {
+      "class": "fa-solid fa-user-secret",
+      "name": "User Secret"
+    },
+    {
+      "class": "fa-solid fa-user-shield",
+      "name": "User Shield"
+    },
+    {
+      "class": "fa-solid fa-user-slash",
+      "name": "User Slash"
+    },
+    {
+      "class": "fa-solid fa-user-tag",
+      "name": "User Tag"
+    },
+    {
+      "class": "fa-solid fa-user-tie",
+      "name": "User Tie"
+    },
+    {
+      "class": "fa-solid fa-user-xmark",
+      "name": "User Xmark"
+    },
+    {
+      "class": "fa-solid fa-users-between-lines",
+      "name": "Users Between Lines"
+    },
+    {
+      "class": "fa-solid fa-users-gear",
+      "name": "Users Gear"
+    },
+    {
+      "class": "fa-solid fa-users-line",
+      "name": "Users Line"
+    },
+    {
+      "class": "fa-solid fa-users-rays",
+      "name": "Users Rays"
+    },
+    {
+      "class": "fa-solid fa-users-rectangle",
+      "name": "Users Rectangle"
+    },
+    {
+      "class": "fa-solid fa-users-slash",
+      "name": "Users Slash"
+    },
+    {
+      "class": "fa-solid fa-users-viewfinder",
+      "name": "Users Viewfinder"
+    },
+    {
+      "class": "fa-solid fa-utensils",
+      "name": "Utensils"
+    },
+    {
+      "class": "fa-solid fa-v",
+      "name": "V"
+    },
+    {
+      "class": "fa-solid fa-van-shuttle",
+      "name": "Van Shuttle"
+    },
+    {
+      "class": "fa-solid fa-vault",
+      "name": "Vault"
+    },
+    {
+      "class": "fa-solid fa-vector-square",
+      "name": "Vector Square"
+    },
+    {
+      "class": "fa-solid fa-venus",
+      "name": "Venus"
+    },
+    {
+      "class": "fa-solid fa-venus-double",
+      "name": "Venus Double"
+    },
+    {
+      "class": "fa-solid fa-venus-mars",
+      "name": "Venus Mars"
+    },
+    {
+      "class": "fa-solid fa-vest",
+      "name": "Vest"
+    },
+    {
+      "class": "fa-solid fa-vest-patches",
+      "name": "Vest Patches"
+    },
+    {
+      "class": "fa-solid fa-vial",
+      "name": "Vial"
+    },
+    {
+      "class": "fa-solid fa-vial-circle-check",
+      "name": "Vial Circle Check"
+    },
+    {
+      "class": "fa-solid fa-vial-virus",
+      "name": "Vial Virus"
+    },
+    {
+      "class": "fa-solid fa-vials",
+      "name": "Vials"
+    },
+    {
+      "class": "fa-solid fa-video-slash",
+      "name": "Video Slash"
+    },
+    {
+      "class": "fa-solid fa-vihara",
+      "name": "Vihara"
+    },
+    {
+      "class": "fa-solid fa-virus",
+      "name": "Virus"
+    },
+    {
+      "class": "fa-solid fa-virus-covid",
+      "name": "Virus Covid"
+    },
+    {
+      "class": "fa-solid fa-virus-covid-slash",
+      "name": "Virus Covid Slash"
+    },
+    {
+      "class": "fa-solid fa-virus-slash",
+      "name": "Virus Slash"
+    },
+    {
+      "class": "fa-solid fa-viruses",
+      "name": "Viruses"
+    },
+    {
+      "class": "fa-solid fa-voicemail",
+      "name": "Voicemail"
+    },
+    {
+      "class": "fa-solid fa-volcano",
+      "name": "Volcano"
+    },
+    {
+      "class": "fa-solid fa-volleyball",
+      "name": "Volleyball"
+    },
+    {
+      "class": "fa-solid fa-volume-low",
+      "name": "Volume Low"
+    },
+    {
+      "class": "fa-solid fa-volume-off",
+      "name": "Volume Off"
+    },
+    {
+      "class": "fa-solid fa-volume-xmark",
+      "name": "Volume Xmark"
+    },
+    {
+      "class": "fa-solid fa-vr-cardboard",
+      "name": "Vr Cardboard"
+    },
+    {
+      "class": "fa-solid fa-w",
+      "name": "W"
+    },
+    {
+      "class": "fa-solid fa-walkie-talkie",
+      "name": "Walkie Talkie"
+    },
+    {
+      "class": "fa-solid fa-wallet",
+      "name": "Wallet"
+    },
+    {
+      "class": "fa-solid fa-wand-magic",
+      "name": "Wand Magic"
+    },
+    {
+      "class": "fa-solid fa-wand-magic-sparkles",
+      "name": "Wand Magic Sparkles"
+    },
+    {
+      "class": "fa-solid fa-wand-sparkles",
+      "name": "Wand Sparkles"
+    },
+    {
+      "class": "fa-solid fa-warehouse",
+      "name": "Warehouse"
+    },
+    {
+      "class": "fa-solid fa-water",
+      "name": "Water"
+    },
+    {
+      "class": "fa-solid fa-water-ladder",
+      "name": "Water Ladder"
+    },
+    {
+      "class": "fa-solid fa-wave-square",
+      "name": "Wave Square"
+    },
+    {
+      "class": "fa-solid fa-weight-hanging",
+      "name": "Weight Hanging"
+    },
+    {
+      "class": "fa-solid fa-weight-scale",
+      "name": "Weight Scale"
+    },
+    {
+      "class": "fa-solid fa-wheat-awn",
+      "name": "Wheat Awn"
+    },
+    {
+      "class": "fa-solid fa-wheat-awn-circle-exclamation",
+      "name": "Wheat Awn Circle Exclamation"
+    },
+    {
+      "class": "fa-solid fa-wheelchair",
+      "name": "Wheelchair"
+    },
+    {
+      "class": "fa-solid fa-wheelchair-move",
+      "name": "Wheelchair Move"
+    },
+    {
+      "class": "fa-solid fa-whiskey-glass",
+      "name": "Whiskey Glass"
+    },
+    {
+      "class": "fa-solid fa-wind",
+      "name": "Wind"
+    },
+    {
+      "class": "fa-solid fa-window-maximize",
+      "name": "Window Maximize"
+    },
+    {
+      "class": "fa-solid fa-window-minimize",
+      "name": "Window Minimize"
+    },
+    {
+      "class": "fa-solid fa-window-restore",
+      "name": "Window Restore"
+    },
+    {
+      "class": "fa-solid fa-wine-bottle",
+      "name": "Wine Bottle"
+    },
+    {
+      "class": "fa-solid fa-wine-glass",
+      "name": "Wine Glass"
+    },
+    {
+      "class": "fa-solid fa-wine-glass-empty",
+      "name": "Wine Glass Empty"
+    },
+    {
+      "class": "fa-solid fa-won-sign",
+      "name": "Won Sign"
+    },
+    {
+      "class": "fa-solid fa-worm",
+      "name": "Worm"
+    },
+    {
+      "class": "fa-solid fa-wrench",
+      "name": "Wrench"
+    },
+    {
+      "class": "fa-solid fa-x",
+      "name": "X"
+    },
+    {
+      "class": "fa-solid fa-x-ray",
+      "name": "X Ray"
+    },
+    {
+      "class": "fa-solid fa-xmark",
+      "name": "Xmark"
+    },
+    {
+      "class": "fa-solid fa-xmarks-lines",
+      "name": "Xmarks Lines"
+    },
+    {
+      "class": "fa-solid fa-y",
+      "name": "Y"
+    },
+    {
+      "class": "fa-solid fa-yen-sign",
+      "name": "Yen Sign"
+    },
+    {
+      "class": "fa-solid fa-yin-yang",
+      "name": "Yin Yang"
+    },
+    {
+      "class": "fa-solid fa-z",
+      "name": "Z"
+    }
+  ],
+  "symbols": [
+    {
+      "symbol": "©",
+      "name": "Copyright"
+    },
+    {
+      "symbol": "®",
+      "name": "Registered Trademark"
+    },
+    {
+      "symbol": "™",
+      "name": "Trademark"
+    },
+    {
+      "symbol": "→",
+      "name": "Right Arrow"
+    },
+    {
+      "symbol": "←",
+      "name": "Left Arrow"
+    },
+    {
+      "symbol": "↑",
+      "name": "Up Arrow"
+    },
+    {
+      "symbol": "↓",
+      "name": "Down Arrow"
+    },
+    {
+      "symbol": "↔",
+      "name": "Left Right Arrow"
+    },
+    {
+      "symbol": "⇒",
+      "name": "Double Right Arrow"
+    },
+    {
+      "symbol": "⇐",
+      "name": "Double Left Arrow"
+    },
+    {
+      "symbol": "∞",
+      "name": "Infinity"
+    },
+    {
+      "symbol": "≈",
+      "name": "Approximately Equal"
+    },
+    {
+      "symbol": "≠",
+      "name": "Not Equal"
+    },
+    {
+      "symbol": "±",
+      "name": "Plus Minus"
+    },
+    {
+      "symbol": "×",
+      "name": "Multiplication"
+    },
+    {
+      "symbol": "÷",
+      "name": "Division"
+    },
+    {
+      "symbol": "√",
+      "name": "Square Root"
+    },
+    {
+      "symbol": "∑",
+      "name": "Summation"
+    },
+    {
+      "symbol": "π",
+      "name": "Pi"
+    },
+    {
+      "symbol": "°",
+      "name": "Degree"
+    },
+    {
+      "symbol": "$",
+      "name": "Dollar"
+    },
+    {
+      "symbol": "€",
+      "name": "Euro"
+    },
+    {
+      "symbol": "£",
+      "name": "Pound"
+    },
+    {
+      "symbol": "¥",
+      "name": "Yen"
+    },
+    {
+      "symbol": "₹",
+      "name": "Indian Rupee"
+    },
+    {
+      "symbol": "₿",
+      "name": "Bitcoin"
+    },
+    {
+      "symbol": "✓",
+      "name": "Check Mark"
+    },
+    {
+      "symbol": "✔",
+      "name": "Heavy Check Mark"
+    },
+    {
+      "symbol": "✕",
+      "name": "Multiplication X"
+    },
+    {
+      "symbol": "✗",
+      "name": "Heavy X"
+    },
+    {
+      "symbol": "•",
+      "name": "Bullet"
+    },
+    {
+      "symbol": "…",
+      "name": "Ellipsis"
+    },
+    {
+      "symbol": "§",
+      "name": "Section"
+    },
+    {
+      "symbol": "¶",
+      "name": "Paragraph"
+    },
+    {
+      "symbol": "★",
+      "name": "Black Star"
+    },
+    {
+      "symbol": "☆",
+      "name": "White Star"
+    },
+    {
+      "symbol": "♥",
+      "name": "Black Heart"
+    },
+    {
+      "symbol": "♠",
+      "name": "Spade"
+    },
+    {
+      "symbol": "♣",
+      "name": "Club"
+    },
+    {
+      "symbol": "♦",
+      "name": "Diamond"
+    },
+    {
+      "symbol": "⚡",
+      "name": "High Voltage"
+    },
+    {
+      "symbol": "⚠",
+      "name": "Warning"
+    },
+    {
+      "symbol": "☢",
+      "name": "Radioactive"
+    },
+    {
+      "symbol": "☣",
+      "name": "Biohazard"
+    },
+    {
+      "symbol": "♻",
+      "name": "Recycling"
+    },
+    {
+      "symbol": "⌛",
+      "name": "Hourglass"
+    },
+    {
+      "symbol": "⏰",
+      "name": "Alarm Clock"
+    }
+  ]
+}

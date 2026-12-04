@@ -1,0 +1,153 @@
+<!-- Source of the GetEmojicon Figma plugin UI. scripts/build-icons.js writes
+     ui.html from this file with the icon SVGs and the symbols filled in.
+     Edit this file, not ui.html, then run the build script again. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 12px Inter, system-ui, sans-serif; color: var(--figma-color-text, #18181b); background: var(--figma-color-bg, #fff); }
+  header { position: sticky; top: 0; padding: 10px; background: inherit; border-bottom: 1px solid var(--figma-color-border, #e4e4e7); }
+  input[type=search] { width: 100%; padding: 7px 9px; border: 1px solid var(--figma-color-border, #d4d4d8); border-radius: 6px; background: transparent; color: inherit; }
+  .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .tab { border: 1px solid var(--figma-color-border, #d4d4d8); background: transparent; color: inherit; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .tab[aria-selected=true] { background: var(--figma-color-bg-brand, #4f46e5); border-color: transparent; color: #fff; }
+  .row label { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+  #grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; min-width: 0; }
+  .cell:hover, .cell:focus { border-color: var(--figma-color-border-brand, #6366f1); outline: none; }
+  .cell svg, .cell img { width: 28px; height: 28px; }
+  .cell .sym { font-size: 24px; line-height: 28px; }
+  .cell span { font-size: 10px; opacity: .7; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #more { display: none; margin: 0 10px 10px; width: calc(100% - 20px); }
+  #status { padding: 0 10px 6px; opacity: .7; }
+  footer { padding: 8px 10px 12px; font-size: 10px; opacity: .65; line-height: 1.5; }
+  footer a { color: inherit; }
+</style>
+<header>
+  <input id="q" type="search" placeholder="Search icons, emojis, symbols…" autofocus>
+  <div class="row" role="tablist">
+    <button class="tab" role="tab" data-tab="icons" aria-selected="true">Icons</button>
+    <button class="tab" role="tab" data-tab="emojis" aria-selected="false">Emojis</button>
+    <button class="tab" role="tab" data-tab="symbols" aria-selected="false">Symbols</button>
+    <label title="Icon color">Color <input id="color" type="color" value="#18181b"></label>
+  </div>
+</header>
+<div id="status"></div>
+<div id="grid"></div>
+<button id="more" class="tab">Show more</button>
+<footer>
+  Click an item to add it to the page. Icons: Font Awesome Free {{FA_VERSION}} by Fonticons, Inc.,
+  <a href="https://fontawesome.com/license/free" target="_blank">CC BY 4.0</a> (see FONT-AWESOME-LICENSE.txt).
+  Emojis: Noto Emoji (Google, Apache 2.0) and, for flags, Twemoji (CC BY 4.0).
+</footer>
+<script>
+  // [name, class, search terms, width, height, path] for each built-in icon
+  const ICONS = /*ICONS*/[];
+  // [name, character] for each built-in symbol
+  const SYMBOLS = /*SYMBOLS*/[];
+  const EMOJI_URL = 'https://unpkg.com/unicode-emoji-json@0.4.0/data-by-group.json';
+  const PAGE = 200;
+  let tab = 'icons', limit = PAGE, emojis = null, emojiError = '';
+
+  const grid = document.getElementById('grid');
+  const status = document.getElementById('status');
+  const more = document.getElementById('more');
+  const q = document.getElementById('q');
+  const color = document.getElementById('color');
+
+  function iconSvg(icon, fill) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + icon[3] + ' ' + icon[4] + '"><path fill="' + fill + '" d="' + icon[5] + '"/></svg>';
+  }
+
+  // The same picture sources the GetEmojicon site uses.
+  function emojiUrl(ch) {
+    const cps = [...ch].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).filter(cp => cp !== 'fe0f');
+    const flag = cps.every(cp => { const v = parseInt(cp, 16); return v >= 0x1f1e6 && v <= 0x1f1ff; });
+    return flag
+      ? 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/' + cps.join('-') + '.svg'
+      : 'https://fonts.gstatic.com/s/e/notoemoji/latest/' + cps.join('_') + '/emoji.svg';
+  }
+
+  async function loadEmojis() {
+    try {
+      const res = await fetch(EMOJI_URL);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const groups = await res.json();
+      emojis = [];
+      for (const list of Object.values(groups)) {
+        for (const e of list) emojis.push([String(e.name || '').replace(/\b\w/g, c => c.toUpperCase()), e.emoji]);
+      }
+    } catch (err) {
+      emojis = [];
+      emojiError = 'Could not load the emoji list (' + err.message + ').';
+    }
+    if (tab === 'emojis') render();
+  }
+
+  function matches(name, extra) {
+    const s = q.value.trim().toLowerCase();
+    if (!s) return true;
+    return name.toLowerCase().includes(s) || (extra || '').includes(s);
+  }
+
+  function cell(label, inner, onPick) {
+    const b = document.createElement('button');
+    b.className = 'cell'; b.title = label; b.type = 'button';
+    b.appendChild(inner);
+    const span = document.createElement('span'); span.textContent = label; b.appendChild(span);
+    b.onclick = onPick;
+    return b;
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    let list = [];
+    if (tab === 'icons') list = ICONS.filter(i => matches(i[0], i[2]));
+    else if (tab === 'symbols') list = SYMBOLS.filter(s => matches(s[0]));
+    else if (emojis) list = emojis.filter(e => matches(e[0]));
+    if (tab === 'emojis' && !emojis) status.textContent = 'Loading emojis…';
+    else if (tab === 'emojis' && emojiError) status.textContent = emojiError;
+    else status.textContent = list.length + (list.length === 1 ? ' item' : ' items');
+    for (const item of list.slice(0, limit)) {
+      if (tab === 'icons') {
+        const box = document.createElement('div');
+        box.innerHTML = iconSvg(item, 'currentColor');
+        grid.appendChild(cell(item[0], box.firstChild, () => insertSvg(iconSvg(item, color.value), item[0])));
+      } else if (tab === 'symbols') {
+        const s = document.createElement('div'); s.className = 'sym'; s.textContent = item[1];
+        grid.appendChild(cell(item[0], s, () => parent.postMessage({ pluginMessage: { type: 'insert-text', text: item[1], name: item[0] } }, '*')));
+      } else {
+        const img = document.createElement('img'); img.loading = 'lazy'; img.alt = item[1]; img.src = emojiUrl(item[1]);
+        grid.appendChild(cell(item[0], img, () => insertEmoji(item)));
+      }
+    }
+    more.style.display = list.length > limit ? 'block' : 'none';
+  }
+
+  function insertSvg(svg, name) {
+    parent.postMessage({ pluginMessage: { type: 'insert-svg', svg, name } }, '*');
+  }
+
+  async function insertEmoji(item) {
+    status.textContent = 'Adding ' + item[0] + '…';
+    try {
+      const res = await fetch(emojiUrl(item[1]));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      const at = text.indexOf('<svg');          // Noto files start with <?xml ...?>
+      if (at < 0) throw new Error('not an SVG');
+      insertSvg(text.slice(at), item[0]);
+      status.textContent = '';
+    } catch (err) {
+      status.textContent = 'Could not load ' + item[0] + ' (' + err.message + ').';
+    }
+  }
+
+  document.querySelectorAll('.tab[data-tab]').forEach(b => b.onclick = () => {
+    tab = b.dataset.tab; limit = PAGE;
+    document.querySelectorAll('.tab[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    if (tab === 'emojis' && !emojis) loadEmojis();
+    render();
+  });
+  q.oninput = () => { limit = PAGE; render(); };
+  more.onclick = () => { limit += PAGE; render(); };
+  render();
+</script>

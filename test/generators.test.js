@@ -1,7 +1,10 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const test = require('node:test');
 const { buildRequest, readText, parseIconList, createDrawing, cleanPrompt, MODEL } = require('../api/lib/claude');
 const { wrapIconSvg, wrapEmojiSvg, ICON_STROKE_WIDTH } = require('../api/lib/svg');
+const { applyIconAppearance, isSafeIconSvg } = require('../icon-appearance');
+const { buildFeedbackRow } = require('../feedback');
 const generateIcons = require('../api/generate-icons');
 const generateEmojis = require('../api/generate-emojis');
 
@@ -93,7 +96,8 @@ test('icon wrapper uses a 24 grid and a real stroke, and ignores model hairlines
   const svg = wrapIconSvg(`${CAT}<script>alert(1)</script><rect width="24" height="24" fill="#6366f1"/><g onmouseover="alert(1)" fill="#fff"><circle cx="10" cy="12" r="1"/></g>`);
   assert.match(svg, /viewBox="0 0 24 24"/);
   assert.match(svg, new RegExp(`stroke-width="${ICON_STROKE_WIDTH}"`));
-  assert.match(svg, /stroke="currentColor"/);
+  assert.match(svg, /stroke="#18181b"/);
+  assert.equal(svg.includes('currentColor'), false);
   assert.match(svg, /fill="none"/);
   assert.equal(svg.includes('stroke-width="0.5"'), false);
   assert.equal(svg.includes('scale('), false);
@@ -181,6 +185,67 @@ test('request errors are not retried', async () => {
     /not allowed/,
   );
   assert.equal(client.calls.length, 1);
+});
+
+test('exported icons carry an explicit stroke and the chosen background', () => {
+  const base = wrapIconSvg('<circle cx="12" cy="12" r="6"/>');
+  const transparent = applyIconAppearance(base, { stroke: '#6366f1', background: 'transparent' });
+  assert.match(transparent, /stroke="#6366f1"/);
+  assert.equal(transparent.includes('currentColor'), false);
+  assert.equal(transparent.includes('data-icon-bg'), false);
+
+  const white = applyIconAppearance(transparent, { stroke: 'fff', background: 'white' });
+  assert.match(white, /stroke="#ffffff"/);
+  assert.match(white, /<rect width="24" height="24" fill="#ffffff" stroke="none" data-icon-bg="1"\/>/);
+
+  const black = applyIconAppearance(white, { stroke: '#000000', background: 'black' });
+  assert.match(black, /stroke="#000000"/);
+  assert.match(black, /fill="#000000"/);
+  assert.equal(black.includes('fill="#ffffff"'), false);
+
+  const cleared = applyIconAppearance(black, { stroke: 'not-a-color', background: 'nope' });
+  assert.match(cleared, /stroke="#18181b"/);
+  assert.equal(cleared.includes('data-icon-bg'), false);
+  assert.equal(isSafeIconSvg(cleared), true);
+  assert.equal(isSafeIconSvg(cleared.replace('<svg', '<svg onclick="alert(1)"')), false);
+});
+
+test('priority support is not advertised', () => {
+  const home = fs.readFileSync('index.html', 'utf8');
+  const pro = fs.readFileSync('emojicon-pro.html', 'utf8');
+  assert.equal(home.includes('Priority support'), false);
+  assert.equal(pro.includes('Priority feature requests'), false);
+  assert.equal(pro.includes('$7'), false);
+  assert.equal(pro.includes('$149'), false);
+  assert.equal(pro.includes('7-day'), false);
+  assert.equal(pro.includes('money-back'), false);
+  assert.match(pro, /Brand Kit/);
+  assert.match(pro, /\$5 \/ month/);
+  assert.match(pro, /\$39 once/);
+  assert.match(home, /emojicon-pro\.html/);
+  assert.match(home, /id="feedback-modal"/);
+  assert.match(home, /FeedbackForm\.buildFeedbackRow/);
+});
+
+test('feedback rows are bug or feature text with no extra fields', () => {
+  const row = buildFeedbackRow({
+    kind: 'feature',
+    body: '  Add a cat icon  ',
+    pageUrl: 'https://www.getemojicon.com/',
+    userId: '',
+  });
+  assert.deepEqual(row, {
+    kind: 'feature',
+    body: 'Add a cat icon',
+    page_url: 'https://www.getemojicon.com/',
+    user_id: null,
+  });
+  assert.throws(() => buildFeedbackRow({ kind: 'other', body: 'hi' }), /Choose bug/);
+  assert.throws(() => buildFeedbackRow({ kind: 'bug', body: '   ' }), /details/);
+  const long = buildFeedbackRow({ kind: 'bug', body: 'x'.repeat(5000), pageUrl: 'p'.repeat(800), userId: 'user-1' });
+  assert.equal(long.body.length, 4000);
+  assert.equal(long.page_url.length, 500);
+  assert.equal(long.user_id, 'user-1');
 });
 
 test('handlers reject the wrong method and an empty prompt', async () => {

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GetEmojicon · Privacy</title>
+    <meta name="description" content="What GetEmojicon stores, what it sends to other services, and why.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@500;600&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+        main h2 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; font-size: 1.35rem; color: white; margin: 2.5rem 0 0.75rem; }
+        main p, main li { font-size: 0.95rem; line-height: 1.7; color: #a1a1aa; }
+        main ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+        main li { margin: 0.35rem 0; }
+        main strong { color: #e4e4e7; font-weight: 500; }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <nav class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-lg sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-x-3">
+                <div class="w-11 h-11 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-icons text-white text-2xl"></i>
+                </div>
+                <span class="font-display text-2xl tracking-tighter text-white">GetEmojicon</span>
+            </a>
+            <a href="index.html" class="px-5 py-2.5 text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-indigo-500 rounded-3xl">Open the app</a>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-8 pt-16 pb-20">
+        <p class="text-xs font-medium tracking-[0.2em] text-indigo-300 mb-3">PRIVACY</p>
+        <h1 class="font-display text-5xl tracking-tight text-white">Privacy</h1>
+        <p class="mt-4">Last updated December 3, 2026. This page describes what GetEmojicon (www.getemojicon.com) stores and what it sends to other services.</p>
+
+        <h2>Without an account</h2>
+        <p>You can browse, search, copy, use both AI generators, and download their results without an account. Favorites you heart are kept in this browser's local storage. They are not sent to GetEmojicon unless you sign in.</p>
+
+        <h2>Accounts</h2>
+        <p>An account is an email address and a password. Sign-in is handled by Supabase, which stores the account and keeps your session in this browser. With an account, GetEmojicon stores:</p>
+        <ul>
+            <li><strong>Favorites:</strong> which emojis, icons, and symbols you hearted, so they sync across devices.</li>
+            <li><strong>Plan:</strong> whether the account is Free or Pro, and when a monthly Pro period ends.</li>
+        </ul>
+        <p>Pro accounts can also store:</p>
+        <ul>
+            <li><strong>Saved library:</strong> generated icons and emojis you choose to save, each with its name (the words you typed) and its SVG image.</li>
+            <li><strong>Brand kit:</strong> the color and background you chose.</li>
+            <li><strong>Teams:</strong> team names, join codes, members, and the items shared into a team. Everyone on a team can see what is shared there.</li>
+            <li><strong>API keys:</strong> a fingerprint (hash) of each key and its first characters. The full key is shown to you once and is not stored.</li>
+        </ul>
+
+        <h2>AI generators</h2>
+        <p>When you generate an icon or emoji, the words you typed are sent from GetEmojicon's server to Anthropic's API (Claude), which draws the result. GetEmojicon does not store the words you type unless you save a result to your library, where they become its name.</p>
+
+        <h2>Feedback</h2>
+        <p>The Feedback form stores the kind of message (bug or feature request), the text you write, the address of the page you were on, and your account id if you are signed in. The site owner reads these messages. A copy may be emailed to the site owner through an email service (Resend). Nothing is emailed to you.</p>
+
+        <h2>Payments</h2>
+        <p>Pro is bought through Stripe Checkout. Your card details go to Stripe, not to GetEmojicon. Your account email is passed to Stripe to fill in the checkout form. GetEmojicon stores the Stripe customer id, and for Pro Monthly the subscription id, so it can tell whether your plan is active.</p>
+
+        <h2>Other services the page loads</h2>
+        <p>The site runs on Vercel. To show the page, your browser also loads files from cdn.tailwindcss.com, cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com, and Google Fonts (fonts.googleapis.com and fonts.gstatic.com, which also serve the emoji pictures). Like any website, these services receive your IP address and browser details when your browser requests a file from them.</p>
+        <p>GetEmojicon does not load an advertising or analytics script.</p>
+
+        <h2>Changing or removing your data</h2>
+        <ul>
+            <li>Remove a favorite by clicking its heart again.</li>
+            <li>Pro accounts can rename or delete saved items, and revoke API keys under Pro tools.</li>
+            <li><strong>Delete account</strong> in the account panel deletes your login, favorites, plan, saved library, brand kit, API keys, and team memberships. Teams you created are deleted for everyone in them, with the items shared there. Feedback you sent stays, without your account id. If you have Pro Monthly, the subscription is canceled first, so you are not charged again. Stripe keeps its own record of past payments.</li>
+            <li><strong>Cancel subscription</strong> in the account panel stops Pro Monthly from renewing. Pro stays on until the end of the period already paid for, then the account goes back to Free. Your data stays.</li>
+            <li>For anything else about your data, send a message with Feedback in the app footer.</li>
+        </ul>
+
+        <p class="mt-10"><a href="terms.html" class="text-indigo-300 hover:text-indigo-200">Terms</a> · <a href="emojicon-pro.html" class="text-indigo-300 hover:text-indigo-200">Features &amp; FAQ</a></p>
+    </main>
+
+    <footer class="border-t border-zinc-800">
+        <div class="max-w-screen-2xl mx-auto px-8 py-6 flex items-center justify-between gap-4 text-sm">
+            <a href="index.html" class="text-zinc-500 hover:text-white">GetEmojicon</a>
+            <div class="flex items-center gap-5">
+                <a href="terms.html" class="text-zinc-400 hover:text-white">Terms</a>
+                <a href="index.html" class="text-zinc-400 hover:text-white">Back to the app</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
