@@ -129,8 +129,9 @@ function runPlugin() {
   const notices = [];
   let fontLoaded = null;
   let seq = 0;
-  const byId = new Map();
   const page = {
+    id: '0:1',
+    type: 'PAGE',
     selection: [],
     appendChild(node) {
       node.parent = page;
@@ -147,26 +148,23 @@ function runPlugin() {
     currentPage: page,
     notify(text, opts) { notices.push([text, opts]); },
     closePlugin() {},
-    getNodeById(id) {
-      const node = byId.get(id);
-      if (!node || node.removed || node.parent == null) return null;
-      return node;
+    // Real shape: manifest documentAccess is dynamic-page, so the sync lookup
+    // throws instead of returning the node. Placement must not call it.
+    getNodeById() {
+      throw new Error('Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync() instead.');
     },
     createNodeFromSvg(svg) {
       const vb = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
       const node = {
-        id: 'n' + (++seq), svg, parent: null, removed: false,
+        id: '1:' + (++seq), svg, parent: null, removed: false,
         width: Number(vb[1]), height: Number(vb[2]),
         rescale(k) { this.width *= k; this.height *= k; },
       };
-      byId.set(node.id, node);
       return node;
     },
     async loadFontAsync(font) { fontLoaded = font; },
     createText() {
-      const node = { id: 'n' + (++seq), width: 30, height: 58, parent: null, removed: false };
-      byId.set(node.id, node);
-      return node;
+      return { id: '1:' + (++seq), width: 30, height: 58, parent: null, removed: false };
     },
   };
   vm.runInNewContext(read('figma-plugin/code.js'), { figma, __html__: '<p></p>' });
@@ -223,6 +221,28 @@ test('the plugin adds a symbol as text and refuses what is not an SVG', async ()
   await p.figma.ui.onmessage({ type: 'insert-svg', name: 'x', svg: '<script>alert(1)</script>' });
   assert.equal(p.added.length, 2);
   assert.equal(p.notices.at(-1)[1].error, true);
+});
+
+test('dynamic-page getNodeById throws, and the next inserts still step aside', async () => {
+  const p = runPlugin();
+  assert.throws(
+    () => p.figma.getNodeById('1:2'),
+    /Cannot call with documentAccess: dynamic-page\. Use figma\.getNodeByIdAsync\(\) instead\./
+  );
+  // The real-app failure: Home, then an emoji, then a symbol, all on the center.
+  await insertIcon(p, 'Home');
+  p.added[0].absoluteBoundingBox = null;
+  await insertIcon(p, 'Grinning Face');
+  await p.figma.ui.onmessage({ type: 'insert-text', name: 'Copyright', text: '©' });
+  assert.equal(p.added[1].name, 'Grinning Face');
+  assert.equal(p.added[1].x, p.added[0].x + p.added[0].width + 16);
+  assert.equal(p.added[1].y, p.added[0].y);
+  assert.equal(p.added[2].characters, '©');
+  assert.equal(p.added[2].x, p.added[1].x + p.added[1].width + 16);
+  assert.notEqual(p.added[1].x, p.added[0].x);
+  assert.notEqual(p.added[2].x, p.added[0].x);
+  assert.equal(p.page.selection[0], p.added[2]);
+  assert.equal(p.notices.at(-1)[0], 'Inserted Copyright');
 });
 
 test('later inserts step 16 px to the right and keep the 48 px size, name, selection, and notice', async () => {
@@ -297,7 +317,7 @@ test('an insert that would leave the view wraps to the next row, and gives up to
   assert.deepEqual([tight.added[1].x, tight.added[1].y], [476, 276]);
 });
 
-test('a deleted, hidden, scrolled, or zoomed-away node starts the next insert at the view center', async () => {
+test('a deleted, off-screen, scrolled, or zoomed-away node starts the next insert at the view center', async () => {
   const p = runPlugin();
   await insertIcon(p, 'One');
   p.deleteNode(p.added[0]);
@@ -309,10 +329,12 @@ test('a deleted, hidden, scrolled, or zoomed-away node starts the next insert at
   await insertIcon(p, 'Three');
   assert.deepEqual([p.added[2].x, p.added[2].y], [476, 276]);
 
-  // hidden, or no longer in the document: absolute bounds are null
+  // A null absoluteBoundingBox is normal for some nodes. x/y still count,
+  // so this one, sitting in the view, gets the next insert beside it.
   p.added[2].absoluteBoundingBox = null;
   await insertIcon(p, 'Four');
-  assert.deepEqual([p.added[3].x, p.added[3].y], [476, 276]);
+  assert.equal(p.added[3].x, p.added[2].x + p.added[2].width + 16);
+  assert.equal(p.added[3].y, p.added[2].y);
 
   // scrolled to another part of the canvas
   p.figma.viewport.center = { x: 2400, y: 1800 };

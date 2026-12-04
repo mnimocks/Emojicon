@@ -16,9 +16,12 @@ const MAX_SVG = 2000000;
 
 figma.showUI(__html__, { width: 380, height: 560, themeColors: true });
 
-// Last node this session inserted, and the left/bottom of the row it belongs
-// to. The row is what wrapping aligns to; the node's live bounds decide the
-// next spot, so a node the user dragged still gets the next insert beside it.
+// The node this session inserted last, and the left/bottom of its row.
+// The manifest sets documentAccess to dynamic-page, and in that mode
+// figma.getNodeById throws. Keep the node itself: `removed` is safe to read
+// after a delete, and x/y/width/height are the page position for a node we
+// appended to the current page. absoluteBoundingBox is only an override for
+// a node that has since been nested in a frame; a null box is not a miss.
 let lastRef = null;
 let row = null;
 
@@ -31,8 +34,19 @@ function centerOfView(node) {
 }
 
 function viewBounds() {
-  const bounds = figma.viewport && figma.viewport.bounds;
-  if (!bounds || typeof bounds.x !== 'number' || !(bounds.width > 0) || !(bounds.height > 0)) return null;
+  const viewport = figma.viewport;
+  if (!viewport) return null;
+  const bounds = viewport.bounds;
+  if (!bounds || typeof bounds.x !== 'number' || typeof bounds.y !== 'number' ||
+      !(bounds.width > 0) || !(bounds.height > 0)) return null;
+  // Bounds that do not contain the reported center are not usable. Ignoring
+  // them means the next insert still steps aside instead of stacking.
+  const center = viewport.center;
+  if (center && typeof center.x === 'number' && typeof center.y === 'number') {
+    const holdsCenter = center.x >= bounds.x && center.x <= bounds.x + bounds.width &&
+      center.y >= bounds.y && center.y <= bounds.y + bounds.height;
+    if (!holdsCenter) return null;
+  }
   return bounds;
 }
 
@@ -46,58 +60,59 @@ function rectContains(outer, x, y, w, h) {
     x + w <= outer.x + outer.width && y + h <= outer.y + outer.height;
 }
 
-function onCurrentPage(node) {
+function samePage(node) {
   const page = figma.currentPage;
   if (!page) return true;
-  // A stand-in that never records parents is treated as still on the page.
-  if (!('parent' in node)) return true;
-  let current = node;
-  for (let i = 0; i < 64 && current; i++) {
-    if (current === page) return true;
-    current = current.parent;
+  try {
+    let current = node;
+    for (let i = 0; i < 64 && current; i++) {
+      if (current === page) return true;
+      if (page.id != null && current.id != null && current.id === page.id) return true;
+      current = current.parent;
+    }
+  } catch (err) {
+    // Parent isn't readable. The node is still the one we inserted, so keep it
+    // rather than stacking the next insert on the center.
+    return true;
   }
   return false;
 }
 
-// Page coordinates. absoluteBoundingBox follows frames and rotation; x/y are
-// only right for a node that still sits directly on the page. Null means the
-// node is hidden or not in the document.
-function pageBox(node) {
+// Page position of a node we still hold. A null absoluteBoundingBox just means
+// "use x/y"; those are numbers for every scene node that has not been removed.
+function geometry(node) {
   try {
     const abs = node.absoluteBoundingBox;
-    if (abs && typeof abs.x === 'number' && typeof abs.width === 'number') return abs;
-    if (abs === null) return null;
-  } catch (err) {
-    return null;
-  }
+    if (abs && typeof abs.x === 'number' && typeof abs.y === 'number' &&
+        typeof abs.width === 'number' && typeof abs.height === 'number') {
+      return { x: abs.x, y: abs.y, width: abs.width, height: abs.height };
+    }
+  } catch (err) {}
   try {
-    if (typeof node.x !== 'number' || typeof node.width !== 'number') return null;
+    if (typeof node.x !== 'number' || typeof node.y !== 'number' ||
+        typeof node.width !== 'number' || typeof node.height !== 'number') return null;
     return { x: node.x, y: node.y, width: node.width, height: node.height };
   } catch (err) {
     return null;
   }
 }
 
-function lastNode() {
-  const ref = lastRef;
-  if (!ref) return null;
-  // getNodeById returns null once the node is deleted, and it never touches a
-  // removed node (reading most properties of one throws).
-  if (typeof figma.getNodeById === 'function' && ref.id != null) {
-    let node;
-    try { node = figma.getNodeById(ref.id); } catch (err) { return null; }
-    if (!node || node.removed || !onCurrentPage(node)) return null;
-    return node;
+function previousBox() {
+  const node = lastRef;
+  if (!node) return null;
+  try {
+    if (node.removed) return null;
+  } catch (err) {
+    return null;
   }
-  if (ref.removed || ref.parent === null || !onCurrentPage(ref)) return null;
-  return ref;
+  if (!samePage(node)) return null;
+  return geometry(node);
 }
 
 function place(node) {
   const at = centerOfView(node);
   const view = viewBounds();
-  const prev = lastNode();
-  const box = prev && pageBox(prev);
+  const box = previousBox();
   const inView = !!(box && (!view || rectsMeet(box, view)));
 
   if (inView) {
