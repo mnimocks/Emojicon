@@ -128,25 +128,56 @@ function runPlugin() {
   const added = [];
   const notices = [];
   let fontLoaded = null;
-  const page = { selection: [], appendChild(node) { added.push(node); } };
+  let seq = 0;
+  const byId = new Map();
+  const page = {
+    selection: [],
+    appendChild(node) {
+      node.parent = page;
+      node.removed = false;
+      added.push(node);
+    },
+  };
+  // 800×600 view whose midpoint is the center below. Inserts outside it count
+  // as off-screen, which is how scroll and zoom are represented.
   const figma = {
     showUI() {},
     ui: {},
-    viewport: { center: { x: 500, y: 300 } },
+    viewport: { center: { x: 500, y: 300 }, bounds: { x: 100, y: 0, width: 800, height: 600 } },
     currentPage: page,
     notify(text, opts) { notices.push([text, opts]); },
     closePlugin() {},
+    getNodeById(id) {
+      const node = byId.get(id);
+      if (!node || node.removed || node.parent == null) return null;
+      return node;
+    },
     createNodeFromSvg(svg) {
       const vb = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
-      const node = { svg, width: Number(vb[1]), height: Number(vb[2]), rescale(k) { this.width *= k; this.height *= k; } };
+      const node = {
+        id: 'n' + (++seq), svg, parent: null, removed: false,
+        width: Number(vb[1]), height: Number(vb[2]),
+        rescale(k) { this.width *= k; this.height *= k; },
+      };
+      byId.set(node.id, node);
       return node;
     },
     async loadFontAsync(font) { fontLoaded = font; },
-    createText() { return { width: 30, height: 58 }; },
+    createText() {
+      const node = { id: 'n' + (++seq), width: 30, height: 58, parent: null, removed: false };
+      byId.set(node.id, node);
+      return node;
+    },
   };
   vm.runInNewContext(read('figma-plugin/code.js'), { figma, __html__: '<p></p>' });
-  return { figma, added, notices, page, font: () => fontLoaded };
+  return {
+    figma, added, notices, page, font: () => fontLoaded,
+    deleteNode(node) { node.removed = true; node.parent = null; },
+  };
 }
+
+const SQUARE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M0 0"/></svg>';
+const insertIcon = (p, name) => p.figma.ui.onmessage({ type: 'insert-svg', name, svg: SQUARE_SVG });
 
 test('the Figma plugin is a real plugin: manifest, code, and a UI with the data', () => {
   const manifest = JSON.parse(read('figma-plugin/manifest.json'));
@@ -169,6 +200,7 @@ test('the plugin inserts an icon SVG with createNodeFromSvg, scaled to 48 px, at
   assert.equal(node.name, 'House');
   assert.equal(node.width, 48);
   assert.equal(node.x, 500 - 24);
+  assert.equal(node.y, Math.round(300 - node.height / 2));
   assert.equal(p.page.selection.length, 1);
   assert.equal(p.page.selection[0], node);
   assert.equal(p.notices[0][0], 'Inserted House');
@@ -184,10 +216,126 @@ test('the plugin adds a symbol as text and refuses what is not an SVG', async ()
   await p.figma.ui.onmessage({ type: 'insert-svg', name: 'Grinning Face', svg: '<?xml version="1.0" encoding="UTF-8"?>' + '\n' + '<svg id="Geo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path d="M0 0"/></svg>' });
   assert.equal(p.added.length, 2);
   assert.equal(p.added[1].width, 48);
+  // the emoji is the second insert, so it steps aside instead of covering the symbol
+  assert.equal(p.added[1].x, p.added[0].x + p.added[0].width + 16);
+  assert.equal(p.added[1].y, Math.round(p.added[0].y + (p.added[0].height - p.added[1].height) / 2));
   assert.match(read('figma-plugin/ui.html'), /const at = text\.indexOf\('<svg'\);/);
   await p.figma.ui.onmessage({ type: 'insert-svg', name: 'x', svg: '<script>alert(1)</script>' });
   assert.equal(p.added.length, 2);
   assert.equal(p.notices.at(-1)[1].error, true);
+});
+
+test('later inserts step 16 px to the right and keep the 48 px size, name, selection, and notice', async () => {
+  const p = runPlugin();
+  await insertIcon(p, 'One');
+  await insertIcon(p, 'Two');
+  await p.figma.ui.onmessage({ type: 'insert-text', name: 'Infinity', text: '∞' });
+  const [a, b, c] = p.added;
+  assert.deepEqual([a.x, a.y], [476, 276]);
+  assert.equal(b.x, a.x + 48 + 16);
+  assert.equal(b.y, a.y);
+  assert.equal(b.width, 48);
+  assert.equal(b.name, 'Two');
+  // the symbol is taller than the icon; the two share a center line
+  assert.equal(c.x, b.x + b.width + 16);
+  assert.equal(c.y, Math.round(b.y + (b.height - c.height) / 2));
+  assert.equal(c.fontSize, 48);
+  assert.equal(c.characters, '∞');
+  assert.equal(p.page.selection.length, 1);
+  assert.equal(p.page.selection[0], c);
+  assert.equal(p.notices.at(-1)[0], 'Inserted Infinity');
+
+  // a rejected insert does not consume a spot
+  await p.figma.ui.onmessage({ type: 'insert-svg', name: 'nope', svg: '<script>alert(1)</script>' });
+  assert.equal(p.added.length, 3);
+  assert.equal(p.notices.at(-1)[1].error, true);
+  await insertIcon(p, 'Three');
+  assert.equal(p.added[3].x, c.x + c.width + 16);
+  assert.equal(p.added[3].width, 48);
+  assert.equal(p.page.selection[0], p.added[3]);
+  assert.equal(p.notices.at(-1)[0], 'Inserted Three');
+});
+
+test('a moved node is the anchor, and a node inside a frame uses its page bounds', async () => {
+  const p = runPlugin();
+  await insertIcon(p, 'One');
+  p.added[0].x = 140;
+  p.added[0].y = 80;
+  await insertIcon(p, 'Two');
+  assert.equal(p.added[1].x, 140 + 48 + 16);
+  assert.equal(p.added[1].y, 80);
+
+  // local x/y are the frame's origin; the visual spot is the absolute box
+  p.added[1].x = 0;
+  p.added[1].y = 0;
+  p.added[1].absoluteBoundingBox = { x: 220, y: 90, width: 48, height: 48 };
+  await insertIcon(p, 'Three');
+  assert.equal(p.added[2].x, 220 + 48 + 16);
+  assert.equal(p.added[2].y, 90);
+});
+
+test('an insert that would leave the view wraps to the next row, and gives up to the center when that row would not fit', async () => {
+  const p = runPlugin();
+  // room for two 48 px icons with a 16 px gap (112 px) but not a third
+  p.figma.viewport.bounds = { x: 400, y: 200, width: 190, height: 220 };
+  await insertIcon(p, 'One');
+  await insertIcon(p, 'Two');
+  await insertIcon(p, 'Three');
+  await insertIcon(p, 'Four');
+  assert.deepEqual(p.added.map((n) => [n.x, n.y]), [
+    [476, 276],
+    [540, 276],
+    [476, 340],
+    [540, 340],
+  ]);
+
+  const tight = runPlugin();
+  tight.figma.viewport.bounds = { x: 450, y: 250, width: 120, height: 90 };
+  await insertIcon(tight, 'One');
+  await insertIcon(tight, 'Two');
+  assert.deepEqual([tight.added[0].x, tight.added[0].y], [476, 276]);
+  assert.deepEqual([tight.added[1].x, tight.added[1].y], [476, 276]);
+});
+
+test('a deleted, hidden, scrolled, or zoomed-away node starts the next insert at the view center', async () => {
+  const p = runPlugin();
+  await insertIcon(p, 'One');
+  p.deleteNode(p.added[0]);
+  await insertIcon(p, 'Two');
+  assert.deepEqual([p.added[1].x, p.added[1].y], [476, 276]);
+
+  // dragged off the current view
+  p.added[1].x = 5000;
+  await insertIcon(p, 'Three');
+  assert.deepEqual([p.added[2].x, p.added[2].y], [476, 276]);
+
+  // hidden, or no longer in the document: absolute bounds are null
+  p.added[2].absoluteBoundingBox = null;
+  await insertIcon(p, 'Four');
+  assert.deepEqual([p.added[3].x, p.added[3].y], [476, 276]);
+
+  // scrolled to another part of the canvas
+  p.figma.viewport.center = { x: 2400, y: 1800 };
+  p.figma.viewport.bounds = { x: 2000, y: 1500, width: 800, height: 600 };
+  await insertIcon(p, 'Five');
+  assert.deepEqual([p.added[4].x, p.added[4].y], [2400 - 24, 1800 - 24]);
+
+  // zoomed into a corner that does not show the previous insert
+  p.figma.viewport.center = { x: -400, y: -300 };
+  p.figma.viewport.bounds = { x: -500, y: -400, width: 200, height: 200 };
+  await insertIcon(p, 'Six');
+  assert.deepEqual([p.added[5].x, p.added[5].y], [-400 - 24, -300 - 24]);
+
+  // the previous insert is on another page, even if the view would cover it
+  const other = { selection: [], appendChild(node) { node.parent = other; } };
+  p.figma.currentPage = other;
+  p.figma.viewport.center = { x: -200, y: -300 };
+  p.figma.viewport.bounds = { x: -500, y: -450, width: 600, height: 400 };
+  await insertIcon(p, 'Seven');
+  assert.equal(p.added.length, 6);
+  assert.equal(other.selection[0].name, 'Seven');
+  assert.deepEqual([other.selection[0].x, other.selection[0].y], [-200 - 24, -300 - 24]);
+  assert.equal(other.selection.length, 1);
 });
 
 // ---------------- 4. delete account and cancel Pro Monthly ----------------
