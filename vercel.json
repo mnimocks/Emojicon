@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
+  "outputDirectory": ".",
   "routes": [
     { "src": "/supabase", "status": 404 },
     { "src": "/supabase/(.*)", "status": 404 },

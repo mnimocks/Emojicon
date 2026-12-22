@@ -98,6 +98,8 @@ test('the auth modal wires Forgot password and PASSWORD_RECOVERY', () => {
 
 test('vercel.json returns 404 for internal paths and sets security headers', () => {
   const config = JSON.parse(read('vercel.json'));
+  assert.equal(config.buildCommand, 'npm run build');
+  assert.equal(config.outputDirectory, '.');
   const sources = (config.routes || []).map((route) => route.src);
   for (const src of ['/supabase', '/supabase/(.*)', '/test', '/test/(.*)', '/scripts', '/scripts/(.*)', '/\\.claude', '/\\.claude/(.*)']) {
     assert.ok(sources.includes(src), 'missing route ' + src);
