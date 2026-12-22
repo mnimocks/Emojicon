@@ -3251,7 +3251,8 @@ if (error) {
 
     function openStudioForSaved(item) {
         if (!requireStudio()) return;
-        openStudioWithItem({ name: item.name, svg: item.svg, kind: SavedLibrary.savedKind(item), key: item.id }, 'export');
+        const svg = (window.ProStudio && ProStudio.sanitizeSvgMarkup) ? ProStudio.sanitizeSvgMarkup(item.svg) : item.svg;
+        openStudioWithItem({ name: item.name, svg, kind: SavedLibrary.savedKind(item), key: item.id }, 'export');
     }
 
     function openStudioForSvg(svg, name, kind) {

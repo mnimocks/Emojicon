@@ -112,10 +112,60 @@
     return name;
   }
 
+  function optimizeApi() {
+    if (typeof module === 'object' && module.exports) {
+      try { return require('./svg-optimize'); } catch (_) { /* browser */ }
+    }
+    return typeof globalThis !== 'undefined' ? globalThis.SvgOptimize : null;
+  }
+
+  function cleanExportSvg(svg) {
+    const opt = optimizeApi();
+    let text = String(svg || '');
+    if (opt && opt.stripEditorMarkup) text = opt.stripEditorMarkup(text);
+    else {
+      text = text.replace(/^\uFEFF/, '').replace(/<\?xml[\s\S]*?\?>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+    }
+    const start = text.search(/<svg\b/i);
+    return (start >= 0 ? text.slice(start) : text).trim();
+  }
+
   function camelCaseSvg(svg) {
     return String(svg || '').replace(/<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/g, (full, tag, attrs, close) => {
       const next = attrs.replace(/([:@\w-]+)\s*=/g, (m, attr) => camelAttr(attr) + '=');
       return '<' + tag + next + close + '>';
+    });
+  }
+
+  function jsxStyleProp(name) {
+    const raw = String(name || '').trim();
+    if (!raw) return '';
+    if (raw.startsWith('--')) return raw;
+    if (raw.startsWith('-')) {
+      const rest = raw.slice(1).replace(/-([a-z])/gi, (_, ch) => ch.toUpperCase());
+      return rest.charAt(0).toUpperCase() + rest.slice(1);
+    }
+    return raw.replace(/-([a-z])/gi, (_, ch) => ch.toUpperCase());
+  }
+
+  function styleStringToJsx(style) {
+    const parts = [];
+    for (const decl of String(style || '').split(';')) {
+      const idx = decl.indexOf(':');
+      if (idx < 0) continue;
+      const prop = jsxStyleProp(decl.slice(0, idx));
+      const value = decl.slice(idx + 1).trim();
+      if (!prop) continue;
+      const key = /^[A-Za-z_][\w]*$/.test(prop) ? prop : JSON.stringify(prop);
+      parts.push(key + ': ' + JSON.stringify(value));
+    }
+    return parts.join(', ');
+  }
+
+  function convertJsxStyles(svg) {
+    return String(svg || '').replace(/\sstyle\s*=\s*("([^"]*)"|'([^']*)')/gi, (full, _q, dq, sq) => {
+      const raw = dq != null ? dq : sq;
+      return ' style={{ ' + styleStringToJsx(raw) + ' }}';
     });
   }
 
@@ -129,13 +179,14 @@
 
   function toJsx(svg, name) {
     const ident = componentName(name);
-    let body = camelCaseSvg(ensureXmlns(String(svg || '').trim()));
+    let body = camelCaseSvg(ensureXmlns(cleanExportSvg(svg)));
+    body = convertJsxStyles(body);
     body = body.replace(/<svg\b/, '<svg {...props}');
     return 'export function ' + ident + '(props) {\n  return (\n    ' + body + '\n  );\n}\n';
   }
 
   function toVue(svg) {
-    const body = ensureXmlns(String(svg || '').trim());
+    const body = ensureXmlns(cleanExportSvg(svg));
     return '<template>\n  ' + body + '\n</template>\n';
   }
 
@@ -312,6 +363,8 @@
     componentName,
     camelAttr,
     camelCaseSvg,
+    cleanExportSvg,
+    convertJsxStyles,
     toJsx,
     toVue,
     encodeSvgDataUri,

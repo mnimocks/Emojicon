@@ -50,6 +50,18 @@
     return 'Fail';
   }
 
+  function sanitizeSvgMarkup(svg) {
+    let s = String(svg || '');
+    s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    s = s.replace(/<\/?script\b[^>]*>/gi, '');
+    s = s.replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject>/gi, '');
+    s = s.replace(/<\/?foreignObject\b[^>]*>/gi, '');
+    s = s.replace(/\son[a-z][\w:-]*\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    s = s.replace(/\s(?:href|xlink:href)\s*=\s*("|\')\s*javascript:[^"\']*\1/gi, '');
+    s = s.replace(/javascript:/gi, '');
+    return s;
+  }
+
   function paintFromSvg(svg) {
     const text = String(svg || '');
     const fills = [...text.matchAll(/\sfill="([^"]+)"/gi)].map((m) => m[1]).filter((v) => v && !/^(none|transparent|currentColor)$/i.test(v));
@@ -145,9 +157,9 @@
           well.innerHTML = '';
           if (!svg && !(state.item && state.item.previewHtml)) return;
           if (state.item && state.item.previewHtml) {
-            well.innerHTML = state.item.previewHtml;
+            well.innerHTML = sanitizeSvgMarkup(state.item.previewHtml);
           } else {
-            well.innerHTML = svg;
+            well.innerHTML = sanitizeSvgMarkup(svg);
           }
           const node = well.querySelector('svg, img, i, span');
           if (node) {
@@ -391,6 +403,7 @@
 
   function open(item, options) {
     state.host = (options && options.host) || state.host;
+    if (item && item.svg) item = Object.assign({}, item, { svg: sanitizeSvgMarkup(item.svg) });
     state.item = item || state.item;
     if (options && options.tab) state.tab = options.tab;
     if (options && options.packSource) state.packSource = options.packSource;
@@ -420,6 +433,7 @@
     wcagLabel,
     paintFromSvg,
     contrastReport,
+    sanitizeSvgMarkup,
     open,
     close,
     showTab,

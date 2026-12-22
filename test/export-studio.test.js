@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { optimizeSvg } = require('../svg-optimize');
+const { optimizeSvg, isWellFormedSvg } = require('../svg-optimize');
 const {
   toJsx,
   toVue,
@@ -15,7 +15,7 @@ const {
 } = require('../export-formats');
 const { crc32, zipStore, listEntries } = require('../zip-store');
 const { buildSprite, escapeXml, uniqueId, figmaPack, brandedPack } = require('../sprite-pack');
-const { contrastRatio, wcagLabel, contrastReport, parseHex } = require('../pro-studio');
+const { contrastRatio, wcagLabel, contrastReport, parseHex, sanitizeSvgMarkup } = require('../pro-studio');
 
 const ROOT = path.join(__dirname, '..');
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
@@ -214,6 +214,97 @@ test('Pro Export Studio is gated and free copy/download stays open', () => {
   };
   walk(path.join(ROOT, 'api'));
   assert.ok(apiFiles.length <= 12, 'api has ' + apiFiles.length + ' files');
+});
+
+const ILLUSTRATOR = `<?xml version="1.0" encoding="iso-8859-1"?>
+<!-- Generator: Adobe Illustrator -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+	<!ENTITY ns_extend "http://ns.adobe.com/Extensibility/1.0/">
+	<!ENTITY ns_ai "http://ns.adobe.com/AdobeIllustrator/10.0/">
+]>
+<svg version="1.1" id="Layer_2" xmlns:x="&ns_extend;" xmlns:i="&ns_ai;" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+	<g i:extraneous="self"><path fill="#FFFFFF" d="M17.3,29.7c-1.2,1.2-1.3,3.1,0.1,4.2z"/></g>
+	<i:aipgf><![CDATA[abc]]></i:aipgf>
+</svg>`;
+
+const INKSCAPE_META = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://www.w3.org/2000/svg" width="700" height="500">
+  <metadata id="metadata13">
+    <rdf:RDF>
+      <cc:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <path style="fill:#e41e20" d="M 700,0 0,0 l 0,500 700,0 z"/>
+</svg>`;
+
+const GRADIENT_EMOJI = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="radial-gradient"><stop offset=".5" stop-color="#fde030"/></radialGradient>
+  </defs>
+  <path id="face" class="emoji-face" style="fill: url(#radial-gradient); stroke-width: 0;" d="M10 10h20v20H10z"/>
+</svg>`;
+
+test('optimizer strips Illustrator DOCTYPE subsets and nested metadata trees', () => {
+  const illustrator = optimizeSvg(ILLUSTRATOR);
+  assert.equal(illustrator.svg.includes('<!DOCTYPE'), false);
+  assert.equal(illustrator.svg.includes('<!ENTITY'), false);
+  assert.equal(illustrator.svg.includes('<?xml'), false);
+  assert.equal(illustrator.svg.includes('i:aipgf'), false);
+  assert.equal(isWellFormedSvg(illustrator.svg), true);
+  const meta = optimizeSvg(INKSCAPE_META);
+  assert.equal(meta.svg.includes('metadata'), false);
+  assert.equal(meta.svg.includes('cc:Work'), false);
+  assert.equal(meta.svg.includes('rdf:RDF'), false);
+  assert.equal(isWellFormedSvg(meta.svg), true);
+  const guarded = optimizeSvg('<svg viewBox="0 0 8 8"><style>.a{fill:#12345678}</style><path id="face.123456" d="M.7.2h1"/></svg>');
+  assert.match(guarded.svg, /id="face.123456"/);
+  assert.match(guarded.svg, /#12345678/);
+});
+
+test('sprite sheets keep emoji namespaces and prefix internal ids', () => {
+  const sprite = buildSprite([
+    { name: 'Rocket', svg: ILLUSTRATOR },
+    { name: 'Grin', svg: GRADIENT_EMOJI },
+    { name: 'Grin copy', svg: GRADIENT_EMOJI.replace('emoji-face', 'emoji-face-2') },
+  ]);
+  assert.equal(isWellFormedSvg(sprite.svg), true);
+  assert.match(sprite.svg, /xmlns:xlink="http:\/\/www.w3.org\/1999\/xlink"/);
+  assert.equal(sprite.svg.includes('id="radial-gradient"'), false);
+  assert.match(sprite.svg, /id="icon-grin-radial-gradient"/);
+  assert.match(sprite.svg, /url\(#icon-grin-radial-gradient\)/);
+  assert.match(sprite.svg, /id="icon-grin-copy-radial-gradient"/);
+  assert.equal((sprite.svg.match(/id="icon-grin-radial-gradient"/g) || []).length, 1);
+  const flags = buildSprite([
+    { name: 'AU', svg: '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10"><polygon id="Star7"/><use id="αCrucis" xlink:href="#Star7"/><use id="βCrucis" xlink:href="#Star7"/></svg>' },
+  ]);
+  const flagIds = [...flags.svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(flagIds).size, flagIds.length);
+  assert.match(flags.svg, /xlink:href="#icon-au-Star7"/);
+});
+
+test('JSX and Vue exports strip prologs and emit valid React attributes', () => {
+  const jsx = toJsx(GRADIENT_EMOJI + ILLUSTRATOR, 'Grin Face');
+  assert.equal(jsx.includes('<?xml'), false);
+  assert.equal(jsx.includes('<!DOCTYPE'), false);
+  assert.match(jsx, /className="emoji-face"/);
+  assert.match(jsx, /style=\{\{\s*fill: "url\(#radial-gradient\)", strokeWidth: "0"\s*\}\}/);
+  assert.equal(/style="/.test(jsx), false);
+  const vue = toVue(ILLUSTRATOR);
+  assert.equal(vue.includes('<?xml'), false);
+  assert.equal(vue.includes('<!DOCTYPE'), false);
+  assert.equal(vue.includes('<!ENTITY'), false);
+  assert.match(vue, /<template>\n  <svg /);
+});
+
+test('studio sanitizer strips scripts, handlers, javascript URLs, and foreignObject', () => {
+  const dirty = '<svg onclick="alert(1)"><script>alert(1)</script><a href="javascript:alert(1)"></a><foreignObject><div>x</div></foreignObject><path d="M0 0"/></svg>';
+  const clean = sanitizeSvgMarkup(dirty);
+  assert.equal(/script|onclick|javascript:|foreignObject/i.test(clean), false);
+  assert.match(clean, /<path d="M0 0"\/>/);
+  const home = read('index.html');
+  assert.match(home, /ProStudio\.sanitizeSvgMarkup\(item\.svg\)/);
 });
 
 test('WCAG contrast readout uses relative luminance', () => {

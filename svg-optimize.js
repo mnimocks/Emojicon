@@ -1,15 +1,25 @@
 // Browser-safe SVG optimizer for Pro Export Studio. Strips editor leftovers,
+// including Illustrator DOCTYPE internal subsets and nested metadata trees,
 // normalizes the viewBox, optionally rewrites a single-color drawing to
-// currentColor, and reports byte savings. No DOM parser required.
+// currentColor, and reports byte savings.
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.SvgOptimize = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const EDITOR_NS = /\sxmlns:(?:inkscape|sodipodi|sketch|figma|adobe|serif|dc|cc|rdf|i)="[^"]*"/gi;
-  const EDITOR_ATTR = /\s(?:inkscape|sodipodi|sketch|figma|adobe|serif):[\w.-]+="[^"]*"/gi;
-  const EDITOR_ATTR_SQ = /\s(?:inkscape|sodipodi|sketch|figma|adobe|serif):[\w.-]+='[^']*'/gi;
+  const EDITOR_NS = /\sxmlns:(?:inkscape|sodipodi|sketch|figma|adobe|serif|dc|cc|rdf|i|x|graph)="[^"]*"/gi;
+  const EDITOR_ATTR = /\s(?:inkscape|sodipodi|sketch|figma|adobe|serif|i|x|graph):[\w.-]+="[^"]*"/gi;
+  const EDITOR_ATTR_SQ = /\s(?:inkscape|sodipodi|sketch|figma|adobe|serif|i|x|graph):[\w.-]+='[^']*'/gi;
   const PAINT_SKIP = /^(none|transparent|currentcolor|inherit|url\()/i;
+  const EDITOR_TAGS = [
+    'metadata',
+    'rdf:RDF',
+    'cc:Work',
+    'sodipodi:namedview',
+    'inkscape:path-effect',
+    'inkscape:perspective',
+    'inkscape:clipboard',
+  ];
 
   function byteLength(text) {
     const s = String(text || '');
@@ -28,7 +38,6 @@
     if (out.indexOf('e') === -1 && out.indexOf('.') >= 0) {
       out = out.replace(/0+$/, '').replace(/\.$/, '');
     }
-    // Keep the shorter SVG form: .7 instead of 0.7, -.2 instead of -0.2.
     if (out.startsWith('0.')) out = out.slice(1);
     else if (out.startsWith('-0.')) out = '-' + out.slice(2);
     return out.length <= String(raw).length ? out : String(raw);
@@ -50,8 +59,133 @@
     return tag.replace(/\/?\s*>$/, (end) => ' ' + name + '="' + value + '"' + end);
   }
 
-  function dropAttr(tag, name) {
-    return tag.replace(new RegExp('\\s' + name + '\\s*=\\s*("[^"]*"|\'[^\']*\')', 'ig'), '');
+  function findDoctypeEnd(svg, start) {
+    let i = start + 9;
+    let quote = null;
+    let bracket = 0;
+    while (i < svg.length) {
+      const ch = svg[i];
+      if (quote) {
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === '[') {
+        bracket += 1;
+      } else if (ch === ']') {
+        bracket = Math.max(0, bracket - 1);
+      } else if (ch === '>' && bracket === 0) {
+        return i + 1;
+      }
+      i += 1;
+    }
+    return svg.length;
+  }
+
+  function expandDoctypeEntities(svg) {
+    const text = String(svg || '');
+    const start = text.search(/<!DOCTYPE\b/i);
+    if (start < 0) return text;
+    const end = findDoctypeEnd(text, start);
+    const block = text.slice(start, end);
+    const entities = {};
+    const re = /<!ENTITY\s+([A-Za-z_:][\w:.-]*)\s+"([^"]*)"\s*>/gi;
+    let m;
+    while ((m = re.exec(block))) entities[m[1]] = m[2];
+    const reSq = /<!ENTITY\s+([A-Za-z_:][\w:.-]*)\s+'([^']*)'\s*>/gi;
+    while ((m = reSq.exec(block))) entities[m[1]] = m[2];
+    let out = text;
+    for (const [name, value] of Object.entries(entities)) {
+      out = out.split('&' + name + ';').join(value);
+    }
+    return out;
+  }
+
+  function stripDoctype(svg) {
+    let out = String(svg || '');
+    let start = out.search(/<!DOCTYPE\b/i);
+    while (start >= 0) {
+      const end = findDoctypeEnd(out, start);
+      out = out.slice(0, start) + out.slice(end);
+      start = out.search(/<!DOCTYPE\b/i);
+    }
+    return out.replace(/<!ENTITY\b[^>]*>/gi, '');
+  }
+
+  function stripElementTree(svg, tagName) {
+    const escaped = tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const openRe = new RegExp('<' + escaped + '\\b[^>]*\\/?>', 'i');
+    let out = String(svg || '');
+    let guard = 0;
+    while (guard < 500) {
+      guard += 1;
+      const open = openRe.exec(out);
+      if (!open) break;
+      const from = open.index;
+      const token = open[0];
+      if (/\/\s*>$/.test(token)) {
+        out = out.slice(0, from) + out.slice(from + token.length);
+        continue;
+      }
+      const closeRe = new RegExp('</' + escaped + '\\s*>', 'i');
+      closeRe.lastIndex = from + token.length;
+      const close = closeRe.exec(out);
+      if (!close) {
+        out = out.slice(0, from) + out.slice(from + token.length);
+        continue;
+      }
+      out = out.slice(0, from) + out.slice(close.index + close[0].length);
+    }
+    return out;
+  }
+
+  function stripPrefixedTrees(svg, prefixes) {
+    let out = String(svg || '');
+    for (const prefix of prefixes) {
+      const openRe = new RegExp('<' + prefix + ':[\\w-]+\\b[^>]*\\/?>', 'i');
+      let guard = 0;
+      while (guard < 500) {
+        guard += 1;
+        const open = openRe.exec(out);
+        if (!open) break;
+        const from = open.index;
+        const token = open[0];
+        const tag = token.match(/^<([^\s/>]+)/)[1];
+        if (/\/\s*>$/.test(token)) {
+          out = out.slice(0, from) + out.slice(from + token.length);
+          continue;
+        }
+        const close = new RegExp('</' + tag.replace(':', '\\:') + '\\s*>', 'i');
+        close.lastIndex = from + token.length;
+        const found = close.exec(out);
+        out = found
+          ? out.slice(0, from) + out.slice(found.index + found[0].length)
+          : out.slice(0, from) + out.slice(from + token.length);
+      }
+    }
+    return out;
+  }
+
+  function stripCommentsAndProlog(svg) {
+    return String(svg || '')
+      .replace(/^\uFEFF/, '')
+      .replace(/<\?xml[\s\S]*?\?>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
+  }
+
+  function stripEditorMarkup(svg) {
+    let out = expandDoctypeEntities(svg);
+    out = stripCommentsAndProlog(out);
+    out = stripDoctype(out);
+    for (const tag of EDITOR_TAGS) out = stripElementTree(out, tag);
+    out = stripPrefixedTrees(out, ['i', 'x', 'graph', 'sodipodi', 'inkscape']);
+    out = out.replace(/<(?:sodipodi|inkscape):[\w-]+\b[^>]*\/>/gi, '');
+    out = stripElementTree(out, 'sodipodi:namedview');
+    out = out.replace(EDITOR_NS, '');
+    out = out.replace(EDITOR_ATTR, '');
+    out = out.replace(EDITOR_ATTR_SQ, '');
+    out = out.replace(/\s(?:xml:space|enable-background)="[^"]*"/gi, '');
+    out = out.replace(/\s(?:xml:space|enable-background)='[^']*'/gi, '');
+    return out;
   }
 
   function normalizeViewBox(svg) {
@@ -140,28 +274,98 @@
     return out;
   }
 
+  function protectRegions(svg) {
+    const held = [];
+    const stash = (chunk) => {
+      const token = '___SVGOPT' + held.length + '___';
+      held.push(chunk);
+      return token;
+    };
+    let out = String(svg || '');
+    out = out.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (m) => stash(m));
+    out = out.replace(/\sid\s*=\s*("[^"]*"|'[^']*')/gi, (m) => stash(m));
+    out = out.replace(/url\(\s*#[^)]+\)/gi, (m) => stash(m));
+    return { svg: out, held };
+  }
+
+  function restoreRegions(svg, held) {
+    let out = svg;
+    for (let i = held.length - 1; i >= 0; i--) {
+      out = out.split('___SVGOPT' + i + '___').join(held[i]);
+    }
+    return out;
+  }
+
+  function declaredPrefixes(svg) {
+    const prefixes = new Set(['xml', 'xmlns']);
+    const re = /\sxmlns(?::([A-Za-z_][\w.-]*))?\s*=\s*("[^"]*"|'[^']*')/gi;
+    let m;
+    while ((m = re.exec(svg))) prefixes.add(m[1] || '');
+    return prefixes;
+  }
+
+  function hasUnboundPrefix(svg) {
+    const declared = declaredPrefixes(svg);
+    const tagRe = /<\/?([A-Za-z_][\w.-]*):([A-Za-z_][\w.-]*)\b/g;
+    let m;
+    while ((m = tagRe.exec(svg))) {
+      if (!declared.has(m[1])) return true;
+    }
+    const attrRe = /\s([A-Za-z_][\w.-]*):([A-Za-z_][\w.-]*)\s*=/g;
+    while ((m = attrRe.exec(svg))) {
+      if (m[1] !== 'xmlns' && m[1] !== 'xml' && !declared.has(m[1])) return true;
+    }
+    return false;
+  }
+
+  function isWellFormedSvg(svg) {
+    const text = String(svg || '').trim();
+    if (!/^<svg\b/i.test(text) || !/<\/svg>\s*$/i.test(text)) return false;
+    if (/<!DOCTYPE|<!ENTITY|<\?xml|<!--/i.test(text)) return false;
+    const withoutCdata = text.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+    if (/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/.test(withoutCdata)) return false;
+    if (hasUnboundPrefix(text)) return false;
+    if (typeof DOMParser !== 'undefined') {
+      try {
+        const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+        if (doc.querySelector('parsererror')) return false;
+      } catch (_) {
+        return false;
+      }
+    }
+    const stack = [];
+    const re = /<\/?([A-Za-z_][\w:.-]*)\b[^>]*\/?>/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const raw = m[0];
+      const name = m[1].toLowerCase();
+      if (raw.startsWith('</')) {
+        if (!stack.length || stack.pop() !== name) return false;
+      } else if (!/\/\s*>$/.test(raw) && !/^<(?:path|circle|ellipse|rect|line|polyline|polygon|stop|use|image|br|hr|meta|link)\b/i.test(raw)) {
+        stack.push(name);
+      } else if (!/\/\s*>$/.test(raw)) {
+        // void-looking SVG shapes may still be written with a close tag later
+        const close = '</' + m[1] + '>';
+        if (text.slice(re.lastIndex, re.lastIndex + close.length).toLowerCase() === close.toLowerCase()) {
+          // leave for the close-tag branch
+          stack.push(name);
+        }
+      }
+    }
+    return stack.length === 0;
+  }
+
   function optimizeSvg(input, options) {
     const opts = options || {};
     const precision = Number.isFinite(opts.precision) ? Math.max(0, Math.min(6, opts.precision)) : 3;
     const beforeSvg = String(input || '');
-    let svg = beforeSvg;
-
-    svg = svg.replace(/^\uFEFF/, '');
-    svg = svg.replace(/<\?xml[\s\S]*?\?>/gi, '');
-    svg = svg.replace(/<!DOCTYPE[\s\S]*?>/gi, '');
-    svg = svg.replace(/<!--[\s\S]*?-->/g, '');
-    svg = svg.replace(/<metadata\b[\s\S]*?<\/metadata>/gi, '');
-    svg = svg.replace(/<(?:sodipodi|inkscape):[\w-]+\b[^>]*\/>/gi, '');
-    svg = svg.replace(/<(?:sodipodi|inkscape):[\w-]+\b[^>]*>[\s\S]*?<\/(?:sodipodi|inkscape):[\w-]+>/gi, '');
-    svg = svg.replace(EDITOR_NS, '');
-    svg = svg.replace(EDITOR_ATTR, '');
-    svg = svg.replace(EDITOR_ATTR_SQ, '');
-    svg = svg.replace(/\s(?:xml:space|enable-background)="[^"]*"/gi, '');
+    let svg = stripEditorMarkup(beforeSvg);
 
     svg = stripEmptyGroups(svg);
     svg = normalizeViewBox(svg);
 
-    svg = svg.replace(/<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/g, (full, tag, attrs, close) => {
+    const held = protectRegions(svg);
+    svg = held.svg.replace(/<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/g, (full, tag, attrs, close) => {
       let next = attrs;
       next = next.replace(/\s(d|points|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|dx|dy|fx|fy|offset|stroke-width|stroke-dasharray|stroke-dashoffset|opacity|fill-opacity|stroke-opacity)\s*=\s*("([^"]*)"|'([^']*)')/gi,
         (attrFull, name, _q, dq, sq) => {
@@ -170,6 +374,7 @@
         });
       return '<' + tag + next + close + '>';
     });
+    svg = restoreRegions(svg, held.held);
 
     if (opts.currentColor) svg = toCurrentColor(svg);
 
@@ -178,12 +383,14 @@
     svg = svg.replace(/\s+\/>/g, '/>');
     svg = svg.trim();
 
-    if (!/<svg\b/i.test(svg) && /<svg\b/i.test(beforeSvg)) svg = beforeSvg.trim();
+    if (!isWellFormedSvg(svg)) {
+      const cleanedOriginal = stripEditorMarkup(beforeSvg).trim();
+      svg = isWellFormedSvg(cleanedOriginal) ? cleanedOriginal : beforeSvg.trim();
+    }
 
     const before = byteLength(beforeSvg);
     let after = byteLength(svg);
-    // Never hand back a larger file unless the caller asked for currentColor.
-    if (!opts.currentColor && after > before) {
+    if (!opts.currentColor && after > before && isWellFormedSvg(beforeSvg.trim())) {
       svg = beforeSvg.trim();
       after = byteLength(svg);
     }
@@ -198,5 +405,10 @@
     normalizeViewBox,
     toCurrentColor,
     collectPaints,
+    stripDoctype,
+    stripEditorMarkup,
+    expandDoctypeEntities,
+    isWellFormedSvg,
+    stripCommentsAndProlog,
   };
 });

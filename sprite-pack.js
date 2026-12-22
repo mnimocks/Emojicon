@@ -56,14 +56,73 @@
     return id;
   }
 
+  function cleanSourceSvg(svg) {
+    const opt = optimizeApi();
+    let text = String(svg || '');
+    if (opt && opt.stripEditorMarkup) text = opt.stripEditorMarkup(text);
+    else {
+      text = text.replace(/<\?xml[\s\S]*?\?>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+    }
+    return text.trim();
+  }
+
+  function collectXmlns(attrs) {
+    const found = [];
+    const re = /\s(xmlns(?::[A-Za-z_][\w.-]*)?)\s*=\s*("([^"]*)"|'([^']*)')/gi;
+    let m;
+    while ((m = re.exec(attrs))) {
+      const value = m[3] != null ? m[3] : m[4];
+      found.push({ name: m[1], value });
+    }
+    return found;
+  }
+
+  function prefixSymbolIds(inner, symbolId) {
+    const ids = [];
+    const idRe = /\sid\s*=\s*("([^"]+)"|'([^']+)')/gi;
+    let m;
+    while ((m = idRe.exec(inner))) ids.push(m[2] != null ? m[2] : m[3]);
+    const unique = [...new Set(ids)].sort((a, b) => b.length - a.length);
+    const taken = new Set();
+    const mapped = new Map();
+    for (const oldId of unique) {
+      let nextId = symbolId + '-' + (oldId.replace(/[^\p{L}\p{N}_.:-]+/gu, '-') || 'id');
+      let n = 2;
+      while (taken.has(nextId)) {
+        nextId = symbolId + '-' + (oldId.replace(/[^\p{L}\p{N}_.:-]+/gu, '-') || 'id') + '-' + n;
+        n += 1;
+      }
+      taken.add(nextId);
+      mapped.set(oldId, nextId);
+    }
+    let out = inner;
+    for (const oldId of unique) {
+      const nextId = mapped.get(oldId);
+      const escaped = oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp('\\sid\\s*=\\s*(["\'])' + escaped + '\\1', 'g'), ' id="' + nextId + '"');
+      out = out.replace(new RegExp('url\\(\\s*#' + escaped + '\\s*\\)', 'g'), 'url(#' + nextId + ')');
+      out = out.replace(new RegExp('\\shref\\s*=\\s*(["\'])#' + escaped + '\\1', 'g'), ' href="#' + nextId + '"');
+      out = out.replace(new RegExp('\\sxlink:href\\s*=\\s*(["\'])#' + escaped + '\\1', 'g'), ' xlink:href="#' + nextId + '"');
+    }
+    return out;
+  }
+
   function parseSvg(svg) {
-    const text = String(svg || '').trim();
+    const text = cleanSourceSvg(svg);
     const open = text.match(/<svg\b([^>]*)>/i);
     if (!open) return null;
     const attrs = open[1] || '';
     const viewBoxMatch = attrs.match(/\sviewBox\s*=\s*("([^"]*)"|'([^']*)')/i);
-    const viewBox = viewBoxMatch ? (viewBoxMatch[2] != null ? viewBoxMatch[2] : viewBoxMatch[3]) : '0 0 24 24';
-    const inner = text.replace(/^[\s\S]*?<svg\b[^>]*>/i, '').replace(/<\/svg>\s*$/i, '');
+    let viewBox = viewBoxMatch ? (viewBoxMatch[2] != null ? viewBoxMatch[2] : viewBoxMatch[3]) : '';
+    if (!viewBox) {
+      const wMatch = attrs.match(/\swidth\s*=\s*("([^"]*)"|'([^']*)')/i);
+      const hMatch = attrs.match(/\sheight\s*=\s*("([^"]*)"|'([^']*)')/i);
+      const w = parseFloat(wMatch ? (wMatch[2] != null ? wMatch[2] : wMatch[3]) : '');
+      const h = parseFloat(hMatch ? (hMatch[2] != null ? hMatch[2] : hMatch[3]) : '');
+      viewBox = (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) ? ('0 0 ' + w + ' ' + h) : '0 0 24 24';
+    }
+    let inner = text.replace(/^[\s\S]*?<svg\b[^>]*>/i, '').replace(/<\/svg>\s*$/i, '');
+    inner = inner.replace(/<\?xml[\s\S]*?\?>/gi, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!DOCTYPE[\s\S]*?>/gi, '');
     const fillMatch = attrs.match(/\sfill\s*=\s*("([^"]*)"|'([^']*)')/i);
     const strokeMatch = attrs.match(/\sstroke\s*=\s*("([^"]*)"|'([^']*)')/i);
     return {
@@ -71,6 +130,7 @@
       inner: inner.trim(),
       fill: fillMatch ? (fillMatch[2] != null ? fillMatch[2] : fillMatch[3]) : null,
       stroke: strokeMatch ? (strokeMatch[2] != null ? strokeMatch[2] : strokeMatch[3]) : null,
+      xmlns: collectXmlns(attrs),
     };
   }
 
@@ -83,6 +143,7 @@
     const seen = new Map();
     const symbols = [];
     const mapping = [];
+    const xmlns = new Map([['xmlns', 'http://www.w3.org/2000/svg']]);
     for (const item of items || []) {
       if (!item || !item.svg) continue;
       const parsed = parseSvg(item.svg);
@@ -94,17 +155,22 @@
       }
       const id = uniqueId(item.name || item.id || 'icon', used);
       seen.set(key, id);
+      for (const ns of parsed.xmlns || []) {
+        if (ns.name && ns.value && !xmlns.has(ns.name)) xmlns.set(ns.name, ns.value);
+      }
       const paint = [];
       if (parsed.fill) paint.push('fill="' + escapeXml(parsed.fill) + '"');
       if (parsed.stroke) paint.push('stroke="' + escapeXml(parsed.stroke) + '"');
+      const inner = prefixSymbolIds(parsed.inner, id);
       symbols.push(
         '<symbol id="' + escapeXml(id) + '" viewBox="' + escapeXml(parsed.viewBox) + '"'
         + (paint.length ? ' ' + paint.join(' ') : '')
-        + '>' + parsed.inner + '</symbol>',
+        + '>' + inner + '</symbol>',
       );
       mapping.push({ name: item.name, id, duplicate: false });
     }
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none">' + symbols.join('') + '</svg>';
+    const nsAttrs = [...xmlns.entries()].map(([name, value]) => name + '="' + escapeXml(value) + '"').join(' ');
+    const svg = '<svg ' + nsAttrs + ' style="display:none">' + symbols.join('') + '</svg>';
     const first = mapping.find((m) => !m.duplicate) || mapping[0];
     const snippet = first
       ? '<svg width="24" height="24" aria-hidden="true"><use href="#' + first.id + '"></use></svg>'
@@ -235,6 +301,8 @@
     uniqueId,
     parseSvg,
     buildSprite,
+    buildSpriteSheet: buildSprite,
+    prefixSymbolIds,
     applyPackStyle,
     brandedPack,
     figmaPack,
