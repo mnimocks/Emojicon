@@ -1,5 +1,5 @@
-const { defaultClient, signedInUser } = require('./lib/auth');
-const { publicOrigin } = require('./lib/origin');
+const { defaultClient, signedInUser } = require('../lib/auth');
+const { publicOrigin } = require('../lib/origin');
 
 const PRICE_MONTHLY = 'price_1TYtvU431kZmrI5QROa5vHhT';
 const PRICE_LIFETIME = 'price_1TYtvY431kZmrI5QzSj3CCoz';

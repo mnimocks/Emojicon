@@ -1,6 +1,6 @@
 const { createDrawing } = require('./lib/claude');
 const { wrapIconSvg } = require('./lib/svg');
-const { handleGenerate } = require('./lib/generate');
+const { handleGenerate } = require('../lib/generate');
 
 function iconPrompt(subject) {
   return `Draw 4 different icons of "${subject}".

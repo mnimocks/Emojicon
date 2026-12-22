@@ -6,8 +6,8 @@ const handleCheckout = require('../api/create-checkout-session');
 const handleWebhook = require('../api/webhook');
 const generateIcons = require('../api/generate-icons');
 const generateEmojis = require('../api/generate-emojis');
-const { createRateLimiter } = require('../api/lib/rate-limit');
-const { publicOrigin } = require('../api/lib/origin');
+const { createRateLimiter } = require('../lib/rate-limit');
+const { publicOrigin } = require('../lib/origin');
 
 const MONTHLY = handleCheckout.PRICE_MONTHLY;
 const LIFETIME = handleCheckout.PRICE_LIFETIME;

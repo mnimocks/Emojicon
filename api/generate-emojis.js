@@ -1,6 +1,6 @@
 const { createDrawing } = require('./lib/claude');
 const { wrapEmojiSvg } = require('./lib/svg');
-const { handleGenerate } = require('./lib/generate');
+const { handleGenerate } = require('../lib/generate');
 
 function emojiPrompt(subject) {
   return `Draw 4 different emoji illustrations of "${subject}".
