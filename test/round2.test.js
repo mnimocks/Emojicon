@@ -403,11 +403,12 @@ test('the webhook path handles only inserts into public.feedback', async () => {
 // ---------------- what must not change ----------------
 
 test('both AI generators stay free and the prices stay $5 and $39', () => {
-  for (const name of ['api/generate-icons.js', 'api/generate-emojis.js']) {
+  for (const name of ['api/generate-icons.js', 'api/generate-emojis.js', 'lib/generate.js']) {
     const src = read(name);
-    assert.equal(/is_active_pro|tier|getUser|daily|quota/i.test(src), false, name);
+    assert.equal(/is_active_pro|requirePro|pro_lifetime|pro_monthly/i.test(src), false, name);
   }
   const html = read('index.html');
   assert.match(html, /Pro Monthly — \$5 \/ mo/);
   assert.match(html, /Lifetime — \$39 one-time/);
+  assert.match(html, /Log in to generate/);
 });

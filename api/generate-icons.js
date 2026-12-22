@@ -1,6 +1,6 @@
-const Anthropic = require('@anthropic-ai/sdk');
-const { cleanPrompt, createDrawing } = require('./lib/claude');
+const { createDrawing } = require('./lib/claude');
 const { wrapIconSvg } = require('./lib/svg');
+const { handleGenerate } = require('../lib/generate');
 
 function iconPrompt(subject) {
   return `Draw 4 different icons of "${subject}".
@@ -35,25 +35,8 @@ async function generateIconSvgs(client, prompt) {
   });
 }
 
-async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.status(405).end();
-    return;
-  }
-
-  const prompt = cleanPrompt(req.body && req.body.prompt);
-  if (!prompt) {
-    res.status(400).json({ error: 'Missing prompt' });
-    return;
-  }
-
-  try {
-    const svgs = await generateIconSvgs(new Anthropic(), prompt);
-    res.status(200).json({ svgs });
-  } catch (err) {
-    console.error('Claude error:', err.message);
-    res.status(500).json({ error: err.message });
-  }
+async function handler(req, res, deps) {
+  return handleGenerate(req, res, { generate: generateIconSvgs, deps: deps || {} });
 }
 
 module.exports = handler;
