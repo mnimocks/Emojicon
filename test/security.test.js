@@ -361,6 +361,100 @@ test('customer.subscription.updated refreshes monthly Pro and keeps Lifetime', a
   assert.equal(lifetime.rows['user-9'].tier, 'pro_lifetime');
 });
 
+test('incomplete subscription.updated after paid checkout keeps monthly Pro', async () => {
+  const client = memoryProfiles();
+  const paid = await postWebhook({
+    id: 'evt_paid_then_incomplete',
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_paid_inc',
+        mode: 'subscription',
+        payment_status: 'paid',
+        client_reference_id: 'user-1',
+        customer: 'cus_1',
+        subscription: 'sub_1',
+      },
+    },
+  }, { client });
+  assert.equal(paid.statusCode, 200);
+  assert.equal(client.rows['user-1'].tier, 'pro_monthly');
+  assert.equal(client.rows['user-1'].stripe_subscription_id, 'sub_1');
+
+  const incomplete = await postWebhook({
+    id: 'evt_incomplete',
+    type: 'customer.subscription.updated',
+    data: { object: { id: 'sub_1', customer: 'cus_1', status: 'incomplete', current_period_end: 1767225600 } },
+  }, { client });
+  assert.equal(incomplete.statusCode, 200);
+  assert.equal(client.rows['user-1'].tier, 'pro_monthly');
+  assert.equal(client.rows['user-1'].stripe_subscription_id, 'sub_1');
+
+  const paused = await postWebhook({
+    id: 'evt_paused',
+    type: 'customer.subscription.updated',
+    data: { object: { id: 'sub_1', customer: 'cus_1', status: 'paused', current_period_end: 1767225600 } },
+  }, { client });
+  assert.equal(paused.statusCode, 200);
+  assert.equal(client.rows['user-1'].tier, 'pro_monthly');
+  assert.equal(client.rows['user-1'].stripe_subscription_id, 'sub_1');
+});
+
+test('subscription.deleted with no profile returns 200; early updated still retries', async () => {
+  const missing = memoryProfiles();
+  const deleted = await postWebhook({
+    id: 'evt_del_missing',
+    type: 'customer.subscription.deleted',
+    data: { object: { id: 'sub_gone', customer: 'cus_gone', status: 'canceled' } },
+  }, { client: missing });
+  assert.equal(deleted.statusCode, 200);
+  assert.equal(missing.calls.some((call) => call[0] === 'update'), false);
+
+  const early = await postWebhook({
+    id: 'evt_upd_missing',
+    type: 'customer.subscription.updated',
+    data: { object: { id: 'sub_1', customer: 'cus_1', status: 'active', current_period_end: 1767225600 } },
+  }, { client: memoryProfiles() });
+  assert.equal(early.statusCode, 500);
+});
+
+test('subscription.deleted does not downgrade a newer linked subscription', async () => {
+  const client = memoryProfiles({
+    'user-1': { id: 'user-1', tier: 'pro_monthly', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_new' },
+  });
+  const res = await postWebhook({
+    id: 'evt_del_old',
+    type: 'customer.subscription.deleted',
+    data: { object: { id: 'sub_old', customer: 'cus_1', status: 'canceled' } },
+  }, { client });
+  assert.equal(res.statusCode, 200);
+  assert.equal(client.rows['user-1'].tier, 'pro_monthly');
+  assert.equal(client.rows['user-1'].stripe_subscription_id, 'sub_new');
+});
+
+test('monthly checkout does not downgrade an existing Lifetime profile', async () => {
+  const client = memoryProfiles({
+    'user-1': { id: 'user-1', tier: 'pro_lifetime', stripe_customer_id: 'cus_old', stripe_subscription_id: null },
+  });
+  const res = await postWebhook({
+    id: 'evt_life_month',
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_life_month',
+        mode: 'subscription',
+        payment_status: 'paid',
+        client_reference_id: 'user-1',
+        customer: 'cus_1',
+        subscription: 'sub_1',
+      },
+    },
+  }, { client });
+  assert.equal(res.statusCode, 200);
+  assert.equal(client.rows['user-1'].tier, 'pro_lifetime');
+  assert.equal(client.rows['user-1'].stripe_subscription_id, 'sub_1');
+});
+
 test('customer.subscription.deleted does not downgrade a Lifetime user', async () => {
   const lifetime = memoryProfiles({
     'user-9': { id: 'user-9', tier: 'pro_lifetime', stripe_customer_id: 'cus_9', stripe_subscription_id: 'sub_9' },

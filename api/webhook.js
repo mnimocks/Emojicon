@@ -57,12 +57,27 @@ function userIdFromSession(session) {
   return (session && (session.client_reference_id || (session.metadata && session.metadata.supabase_user_id))) || '';
 }
 
+const TERMINAL_SUB_STATUSES = new Set(['canceled', 'unpaid', 'incomplete_expired']);
+const HOLD_SUB_STATUSES = new Set(['incomplete', 'paused']);
+const PAYING_SUB_STATUSES = new Set(['active', 'trialing', 'past_due']);
+
 async function loadProfileByCustomer(supabase, customerId) {
   if (!customerId) return null;
   const result = await supabase
     .from('profiles')
     .select('id, tier, stripe_customer_id, stripe_subscription_id')
     .eq('stripe_customer_id', customerId)
+    .maybeSingle();
+  throwIfError(result, 'Could not load profile');
+  return result.data || null;
+}
+
+async function loadProfileById(supabase, userId) {
+  if (!userId) return null;
+  const result = await supabase
+    .from('profiles')
+    .select('id, tier, stripe_customer_id, stripe_subscription_id')
+    .eq('id', userId)
     .maybeSingle();
   throwIfError(result, 'Could not load profile');
   return result.data || null;
@@ -87,7 +102,15 @@ async function fulfillCheckout(stripe, supabase, session) {
   }
 
   if (session.mode === 'subscription') {
+    const existing = await loadProfileById(supabase, userId);
     const sub = await stripe.subscriptions.retrieve(session.subscription);
+    if (existing && existing.tier === 'pro_lifetime') {
+      throwIfError(await supabase.from('profiles').update({
+        stripe_customer_id: customerId,
+        stripe_subscription_id: session.subscription,
+      }).eq('id', userId), 'Could not link monthly subscription for lifetime Pro');
+      return;
+    }
     const expiresAt = new Date(sub.current_period_end * 1000).toISOString();
     throwIfError(await supabase.from('profiles').upsert({
       id: userId,
@@ -99,24 +122,36 @@ async function fulfillCheckout(stripe, supabase, session) {
   }
 }
 
-async function applySubscriptionState(supabase, sub, { downgrade }) {
+async function applySubscriptionState(supabase, sub, { downgrade, missingProfile = 'retry' }) {
   const profile = await loadProfileByCustomer(supabase, sub.customer);
   if (!profile) {
+    if (missingProfile === 'ok') return;
     const err = new Error('No profile for Stripe customer');
     throw err;
   }
 
+  if (HOLD_SUB_STATUSES.has(sub.status) && !downgrade) return;
+
+  if (
+    downgrade
+    && profile.stripe_subscription_id
+    && sub.id
+    && profile.stripe_subscription_id !== sub.id
+  ) {
+    return;
+  }
+
   if (profile.tier === 'pro_lifetime') {
     const patch = {};
-    if (downgrade || sub.status === 'canceled') patch.stripe_subscription_id = null;
-    else if (sub.id) patch.stripe_subscription_id = sub.id;
+    if (downgrade || TERMINAL_SUB_STATUSES.has(sub.status)) patch.stripe_subscription_id = null;
+    else if (sub.id && PAYING_SUB_STATUSES.has(sub.status)) patch.stripe_subscription_id = sub.id;
     if (Object.keys(patch).length) {
       throwIfError(await supabase.from('profiles').update(patch).eq('id', profile.id), 'Could not update lifetime profile');
     }
     return;
   }
 
-  if (!downgrade && (sub.status === 'active' || sub.status === 'trialing' || sub.status === 'past_due')) {
+  if (!downgrade && PAYING_SUB_STATUSES.has(sub.status)) {
     const expiresAt = sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null;
     throwIfError(await supabase.from('profiles').update({
       tier: 'pro_monthly',
@@ -126,11 +161,13 @@ async function applySubscriptionState(supabase, sub, { downgrade }) {
     return;
   }
 
-  throwIfError(await supabase.from('profiles').update({
-    tier: 'free',
-    tier_expires_at: null,
-    stripe_subscription_id: null,
-  }).eq('id', profile.id), 'Could not downgrade profile');
+  if (downgrade || TERMINAL_SUB_STATUSES.has(sub.status)) {
+    throwIfError(await supabase.from('profiles').update({
+      tier: 'free',
+      tier_expires_at: null,
+      stripe_subscription_id: null,
+    }).eq('id', profile.id), 'Could not downgrade profile');
+  }
 }
 
 async function handleWebhook(req, res, deps = {}) {
@@ -188,12 +225,17 @@ async function handleWebhook(req, res, deps = {}) {
 
     if (event.type === 'customer.subscription.updated') {
       const sub = event.data.object;
-      const ended = sub.status === 'canceled' || sub.status === 'unpaid' || sub.status === 'incomplete_expired';
-      await applySubscriptionState(supabase, sub, { downgrade: ended });
+      await applySubscriptionState(supabase, sub, {
+        downgrade: TERMINAL_SUB_STATUSES.has(sub.status),
+        missingProfile: 'retry',
+      });
     }
 
     if (event.type === 'customer.subscription.deleted') {
-      await applySubscriptionState(supabase, event.data.object, { downgrade: true });
+      await applySubscriptionState(supabase, event.data.object, {
+        downgrade: true,
+        missingProfile: 'ok',
+      });
     }
   } catch (err) {
     console.error('Webhook handler error:', err && err.message ? err.message : err);
