@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Emojicon • Figma Plugin</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="Preview of the GetEmojicon Figma plugin for inserting icons and emojis.">
+    <link rel="stylesheet" href="/css/tailwind.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -251,6 +252,9 @@
             modal.classList.remove('flex');
             modal.classList.add('hidden');
         }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') hideUpgradeModal();
+        });
         
         // Pro is bought in the GetEmojicon app (account panel), not here.
         function upgradeToPro() {
