@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /supabase/
+Disallow: /test/
+Disallow: /scripts/
+Disallow: /.claude/
+
+Sitemap: https://www.getemojicon.com/sitemap.xml

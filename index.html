@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GetEmojicon • Icons & Emojis Explorer</title>
+    <meta name="description" content="Search, copy, and favorite emojis, Font Awesome icons, Unicode symbols, and US state flags. Generate custom icons and emojis, then save them with a free GetEmojicon account.">
     <script>window._safeFetch = window.fetch.bind(window);</script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%236366f1'/%3E%3Ctext x='50' y='65' font-size='55' text-anchor='middle' fill='white'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -179,6 +180,7 @@
                         <a href="#" onclick="window.open(window.location.href)" style="color:#818cf8;">incognito window</a>.
                     </div>
                     <button type="submit" id="login-submit" class="modal-btn">Login</button>
+                    <button type="button" onclick="switchAuthTab('forgot')" style="display:block; width:100%; margin-top:0.85rem; background:none; border:none; color:#818cf8; font-size:13px; cursor:pointer;">Forgot password?</button>
                 </form>
             </div>
 
@@ -196,6 +198,32 @@
                         <button type="button" onclick="togglePasswordVisibility('signup-password-confirm', this)" style="position:absolute; right:1rem; top:50%; transform:translateY(-50%); background:none; border:none; color:#71717a; cursor:pointer; padding:0; line-height:1;"><i class="fa-solid fa-eye text-sm"></i></button>
                     </div>
                     <button type="submit" id="signup-submit" class="modal-btn">Create Free Account</button>
+                </form>
+            </div>
+
+            <!-- Forgot password -->
+            <div id="forgot-form" style="display:none;">
+                <p style="font-size:13px; color:#71717a; margin-bottom:1.25rem;">Enter your account email and we will send a reset link if it is registered.</p>
+                <form onsubmit="event.preventDefault(); requestPasswordReset();" autocomplete="on">
+                    <input id="forgot-email" type="email" placeholder="Email address" class="modal-input" autocomplete="email">
+                    <button type="submit" id="forgot-submit" class="modal-btn">Send reset link</button>
+                    <button type="button" onclick="switchAuthTab('login')" style="display:block; width:100%; margin-top:0.85rem; background:none; border:none; color:#818cf8; font-size:13px; cursor:pointer;">Back to login</button>
+                </form>
+            </div>
+
+            <!-- Set a new password after the recovery email link -->
+            <div id="recovery-form" style="display:none;">
+                <p style="font-size:13px; color:#71717a; margin-bottom:1.25rem;">Choose a new password for your account.</p>
+                <form onsubmit="event.preventDefault(); submitNewPassword();" autocomplete="on">
+                    <div style="position:relative;">
+                        <input id="recovery-password" type="password" autocomplete="new-password" placeholder="New password (min 6 chars)" class="modal-input" style="padding-right:2.75rem;">
+                        <button type="button" onclick="togglePasswordVisibility('recovery-password', this)" style="position:absolute; right:1rem; top:calc(50% - 0.5rem); transform:translateY(-50%); background:none; border:none; color:#71717a; cursor:pointer; padding:0; line-height:1;"><i class="fa-solid fa-eye text-sm"></i></button>
+                    </div>
+                    <div style="position:relative; margin-bottom:1.5rem;">
+                        <input id="recovery-password-confirm" type="password" autocomplete="new-password" placeholder="Confirm new password" class="modal-input" style="margin-bottom:0; padding-right:2.75rem;">
+                        <button type="button" onclick="togglePasswordVisibility('recovery-password-confirm', this)" style="position:absolute; right:1rem; top:50%; transform:translateY(-50%); background:none; border:none; color:#71717a; cursor:pointer; padding:0; line-height:1;"><i class="fa-solid fa-eye text-sm"></i></button>
+                    </div>
+                    <button type="submit" id="recovery-submit" class="modal-btn">Save new password</button>
                 </form>
             </div>
         </div>
@@ -429,6 +457,8 @@
     <script src="/download.js"></script>
     <script src="/saved-library.js"></script>
     <script src="/drag-drop.js"></script>
+    <script src="/lib/favorites.js"></script>
+    <script src="/lib/password-reset.js"></script>
     <script>
     // ─── SUPABASE ────────────────────────────────────────────────────────────────
     const SUPABASE_URL = 'https://xljsrkreacyfdhdnsfix.supabase.co';
@@ -1913,6 +1943,11 @@
         sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         sb.auth.onAuthStateChange(async (event, session) => {
+            if (PasswordReset.isPasswordRecoveryEvent(event) || (session?.user && PasswordReset.looksLikeRecoveryRedirect(window.location))) {
+                currentUser = session?.user || currentUser;
+                showPasswordRecoveryForm();
+                return;
+            }
             if (session?.user) {
                 currentUser = session.user;
                 hideAuthModal();
@@ -2261,10 +2296,25 @@
     // ─── FAVORITES — CLOUD ───────────────────────────────────────────────────────
     async function loadFavoritesFromCloud() {
         if (!currentUser) return;
+        const localKeys = Favorites.mergeFavoriteKeys(
+            [...favorites],
+            Favorites.readLocalFavorites(localStorage)
+        );
         const { data, error } = await sb.from('favorites').select('item_key').eq('user_id', currentUser.id);
         if (error) { console.warn('Favorites load error:', error); return; }
-        favorites = new Set(data.map(r => r.item_key));
-        localStorage.setItem('iconlyFavorites', JSON.stringify([...favorites]));
+        const cloudKeys = (data || []).map(r => r.item_key);
+        const merged = Favorites.mergeFavoriteKeys(localKeys, cloudKeys);
+        favorites = new Set(merged);
+        Favorites.writeLocalFavorites(localStorage, merged);
+        const missing = Favorites.keysMissingFromCloud(merged, cloudKeys);
+        if (!missing.length) return;
+        const rows = missing.map(key => {
+            const itemType = emojiData.find(e => e.emoji === key) ? 'emoji'
+                : iconData.find(i => i.class === key) ? 'icon' : 'symbol';
+            return { user_id: currentUser.id, item_key: key, item_type: itemType };
+        });
+        const { error: upsertError } = await sb.from('favorites').upsert(rows, { onConflict: 'user_id,item_key' });
+        if (upsertError) console.warn('Favorites merge error:', upsertError);
     }
 
     async function saveFavoriteToCloud(key, itemType) {
@@ -2299,12 +2349,11 @@
 
     // ─── FAVORITES — LOCAL ───────────────────────────────────────────────────────
     function loadFavoritesFromLocal() {
-        const saved = localStorage.getItem('iconlyFavorites');
-        favorites = saved ? new Set(JSON.parse(saved)) : new Set();
+        favorites = new Set(Favorites.readLocalFavorites(localStorage));
     }
 
     function saveFavoritesLocal() {
-        localStorage.setItem('iconlyFavorites', JSON.stringify([...favorites]));
+        Favorites.writeLocalFavorites(localStorage, [...favorites]);
     }
 
     // ─── TOGGLE FAVORITE ────────────────────────────────────────────────────────
@@ -2585,8 +2634,9 @@ if (error) {
 
     function updateNavbarForUser(isLoggedIn) {
         const btn = document.getElementById('login-btn');
-        btn.querySelector('i').className = isLoggedIn ? 'fa-solid fa-right-from-bracket' : 'fa-solid fa-user';
-        btn.querySelector('span').textContent = isLoggedIn ? 'Log Out' : 'Login / Sign Up';
+        btn.querySelector('i').className = 'fa-solid fa-user';
+        btn.querySelector('span').textContent = isLoggedIn ? 'Account' : 'Login / Sign Up';
+        btn.title = isLoggedIn ? 'Account' : 'Login / Sign Up';
     }
 
     // ─── ACCOUNT MODAL ───────────────────────────────────────────────────────────
@@ -2729,6 +2779,8 @@ if (error) {
 
     // ─── AUTH MODAL ──────────────────────────────────────────────────────────────
     function showAuthModal() {
+        document.getElementById('login-tab').style.display = '';
+        document.getElementById('signup-tab').style.display = '';
         switchAuthTab('login');
         const modal = document.getElementById('auth-modal');
         modal.style.zIndex = '600';
@@ -2740,12 +2792,76 @@ if (error) {
     }
 
     function switchAuthTab(tab) {
-        document.getElementById('login-form').style.display  = tab === 'login'  ? 'block' : 'none';
-        document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
-        document.getElementById('login-tab').style.borderBottomColor  = tab === 'login'  ? '#6366f1' : 'transparent';
-        document.getElementById('login-tab').style.color  = tab === 'login'  ? 'white' : '#a1a1aa';
-        document.getElementById('signup-tab').style.borderBottomColor = tab === 'signup' ? '#6366f1' : 'transparent';
-        document.getElementById('signup-tab').style.color = tab === 'signup' ? 'white' : '#a1a1aa';
+        const loginOn = tab === 'login';
+        const signupOn = tab === 'signup';
+        document.getElementById('login-form').style.display  = loginOn  ? 'block' : 'none';
+        document.getElementById('signup-form').style.display = signupOn ? 'block' : 'none';
+        document.getElementById('forgot-form').style.display = tab === 'forgot' ? 'block' : 'none';
+        document.getElementById('recovery-form').style.display = tab === 'recovery' ? 'block' : 'none';
+        document.getElementById('login-tab').style.borderBottomColor  = loginOn  ? '#6366f1' : 'transparent';
+        document.getElementById('login-tab').style.color  = loginOn  ? 'white' : '#a1a1aa';
+        document.getElementById('signup-tab').style.borderBottomColor = signupOn ? '#6366f1' : 'transparent';
+        document.getElementById('signup-tab').style.color = signupOn ? 'white' : '#a1a1aa';
+        document.getElementById('login-tab').style.display = tab === 'recovery' ? 'none' : '';
+        document.getElementById('signup-tab').style.display = tab === 'recovery' ? 'none' : '';
+    }
+
+    function showPasswordRecoveryForm() {
+        const modal = document.getElementById('auth-modal');
+        modal.style.zIndex = '600';
+        modal.classList.add('open');
+        switchAuthTab('recovery');
+        const input = document.getElementById('recovery-password');
+        if (input) input.focus();
+    }
+
+    async function requestPasswordReset() {
+        const email = document.getElementById('forgot-email').value.trim()
+            || document.getElementById('login-email').value.trim();
+        if (!email) { showToast('Please enter your email address', 'error'); return; }
+        if (!sb) { showToast('Not connected', 'error'); return; }
+        const btn = document.getElementById('forgot-submit');
+        btn.disabled = true; btn.textContent = 'Sending…';
+        const redirectTo = PasswordReset.passwordResetRedirect(window.location);
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        btn.disabled = false; btn.textContent = 'Send reset link';
+        if (error) { showToast(error.message, 'error'); return; }
+        showToast('If that email is registered, a reset link is on its way.', 'info');
+        switchAuthTab('login');
+    }
+
+    async function submitNewPassword() {
+        const password = document.getElementById('recovery-password').value;
+        const confirm = document.getElementById('recovery-password-confirm').value;
+        const problem = PasswordReset.validateNewPassword(password, confirm);
+        if (problem) { showToast(problem, 'error'); return; }
+        if (!sb) { showToast('Not connected', 'error'); return; }
+        const btn = document.getElementById('recovery-submit');
+        btn.disabled = true; btn.textContent = 'Saving…';
+        const { data, error } = await sb.auth.updateUser({ password });
+        btn.disabled = false; btn.textContent = 'Save new password';
+        if (error) { showToast(error.message, 'error'); return; }
+        if (data?.user) currentUser = data.user;
+        hideAuthModal();
+        updateNavbarForUser(true);
+        await loadUserProfile();
+        await loadFavoritesFromCloud();
+        await loadSavedIcons();
+        renderAll();
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, '', window.location.pathname);
+        }
+        showToast('Password updated. You are signed in.');
+    }
+
+    function closeOpenModals() {
+        hideAuthModal();
+        hideAccountModal();
+        hideProModal();
+        closeFeedbackModal();
+        closeProTools();
+        closeIconGenerator();
+        closeEmojiGenerator();
     }
 
     // ─── PRO MODAL ───────────────────────────────────────────────────────────────
@@ -2840,6 +2956,9 @@ if (error) {
         document.getElementById(id).addEventListener('click', function(e) {
             if (e.target === this) this.classList.remove('open');
         });
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeOpenModals();
     });
     document.getElementById('icon-generator-modal').addEventListener('click', function(e) {
         if (e.target === this) closeIconGenerator();
