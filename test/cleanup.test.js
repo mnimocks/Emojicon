@@ -44,11 +44,71 @@ test('keysMissingFromCloud lists only local items the account does not already h
 
 test('login merges local favorites instead of replacing them', () => {
   const html = read('index.html');
-  assert.match(html, /Favorites\.mergeFavoriteKeys/);
-  assert.match(html, /Favorites\.keysMissingFromCloud/);
+  assert.match(html, /Favorites\.resolveSignInFavorites/);
   assert.match(html, /Favorites\.readLocalFavorites\(localStorage\)/);
   assert.match(read('lib/favorites.js'), /iconlyFavorites/);
+  assert.match(read('lib/favorites.js'), /iconlyFavoritesOwner/);
   assert.equal(html.includes("favorites = new Set(data.map(r => r.item_key));"), false);
+});
+
+test('guest favorites merge on sign-in, but Account A favorites do not leak to Account B', () => {
+  const guestToA = Favorites.resolveSignInFavorites({
+    localKeys: ['guest-heart'],
+    owner: '',
+    userId: 'user-a',
+    cloudKeys: ['cloud-a'],
+  });
+  assert.equal(guestToA.merge, true);
+  assert.deepEqual(guestToA.favorites, ['cloud-a', 'guest-heart']);
+  assert.deepEqual(guestToA.uploadKeys, ['guest-heart']);
+
+  let local = guestToA.favorites;
+  let owner = guestToA.owner;
+  assert.equal(owner, 'user-a');
+
+  const signedOut = Favorites.resolveSignOutFavorites();
+  local = signedOut.favorites;
+  owner = signedOut.owner;
+  assert.deepEqual(local, []);
+  assert.equal(owner, '');
+
+  // If Account A favorites were still tagged after a partial sign-out, Account B
+  // must still refuse to merge them.
+  const leaked = Favorites.resolveSignInFavorites({
+    localKeys: ['account-a-secret'],
+    owner: 'user-a',
+    userId: 'user-b',
+    cloudKeys: ['cloud-b'],
+  });
+  assert.equal(leaked.merge, false);
+  assert.deepEqual(leaked.favorites, ['cloud-b']);
+  assert.deepEqual(leaked.uploadKeys, []);
+
+  const accountB = Favorites.resolveSignInFavorites({
+    localKeys: local,
+    owner,
+    userId: 'user-b',
+    cloudKeys: ['cloud-b'],
+  });
+  assert.equal(accountB.merge, true);
+  assert.deepEqual(accountB.favorites, ['cloud-b']);
+  assert.equal(accountB.favorites.includes('guest-heart'), false);
+  assert.equal(accountB.favorites.includes('account-a-secret'), false);
+});
+
+test('logout clears stored favorites and owner so a guest cannot see them', () => {
+  const store = {
+    data: { iconlyFavorites: '["account-a-secret"]', iconlyFavoritesOwner: 'user-a' },
+    getItem(key) { return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null; },
+    setItem(key, value) { this.data[key] = value; },
+    removeItem(key) { delete this.data[key]; },
+  };
+  Favorites.clearLocalFavorites(store);
+  assert.equal(store.data.iconlyFavorites, undefined);
+  assert.equal(store.data.iconlyFavoritesOwner, undefined);
+  const html = read('index.html');
+  assert.match(html, /clearSignedInFavorites\(\)/);
+  assert.match(html, /Favorites\.writeFavoritesOwner\(localStorage, currentUser\.id\)/);
 });
 
 test('password reset redirect stays on this site', () => {
@@ -79,6 +139,17 @@ test('PASSWORD_RECOVERY is recognized and new passwords are checked', () => {
   assert.equal(PasswordReset.isPasswordRecoveryEvent('SIGNED_IN'), false);
   assert.equal(PasswordReset.looksLikeRecoveryRedirect({ hash: '#access_token=x&type=recovery' }), true);
   assert.equal(PasswordReset.looksLikeRecoveryRedirect({ search: '?type=recovery' }), true);
+  assert.equal(PasswordReset.looksLikeRecoveryRedirect({ hash: '#error=access_denied&error_code=otp_expired' }), false);
+  const expired = PasswordReset.readAuthRedirectError({
+    hash: '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired',
+  });
+  assert.equal(expired.error, 'access_denied');
+  assert.equal(expired.errorCode, 'otp_expired');
+  assert.equal(
+    PasswordReset.authRedirectErrorMessage(expired),
+    'This reset link has expired or was already used. Request a new one.'
+  );
+  assert.equal(PasswordReset.cleanAuthRedirectPath({ pathname: '/' }), '/');
   assert.equal(PasswordReset.validateNewPassword('123', '123'), 'Password must be at least 6 characters');
   assert.equal(PasswordReset.validateNewPassword('abcdef', 'abcdeg'), 'Passwords do not match');
   assert.equal(PasswordReset.validateNewPassword('abcdef', 'abcdef'), '');
@@ -94,6 +165,9 @@ test('the auth modal wires Forgot password and PASSWORD_RECOVERY', () => {
   assert.match(html, /showPasswordRecoveryForm/);
   assert.match(html, /id="forgot-form"/);
   assert.match(html, /id="recovery-form"/);
+  assert.match(html, /handleAuthRedirectError/);
+  assert.match(html, /clearAuthRedirectUrl/);
+  assert.match(html, /id="auth-redirect-error"/);
 });
 
 test('vercel.json returns 404 for internal paths and sets security headers', () => {

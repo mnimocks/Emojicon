@@ -160,6 +160,7 @@
     <div id="auth-modal" class="modal-overlay">
         <div style="background:#18181b; border:1px solid #3f3f46; border-radius:1.5rem; width:100%; max-width:26rem; padding:2rem; position:relative;">
             <button onclick="hideAuthModal()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#a1a1aa; font-size:1.5rem; cursor:pointer; line-height:1;">×</button>
+            <div id="auth-redirect-error" style="display:none; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:0.75rem; padding:0.75rem; margin-bottom:1rem; font-size:12px; color:#fca5a5; line-height:1.6;"></div>
             <div style="display:flex; border-bottom:1px solid #3f3f46; margin-bottom:1.5rem;">
                 <button onclick="switchAuthTab('login')" id="login-tab" style="flex:1; padding:0.75rem; font-weight:600; border:none; background:none; border-bottom:2px solid #6366f1; color:white; cursor:pointer; font-size:14px;">Login</button>
                 <button onclick="switchAuthTab('signup')" id="signup-tab" style="flex:1; padding:0.75rem; font-weight:600; border:none; background:none; border-bottom:2px solid transparent; color:#a1a1aa; cursor:pointer; font-size:14px;">Sign Up</button>
@@ -1943,6 +1944,10 @@
         sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         sb.auth.onAuthStateChange(async (event, session) => {
+            if (handleAuthRedirectError()) {
+                renderAll();
+                return;
+            }
             if (PasswordReset.isPasswordRecoveryEvent(event) || (session?.user && PasswordReset.looksLikeRecoveryRedirect(window.location))) {
                 currentUser = session?.user || currentUser;
                 showPasswordRecoveryForm();
@@ -1966,7 +1971,7 @@
                 currentTier = 'free';
                 savedIcons = [];
                 brandKit = null;
-                loadFavoritesFromLocal();
+                clearSignedInFavorites();
                 updateNavbarForUser(false);
             }
             renderAll();
@@ -2303,12 +2308,17 @@
         const { data, error } = await sb.from('favorites').select('item_key').eq('user_id', currentUser.id);
         if (error) { console.warn('Favorites load error:', error); return; }
         const cloudKeys = (data || []).map(r => r.item_key);
-        const merged = Favorites.mergeFavoriteKeys(localKeys, cloudKeys);
-        favorites = new Set(merged);
-        Favorites.writeLocalFavorites(localStorage, merged);
-        const missing = Favorites.keysMissingFromCloud(merged, cloudKeys);
-        if (!missing.length) return;
-        const rows = missing.map(key => {
+        const resolved = Favorites.resolveSignInFavorites({
+            localKeys,
+            owner: Favorites.readFavoritesOwner(localStorage),
+            userId: currentUser.id,
+            cloudKeys,
+        });
+        favorites = new Set(resolved.favorites);
+        Favorites.writeLocalFavorites(localStorage, resolved.favorites);
+        Favorites.writeFavoritesOwner(localStorage, currentUser.id);
+        if (!resolved.uploadKeys.length) return;
+        const rows = resolved.uploadKeys.map(key => {
             const itemType = emojiData.find(e => e.emoji === key) ? 'emoji'
                 : iconData.find(i => i.class === key) ? 'icon' : 'symbol';
             return { user_id: currentUser.id, item_key: key, item_type: itemType };
@@ -2354,6 +2364,14 @@
 
     function saveFavoritesLocal() {
         Favorites.writeLocalFavorites(localStorage, [...favorites]);
+        if (currentUser) Favorites.writeFavoritesOwner(localStorage, currentUser.id);
+        else Favorites.clearFavoritesOwner(localStorage);
+    }
+
+    function clearSignedInFavorites() {
+        const cleared = Favorites.resolveSignOutFavorites();
+        favorites = new Set(cleared.favorites);
+        Favorites.clearLocalFavorites(localStorage);
     }
 
     // ─── TOGGLE FAVORITE ────────────────────────────────────────────────────────
@@ -2625,7 +2643,7 @@ if (error) {
         savedIcons = [];
         brandKit = null;
         currentTeam = null;
-        loadFavoritesFromLocal();
+        clearSignedInFavorites();
         updateNavbarForUser(false);
         renderAll();
         hideAccountModal();
@@ -2769,8 +2787,7 @@ if (error) {
         savedIcons = [];
         brandKit = null;
         currentTeam = null;
-        favorites = new Set();
-        saveFavoritesLocal();
+        clearSignedInFavorites();
         updateNavbarForUser(false);
         renderAll();
         hideAccountModal();
@@ -2781,6 +2798,11 @@ if (error) {
     function showAuthModal() {
         document.getElementById('login-tab').style.display = '';
         document.getElementById('signup-tab').style.display = '';
+        const redirectError = document.getElementById('auth-redirect-error');
+        if (redirectError && !PasswordReset.readAuthRedirectError(window.location)) {
+            redirectError.style.display = 'none';
+            redirectError.textContent = '';
+        }
         switchAuthTab('login');
         const modal = document.getElementById('auth-modal');
         modal.style.zIndex = '600';
@@ -2789,6 +2811,31 @@ if (error) {
 
     function hideAuthModal() {
         document.getElementById('auth-modal').classList.remove('open');
+        clearAuthRedirectUrl();
+    }
+
+    function clearAuthRedirectUrl() {
+        if (!window.history || !window.history.replaceState) return;
+        const hash = window.location.hash || '';
+        const search = window.location.search || '';
+        if (!hash && !/[?&](error|error_code|error_description|type)=/.test(search)) return;
+        window.history.replaceState({}, '', PasswordReset.cleanAuthRedirectPath(window.location));
+    }
+
+    function handleAuthRedirectError() {
+        const info = PasswordReset.readAuthRedirectError(window.location);
+        if (!info) return false;
+        const message = PasswordReset.authRedirectErrorMessage(info);
+        const box = document.getElementById('auth-redirect-error');
+        if (box) {
+            box.textContent = message;
+            box.style.display = 'block';
+        }
+        showAuthModal();
+        switchAuthTab('forgot');
+        showToast(message, 'error');
+        clearAuthRedirectUrl();
+        return true;
     }
 
     function switchAuthTab(tab) {
@@ -2811,6 +2858,7 @@ if (error) {
         modal.style.zIndex = '600';
         modal.classList.add('open');
         switchAuthTab('recovery');
+        clearAuthRedirectUrl();
         const input = document.getElementById('recovery-password');
         if (input) input.focus();
     }
@@ -2848,9 +2896,7 @@ if (error) {
         await loadFavoritesFromCloud();
         await loadSavedIcons();
         renderAll();
-        if (window.history && window.history.replaceState) {
-            window.history.replaceState({}, '', window.location.pathname);
-        }
+        clearAuthRedirectUrl();
         showToast('Password updated. You are signed in.');
     }
 
@@ -2954,7 +3000,9 @@ if (error) {
 
     ['auth-modal','account-modal','pro-modal','feedback-modal','pro-tools-modal'].forEach(id => {
         document.getElementById(id).addEventListener('click', function(e) {
-            if (e.target === this) this.classList.remove('open');
+            if (e.target !== this) return;
+            if (id === 'auth-modal') hideAuthModal();
+            else this.classList.remove('open');
         });
     });
     document.addEventListener('keydown', function(e) {
@@ -3754,6 +3802,7 @@ if (error) {
         loadFavoritesFromLocal();
         initDragAndDrop();
         await loadEmojiData();
+        handleAuthRedirectError();
         initSupabase();
         renderAll();
         setTimeout(() => renderStateFlags(), 100);
