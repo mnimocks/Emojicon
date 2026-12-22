@@ -99,6 +99,11 @@
                 </button>
                 <button onclick="handleBulkExport()" id="bulk-export-btn" class="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 rounded-3xl flex items-center gap-x-2 transition-all">
                     <i class="fa-solid fa-download"></i><span>Bulk Export</span>
+                    <span class="tier-badge tier-pro">Pro</span>
+                </button>
+                <button onclick="openExportStudioFromToolbar()" id="export-studio-btn" class="px-5 py-2.5 text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-indigo-500 rounded-3xl flex items-center gap-x-2 transition-all">
+                    <i class="fa-solid fa-file-export"></i><span>Export Studio</span>
+                    <span class="tier-badge tier-pro">Pro</span>
                 </button>
             </div>
         </div>
@@ -143,6 +148,7 @@
                 <a href="privacy.html" class="text-sm text-zinc-400 hover:text-white">Privacy</a>
                 <a href="terms.html" class="text-sm text-zinc-400 hover:text-white">Terms</a>
                 <button type="button" onclick="openProTools('brand')" class="text-sm text-zinc-400 hover:text-white">Pro tools</button>
+                <button type="button" onclick="openExportStudioFromToolbar()" class="text-sm text-zinc-400 hover:text-white">Export Studio · Pro</button>
                 <button type="button" id="feedback-open-btn" onclick="openFeedbackModal()" class="text-sm text-zinc-400 hover:text-white flex items-center gap-2">
                 <i class="fa-solid fa-comment-dots"></i> Feedback
                 </button>
@@ -246,11 +252,14 @@
             <div id="upgrade-cta" style="margin-bottom:1.5rem;">
                 <div style="background:linear-gradient(135deg,rgba(109,40,217,0.2),rgba(192,38,211,0.2)); border:1px solid rgba(139,92,246,0.3); border-radius:1rem; padding:1.25rem;">
                     <p style="font-size:13px; font-weight:600; color:#c4b5fd; margin-bottom:0.25rem;">Upgrade to Pro</p>
-                    <p style="font-size:12px; color:#a78bfa; margin-bottom:0.75rem;">Download your favorited emojis, icons, and symbols as a text file, and save generated icons and emojis to your library.</p>
+                    <p style="font-size:12px; color:#a78bfa; margin-bottom:0.75rem;">Save generated icons, export favorites, and use Export Studio for SVG, JSX, Vue, PNG, ICO, and ZIP packs.</p>
                     <button onclick="startCheckout('price_1TYtvU431kZmrI5QROa5vHhT')" style="width:100%; padding:0.625rem; background:linear-gradient(135deg,#7c3aed,#a21caf); border:none; border-radius:9999px; color:white; font-weight:600; font-size:13px; cursor:pointer; margin-bottom:0.5rem;">Pro Monthly — $5 / mo</button>
                     <button onclick="startCheckout('price_1TYtvY431kZmrI5QzSj3CCoz')" style="width:100%; padding:0.625rem; background:linear-gradient(135deg,#0f766e,#065f46); border:none; border-radius:9999px; color:white; font-weight:600; font-size:13px; cursor:pointer;">Lifetime — $39 one-time</button>
                 </div>
             </div>
+            <button type="button" onclick="hideAccountModal(); openExportStudioFromToolbar();" style="width:100%; padding:0.625rem; background:#27272a; border:1px solid #3f3f46; border-radius:9999px; color:#d4d4d8; font-weight:500; font-size:13px; cursor:pointer; margin-bottom:0.75rem;">
+                Export Studio · Pro
+            </button>
             <div style="display:flex; gap:0.75rem;">
                 <button onclick="syncFavoritesToCloud()" style="flex:1; padding:0.625rem; background:#27272a; border:1px solid #3f3f46; border-radius:9999px; color:#d4d4d8; font-weight:500; font-size:13px; cursor:pointer;">
                     <i class="fa-solid fa-cloud-arrow-up" style="margin-right:6px;"></i>Sync Favorites
@@ -285,7 +294,7 @@
             <button onclick="hideProModal()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#a1a1aa; font-size:1.5rem; cursor:pointer; line-height:1;">×</button>
             <div style="font-size:3rem; margin-bottom:1rem;">⚡</div>
             <h3 style="font-size:1.25rem; font-weight:600; margin-bottom:0.5rem;">Pro Feature</h3>
-            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">This is a Pro feature. Upgrade to save generated icons and emojis to your library, rename or delete them, or export favorites as a text file.</p>
+            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">This is a Pro feature. Upgrade to save generated icons and emojis, export favorites, or open Export Studio for optimized SVG, code snippets, contrast preview, and ZIP packs.</p>
             <button onclick="startCheckout('price_1TYtvU431kZmrI5QROa5vHhT')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#7c3aed,#a21caf); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.5rem;">Pro Monthly — $5 / mo</button>
             <button onclick="startCheckout('price_1TYtvY431kZmrI5QzSj3CCoz')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#0f766e,#065f46); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.75rem;">Lifetime — $39 one-time ⭐</button>
             <button onclick="hideProModal()" style="width:100%; padding:0.75rem; background:none; border:none; color:#71717a; font-size:13px; cursor:pointer;">Maybe later</button>
@@ -308,12 +317,164 @@
         </div>
     </div>
 
+    <!-- PRO EXPORT STUDIO -->
+    <div id="export-studio-modal" class="modal-overlay">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-4xl p-6 relative max-h-[92vh] overflow-y-auto">
+            <button type="button" onclick="closeExportStudio()" class="absolute top-4 right-4 text-2xl leading-none text-zinc-400 hover:text-white">×</button>
+            <div class="flex items-center gap-2 mb-1">
+                <h3 class="text-xl font-semibold">Pro Export Studio</h3>
+                <span class="tier-badge tier-pro">Pro</span>
+            </div>
+            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, Vue, CSS, PNG, or ICO. Pack favorites or saved items as a sprite or ZIP.</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button type="button" id="studio-tab-btn-export" onclick="ProStudio.showTab('export')">Export</button>
+                <button type="button" id="studio-tab-btn-optimize" onclick="ProStudio.showTab('optimize')">Optimizer</button>
+                <button type="button" id="studio-tab-btn-contrast" onclick="ProStudio.showTab('contrast')">Contrast</button>
+                <button type="button" id="studio-tab-btn-pack" onclick="ProStudio.showTab('pack')">Pack Builder</button>
+            </div>
+
+            <div id="studio-tab-export">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                    <div>
+                        <p class="text-xs text-zinc-500 mb-2">Light background</p>
+                        <div class="flex gap-2 mb-2" id="studio-preview-light-row">
+                            <div id="studio-preview-light-16" class="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                            <div id="studio-preview-light-24" class="w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                            <div id="studio-preview-light-32" class="w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                            <div id="studio-preview-light-64" class="w-20 h-20 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-xs text-zinc-500 mb-2">Dark background</p>
+                        <div class="flex gap-2 mb-2">
+                            <div id="studio-preview-dark-16" class="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                            <div id="studio-preview-dark-24" class="w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                            <div id="studio-preview-dark-32" class="w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                            <div id="studio-preview-dark-64" class="w-20 h-20 rounded-lg flex items-center justify-center overflow-hidden"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <label class="text-xs text-zinc-400 flex items-center gap-2">Base size
+                        <select id="studio-base-size" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200">
+                            <option value="24">24px</option>
+                            <option value="32">32px</option>
+                            <option value="48">48px</option>
+                            <option value="64">64px</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button type="button" onclick="ProStudio.copyOptimized()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Copy optimized SVG</button>
+                    <button type="button" onclick="ProStudio.downloadOptimized()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download SVG</button>
+                    <button type="button" onclick="ProStudio.copyFormat('jsx')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy JSX</button>
+                    <button type="button" onclick="ProStudio.copyFormat('vue')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy Vue</button>
+                    <button type="button" onclick="ProStudio.copyFormat('css')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy CSS URI</button>
+                    <button type="button" onclick="ProStudio.downloadPngs()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">PNG @1x @2x @3x</button>
+                    <button type="button" onclick="ProStudio.downloadIco()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Favicon ICO</button>
+                </div>
+                <label class="text-xs text-zinc-500">React / JSX</label>
+                <textarea id="studio-jsx" readonly class="modal-input font-mono text-xs" rows="5"></textarea>
+                <label class="text-xs text-zinc-500">Vue SFC</label>
+                <textarea id="studio-vue" readonly class="modal-input font-mono text-xs" rows="4"></textarea>
+                <label class="text-xs text-zinc-500">CSS data URI</label>
+                <textarea id="studio-css" readonly class="modal-input font-mono text-xs" rows="4"></textarea>
+            </div>
+
+            <div id="studio-tab-optimize" class="hidden">
+                <label class="flex items-center gap-2 text-sm text-zinc-300 mb-3">
+                    <input id="studio-current-color" type="checkbox"> Convert monochrome fills and strokes to currentColor
+                </label>
+                <p class="text-sm text-zinc-400 mb-3">Before <span id="studio-opt-before" class="text-zinc-200">0 B</span> → after <span id="studio-opt-after" class="text-zinc-200">0 B</span> · saved <span id="studio-opt-saved" class="text-emerald-400">0 B (0%)</span></p>
+                <textarea id="studio-opt-output" readonly class="modal-input font-mono text-xs" rows="10"></textarea>
+                <div class="flex gap-2">
+                    <button type="button" onclick="ProStudio.copyOptimized()" class="modal-btn">Copy optimized SVG</button>
+                    <button type="button" onclick="ProStudio.downloadOptimized()" class="px-4 py-3 rounded-full bg-zinc-800 border border-zinc-700 text-sm">Download</button>
+                </div>
+            </div>
+
+            <div id="studio-tab-contrast" class="hidden">
+                <p class="text-sm text-zinc-400 mb-3">Preview optical weight at 16, 24, 32, and 64 px on brand backgrounds. WCAG contrast is shown when the drawing has one solid paint color.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <p class="text-xs text-zinc-500 mb-2">Light</p>
+                        <div class="flex items-center gap-2 mb-2">
+                            <input id="studio-light-picker" type="color" value="#ffffff" class="w-10 h-8 bg-transparent border-0">
+                            <input id="studio-light-hex" class="modal-input mb-0" value="#ffffff">
+                        </div>
+                        <div class="flex gap-2 mb-3">
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#ffffff" onclick="ProStudio.setBackground('light','#ffffff')" aria-label="Light preset white"></button>
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#f4f4f5" onclick="ProStudio.setBackground('light','#f4f4f5')" aria-label="Light preset zinc"></button>
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#e0e7ff" onclick="ProStudio.setBackground('light','#e0e7ff')" aria-label="Light preset indigo"></button>
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#fef3c7" onclick="ProStudio.setBackground('light','#fef3c7')" aria-label="Light preset amber"></button>
+                        </div>
+                        <div class="flex gap-2 items-end mb-2">
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-light-16" class="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">16</span></div>
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-light-24" class="w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">24</span></div>
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-light-32" class="w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">32</span></div>
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-light-64" class="w-20 h-20 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">64</span></div>
+                        </div>
+                        <p id="studio-contrast-light" class="text-xs text-zinc-300">Contrast n/a</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-zinc-500 mb-2">Dark</p>
+                        <div class="flex items-center gap-2 mb-2">
+                            <input id="studio-dark-picker" type="color" value="#18181b" class="w-10 h-8 bg-transparent border-0">
+                            <input id="studio-dark-hex" class="modal-input mb-0" value="#18181b">
+                        </div>
+                        <div class="flex gap-2 mb-3">
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#09090b" onclick="ProStudio.setBackground('dark','#09090b')" aria-label="Dark preset black"></button>
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#18181b" onclick="ProStudio.setBackground('dark','#18181b')" aria-label="Dark preset zinc"></button>
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#1e1b4b" onclick="ProStudio.setBackground('dark','#1e1b4b')" aria-label="Dark preset indigo"></button>
+                            <button type="button" class="w-7 h-7 rounded-full border border-zinc-600" style="background:#3f1d1d" onclick="ProStudio.setBackground('dark','#3f1d1d')" aria-label="Dark preset rose"></button>
+                        </div>
+                        <div class="flex gap-2 items-end mb-2">
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-dark-16" class="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">16</span></div>
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-dark-24" class="w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">24</span></div>
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-dark-32" class="w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">32</span></div>
+                            <div class="flex flex-col items-center gap-1"><div id="studio-contrast-dark-64" class="w-20 h-20 rounded-lg flex items-center justify-center overflow-hidden"></div><span class="text-[10px] text-zinc-500">64</span></div>
+                        </div>
+                        <p id="studio-contrast-dark" class="text-xs text-zinc-300">Contrast n/a</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="studio-tab-pack" class="hidden">
+                <p class="text-sm text-zinc-400 mb-3">Turn favorites or your saved library into a sprite sheet, a branded ZIP, or a Figma-ready folder of 24px and 48px SVGs.</p>
+                <label class="text-xs text-zinc-500" for="studio-pack-source">Source</label>
+                <select id="studio-pack-source" class="modal-input">
+                    <option value="favorites">Favorites</option>
+                    <option value="saved">Saved library</option>
+                    <option value="current">Current item</option>
+                </select>
+                <div class="flex flex-wrap gap-3 mb-3 items-center">
+                    <label class="text-xs text-zinc-400 flex items-center gap-2">Color <input id="studio-pack-color" type="color" value="#18181b" class="w-8 h-8 bg-transparent border-0"></label>
+                    <label class="text-xs text-zinc-400 flex items-center gap-2">Padding <input id="studio-pack-padding" type="number" min="0" max="16" value="0" class="w-16 bg-zinc-800 border border-zinc-700 rounded-lg px-2 py-1"></label>
+                    <label class="text-xs text-zinc-300 flex items-center gap-2"><input id="studio-pack-optimize" type="checkbox" checked> Optimize SVGs</label>
+                    <label class="text-xs text-zinc-300 flex items-center gap-2"><input id="studio-pack-png" type="checkbox" checked> Include PNG @1x @2x @3x</label>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <button type="button" onclick="ProStudio.buildSprite()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Build sprite sheet</button>
+                    <button type="button" onclick="ProStudio.copySprite()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy sprite</button>
+                    <button type="button" onclick="ProStudio.downloadBrandedZip()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download branded ZIP</button>
+                    <button type="button" onclick="ProStudio.downloadFigmaZip()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download Figma ZIP</button>
+                    <button type="button" onclick="ProStudio.downloadTextFavorites()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Favorites text file</button>
+                </div>
+                <label class="text-xs text-zinc-500">Sprite sheet</label>
+                <textarea id="studio-sprite-output" readonly class="modal-input font-mono text-xs" rows="6"></textarea>
+                <label class="text-xs text-zinc-500">Usage snippet</label>
+                <textarea id="studio-sprite-snippet" readonly class="modal-input font-mono text-xs" rows="2"></textarea>
+            </div>
+        </div>
+    </div>
+
     <!-- PRO TOOLS -->
     <div id="pro-tools-modal" class="modal-overlay">
         <div style="background:#18181b; border:1px solid #3f3f46; border-radius:1.5rem; width:100%; max-width:32rem; padding:1.75rem; position:relative; max-height:90vh; overflow:auto;">
             <button onclick="closeProTools()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#a1a1aa; font-size:1.5rem; cursor:pointer; line-height:1;">×</button>
             <h3 style="font-size:1.25rem; font-weight:600; margin-bottom:0.35rem;">Pro tools</h3>
             <p style="font-size:13px; color:#71717a; margin-bottom:1rem;">Brand kit, team collections, and API access. Free accounts can look; applying them opens upgrade.</p>
+            <button type="button" onclick="closeProTools(); openExportStudioFromToolbar();" class="mb-3 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">Export Studio · Pro</button>
             <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
                 <button type="button" id="pro-tab-btn-brand" onclick="showProTab('brand')">Brand Kit</button>
                 <button type="button" id="pro-tab-btn-team" onclick="showProTab('team')">Team</button>
@@ -460,6 +621,11 @@
     <script src="/drag-drop.js"></script>
     <script src="/lib/favorites.js"></script>
     <script src="/lib/password-reset.js"></script>
+    <script src="/svg-optimize.js"></script>
+    <script src="/export-formats.js"></script>
+    <script src="/zip-store.js"></script>
+    <script src="/sprite-pack.js"></script>
+    <script src="/pro-studio.js"></script>
     <script>
     // ─── SUPABASE ────────────────────────────────────────────────────────────────
     const SUPABASE_URL = 'https://xljsrkreacyfdhdnsfix.supabase.co';
@@ -2666,12 +2832,12 @@ if (error) {
         if (isPro()) {
             badge.className = 'tier-badge tier-pro';
             badge.textContent = currentTier === 'pro_lifetime' ? 'Pro Lifetime' : 'Pro Monthly';
-            features.innerHTML = '✓ Favorites sync across devices<br>✓ Saved library of generated icons and emojis<br>✓ Favorites export (text file)<br>✓ Brand kit<br>✓ Team collections<br>✓ API access';
+            features.innerHTML = '✓ Favorites sync across devices<br>✓ Saved library of generated icons and emojis<br>✓ Favorites export (text file)<br>✓ Export Studio<br>✓ Brand kit<br>✓ Team collections<br>✓ API access';
             upgradeCta.style.display = 'none';
         } else {
             badge.className = 'tier-badge tier-free';
             badge.textContent = 'Free';
-            features.innerHTML = '✓ Favorites sync across devices<br>✗ Saved library (Pro only)<br>✗ Favorites export (Pro only)<br>✗ Brand kit (Pro only)<br>✗ Team collections (Pro only)<br>✗ API access (Pro only)';
+            features.innerHTML = '✓ Favorites sync across devices<br>✗ Saved library (Pro only)<br>✗ Favorites export (Pro only)<br>✗ Export Studio (Pro only)<br>✗ Brand kit (Pro only)<br>✗ Team collections (Pro only)<br>✗ API access (Pro only)';
             upgradeCta.style.display = 'block';
         }
         hideDeleteAccount();
@@ -2906,6 +3072,7 @@ if (error) {
         hideProModal();
         closeFeedbackModal();
         closeProTools();
+        closeExportStudio();
         closeIconGenerator();
         closeEmojiGenerator();
     }
@@ -2998,7 +3165,7 @@ if (error) {
     }
     function hideProModal()  { document.getElementById('pro-modal').classList.remove('open'); }
 
-    ['auth-modal','account-modal','pro-modal','feedback-modal','pro-tools-modal'].forEach(id => {
+    ['auth-modal','account-modal','pro-modal','feedback-modal','pro-tools-modal','export-studio-modal'].forEach(id => {
         document.getElementById(id).addEventListener('click', function(e) {
             if (e.target !== this) return;
             if (id === 'auth-modal') hideAuthModal();
@@ -3012,10 +3179,121 @@ if (error) {
         if (e.target === this) closeIconGenerator();
     });
 
-    // ─── BULK EXPORT ─────────────────────────────────────────────────────────────
-    function handleBulkExport() {
-        if (!currentUser) { showAuthModal(); return; }
-        if (!isPro()) { showProModal(); return; }
+    // ─── PRO EXPORT STUDIO ───────────────────────────────────────────────────────
+    let iconPathMap = null;
+
+    function requireStudio() {
+        if (!currentUser) { showAuthModal(); return false; }
+        if (!isPro()) { showProModal(); return false; }
+        return true;
+    }
+
+    function closeExportStudio() {
+        if (window.ProStudio) ProStudio.close();
+    }
+
+    async function loadIconPaths() {
+        if (iconPathMap) return iconPathMap;
+        const res = await fetch('/data/icon-paths.json');
+        if (!res.ok) throw new Error('Could not load icon paths');
+        const doc = await res.json();
+        iconPathMap = new Map((doc.icons || []).map(entry => [entry.class, entry]));
+        return iconPathMap;
+    }
+
+    async function svgForBuiltinIcon(item) {
+        const map = await loadIconPaths();
+        const entry = map.get(item.class);
+        if (!entry) throw new Error('No SVG path for this icon');
+        return ExportFormats.builtinSvg(entry, { fill: brandIconColor() });
+    }
+
+    async function svgForEmoji(item) {
+        const url = emojiToTwemojiUrl(item.emoji);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Could not load the emoji SVG');
+        return await res.text();
+    }
+
+    function studioHost() {
+        return {
+            toast: showToast,
+            collectPackItems,
+            downloadTextFavorites: exportFavoritesText,
+        };
+    }
+
+    async function openStudioWithItem(item, tab) {
+        if (!requireStudio()) return;
+        ProStudio.setHost(studioHost());
+        ProStudio.open(item, { tab: tab || 'export', host: studioHost() });
+    }
+
+    async function openStudioForIcon(item) {
+        if (!requireStudio()) return;
+        try {
+            const svg = await svgForBuiltinIcon(item);
+            await openStudioWithItem({ name: item.name, svg, kind: 'icon', key: item.class }, 'export');
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    async function openStudioForEmoji(item) {
+        if (!requireStudio()) return;
+        try {
+            const svg = await svgForEmoji(item);
+            await openStudioWithItem({ name: item.name, svg, kind: 'emoji', key: item.emoji }, 'contrast');
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    function openStudioForSaved(item) {
+        if (!requireStudio()) return;
+        openStudioWithItem({ name: item.name, svg: item.svg, kind: SavedLibrary.savedKind(item), key: item.id }, 'export');
+    }
+
+    function openStudioForSvg(svg, name, kind) {
+        if (!requireStudio()) return;
+        openStudioWithItem({ name: name || 'Generated', svg, kind: kind || 'svg' }, 'export');
+    }
+
+    async function openExportStudioFromToolbar() {
+        if (!requireStudio()) return;
+        const firstIcon = iconData.find(i => favorites.has(i.class));
+        if (firstIcon) { await openStudioForIcon(firstIcon); return; }
+        const firstSaved = savedIcons.find(row => IconAppearance.isSafeIconSvg(row.svg));
+        if (firstSaved) { openStudioForSaved(firstSaved); return; }
+        try {
+            const svg = await svgForBuiltinIcon(iconData[0]);
+            await openStudioWithItem({ name: iconData[0].name, svg, kind: 'icon' }, 'export');
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    async function collectPackItems(source) {
+        const items = [];
+        if (source === 'current' && ProStudio.state.item) return [ProStudio.state.item];
+        if (source === 'saved') {
+            savedIcons.forEach(row => {
+                if (IconAppearance.isSafeIconSvg(row.svg)) items.push({ name: row.name, svg: row.svg });
+            });
+            return items;
+        }
+        const map = await loadIconPaths();
+        for (const icon of iconData.filter(i => favorites.has(i.class))) {
+            const entry = map.get(icon.class);
+            if (entry) items.push({ name: icon.name, svg: ExportFormats.builtinSvg(entry, { fill: brandIconColor() }) });
+        }
+        for (const emoji of emojiData.filter(e => favorites.has(e.emoji))) {
+            try { items.push({ name: emoji.name, svg: await svgForEmoji(emoji) }); } catch (err) { /* skip */ }
+        }
+        return items;
+    }
+
+    function exportFavoritesText() {
         const favEmojis  = emojiData.filter(e => favorites.has(e.emoji));
         const favIcons   = iconData.filter(i => favorites.has(i.class));
         const favSymbols = symbolData.filter(s => favorites.has(s.symbol));
@@ -3044,6 +3322,20 @@ if (error) {
         a.href = url; a.download = 'getemojicon-favorites.txt';
         a.click(); URL.revokeObjectURL(url);
         showToast(`Exported ${total} favorites!`);
+    }
+
+    // ─── BULK EXPORT ─────────────────────────────────────────────────────────────
+    function handleBulkExport() {
+        if (!currentUser) { showAuthModal(); return; }
+        if (!isPro()) { showProModal(); return; }
+        ProStudio.setHost(studioHost());
+        const first = iconData.find(i => favorites.has(i.class));
+        const openPack = (item) => ProStudio.open(item || { name: 'Pack', svg: '' }, { tab: 'pack', packSource: 'favorites', host: studioHost() });
+        if (first) {
+            svgForBuiltinIcon(first).then(svg => openPack({ name: first.name, svg, kind: 'icon' })).catch(() => openPack(null));
+            return;
+        }
+        openPack(savedIcons[0] ? { name: savedIcons[0].name, svg: savedIcons[0].svg } : null);
     }
 
     // ─── RENDER ──────────────────────────────────────────────────────────────────
@@ -3104,8 +3396,15 @@ if (error) {
         del.textContent = 'Delete';
         del.setAttribute('aria-label', 'Delete ' + item.name);
         del.onclick = e => { e.stopPropagation(); deleteSavedItem(item); };
+        const studio = document.createElement('button');
+        studio.type = 'button';
+        studio.className = 'text-indigo-300 hover:text-white';
+        studio.textContent = isPro() ? 'Export' : 'Export · Pro';
+        studio.setAttribute('aria-label', 'Export ' + item.name);
+        studio.onclick = e => { e.stopPropagation(); openStudioForSaved(item); };
         tools.appendChild(rename);
         tools.appendChild(del);
+        tools.appendChild(studio);
         card.appendChild(well);
         card.appendChild(nameDiv);
         card.appendChild(tools);
@@ -3207,6 +3506,13 @@ if (error) {
 
             card.appendChild(emojiDiv);
             card.appendChild(nameDiv);
+            const studio = document.createElement('button');
+            studio.type = 'button';
+            studio.className = 'mt-2 text-[11px] text-indigo-300 hover:text-white';
+            studio.textContent = isPro() ? 'Export' : 'Export · Pro';
+            studio.setAttribute('aria-label', 'Export ' + item.name);
+            studio.onclick = e => { e.stopPropagation(); openStudioForEmoji(item); };
+            card.appendChild(studio);
             const heart = document.createElement('div');
             heart.className = `heart-btn${isFavorited(item.emoji) ? ' favorited' : ''}`;
             heart.innerHTML = '<i class="fa-solid fa-heart text-xs"></i>';
@@ -3251,6 +3557,13 @@ if (error) {
         label.textContent = item.name;
         card.appendChild(glyph);
         card.appendChild(label);
+        const studio = document.createElement('button');
+        studio.type = 'button';
+        studio.className = 'mt-2 text-[11px] text-indigo-300 hover:text-white';
+        studio.textContent = isPro() ? 'Export' : 'Export · Pro';
+        studio.setAttribute('aria-label', 'Export ' + item.name);
+        studio.onclick = e => { e.stopPropagation(); openStudioForIcon(item); };
+        card.appendChild(studio);
         const heart = document.createElement('div');
         heart.className = `heart-btn${isFavorited(item.class) ? ' favorited' : ''}`;
         heart.innerHTML = '<i class="fa-solid fa-heart text-xs"></i>';
@@ -3481,8 +3794,17 @@ if (error) {
                 };
                 row.appendChild(button);
             });
+            const studio = document.createElement('button');
+            studio.type = 'button';
+            studio.className = 'ai-icon-btn';
+            studio.textContent = isPro() ? 'Studio' : 'Studio · Pro';
+            studio.onclick = (event) => {
+                event.stopPropagation();
+                openStudioForSvg(svg, name, kind);
+            };
             wrap.appendChild(save);
             wrap.appendChild(row);
+            wrap.appendChild(studio);
         }
 
         async function saveGeneratedItem(svg, name, kind) {

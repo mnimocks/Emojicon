@@ -1,0 +1,328 @@
+// Multi-format export helpers for Pro Export Studio: JSX, Vue SFC, CSS data
+// URI, PNG raster sizes, and a PNG-in-ICO favicon bundle. Canvas work stays
+// in the browser; the string and ICO encoders run in Node tests too.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ExportFormats = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const ATTR_CAMEL = {
+    'accent-height': 'accentHeight',
+    'alignment-baseline': 'alignmentBaseline',
+    'baseline-shift': 'baselineShift',
+    'clip-path': 'clipPath',
+    'clip-rule': 'clipRule',
+    'clipPathUnits': 'clipPathUnits',
+    'color-interpolation': 'colorInterpolation',
+    'color-interpolation-filters': 'colorInterpolationFilters',
+    'dominant-baseline': 'dominantBaseline',
+    'fill-opacity': 'fillOpacity',
+    'fill-rule': 'fillRule',
+    'flood-color': 'floodColor',
+    'flood-opacity': 'floodOpacity',
+    'font-family': 'fontFamily',
+    'font-size': 'fontSize',
+    'font-size-adjust': 'fontSizeAdjust',
+    'font-stretch': 'fontStretch',
+    'font-style': 'fontStyle',
+    'font-variant': 'fontVariant',
+    'font-weight': 'fontWeight',
+    'glyph-orientation-horizontal': 'glyphOrientationHorizontal',
+    'glyph-orientation-vertical': 'glyphOrientationVertical',
+    'horiz-adv-x': 'horizAdvX',
+    'horiz-origin-x': 'horizOriginX',
+    'image-rendering': 'imageRendering',
+    'letter-spacing': 'letterSpacing',
+    'lighting-color': 'lightingColor',
+    'marker-end': 'markerEnd',
+    'marker-mid': 'markerMid',
+    'marker-start': 'markerStart',
+    'overline-position': 'overlinePosition',
+    'overline-thickness': 'overlineThickness',
+    'paint-order': 'paintOrder',
+    'pointer-events': 'pointerEvents',
+    'shape-rendering': 'shapeRendering',
+    'stop-color': 'stopColor',
+    'stop-opacity': 'stopOpacity',
+    'strikethrough-position': 'strikethroughPosition',
+    'strikethrough-thickness': 'strikethroughThickness',
+    'stroke-dasharray': 'strokeDasharray',
+    'stroke-dashoffset': 'strokeDashoffset',
+    'stroke-linecap': 'strokeLinecap',
+    'stroke-linejoin': 'strokeLinejoin',
+    'stroke-miterlimit': 'strokeMiterlimit',
+    'stroke-opacity': 'strokeOpacity',
+    'stroke-width': 'strokeWidth',
+    'text-anchor': 'textAnchor',
+    'text-decoration': 'textDecoration',
+    'text-rendering': 'textRendering',
+    'underline-position': 'underlinePosition',
+    'underline-thickness': 'underlineThickness',
+    'unicode-bidi': 'unicodeBidi',
+    'unicode-range': 'unicodeRange',
+    'units-per-em': 'unitsPerEm',
+    'v-alphabetic': 'vAlphabetic',
+    'v-hanging': 'vHanging',
+    'v-ideographic': 'vIdeographic',
+    'v-mathematical': 'vMathematical',
+    'vector-effect': 'vectorEffect',
+    'vert-adv-y': 'vertAdvY',
+    'vert-origin-x': 'vertOriginX',
+    'vert-origin-y': 'vertOriginY',
+    'word-spacing': 'wordSpacing',
+    'writing-mode': 'writingMode',
+    'xlink:href': 'xlinkHref',
+    'xml:space': 'xmlSpace',
+    'xmlns:xlink': 'xmlnsXlink',
+    class: 'className',
+    tabindex: 'tabIndex',
+  };
+
+  const ICO_SIZES = [16, 32, 48];
+  const BASE_SIZES = [24, 32, 48, 64];
+
+  function slugName(name) {
+    return String(name || 'icon')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60)
+      .replace(/-+$/g, '') || 'icon';
+  }
+
+  function componentName(name) {
+    const parts = String(name || 'Icon')
+      .replace(/[^a-zA-Z0-9]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    let id = parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('');
+    if (!id) id = 'Icon';
+    if (/^[0-9]/.test(id)) id = 'Icon' + id;
+    if (id.toLowerCase() === 'svg') id = 'SvgIcon';
+    return id;
+  }
+
+  function camelAttr(name) {
+    if (ATTR_CAMEL[name]) return ATTR_CAMEL[name];
+    if (name.indexOf(':') >= 0 || name.indexOf('-') >= 0) {
+      return name.replace(/[:\-]([a-z])/gi, (_, ch) => ch.toUpperCase());
+    }
+    return name;
+  }
+
+  function camelCaseSvg(svg) {
+    return String(svg || '').replace(/<([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/g, (full, tag, attrs, close) => {
+      const next = attrs.replace(/([:@\w-]+)\s*=/g, (m, attr) => camelAttr(attr) + '=');
+      return '<' + tag + next + close + '>';
+    });
+  }
+
+  function ensureXmlns(svg) {
+    return String(svg || '').replace(/<svg\b([^>]*)>/i, (full, attrs) => {
+      let next = attrs;
+      if (!/\sxmlns=/.test(next)) next += ' xmlns="http://www.w3.org/2000/svg"';
+      return '<svg' + next + '>';
+    });
+  }
+
+  function toJsx(svg, name) {
+    const ident = componentName(name);
+    let body = camelCaseSvg(ensureXmlns(String(svg || '').trim()));
+    body = body.replace(/<svg\b/, '<svg {...props}');
+    return 'export function ' + ident + '(props) {\n  return (\n    ' + body + '\n  );\n}\n';
+  }
+
+  function toVue(svg) {
+    const body = ensureXmlns(String(svg || '').trim());
+    return '<template>\n  ' + body + '\n</template>\n';
+  }
+
+  function encodeSvgDataUri(svg) {
+    const cleaned = ensureXmlns(String(svg || '').trim())
+      .replace(/\s+/g, ' ')
+      .replace(/"/g, "'");
+    return 'data:image/svg+xml,' + encodeURIComponent(cleaned)
+      .replace(/'/g, '%27')
+      .replace(/\(/g, '%28')
+      .replace(/\)/g, '%29');
+  }
+
+  function toCssDataUri(svg, className) {
+    const uri = encodeSvgDataUri(svg);
+    const cls = '.' + slugName(className || 'icon');
+    return {
+      uri,
+      css: cls + ' {\n  background-image: url("' + uri + '");\n  background-repeat: no-repeat;\n  background-size: contain;\n}\n',
+    };
+  }
+
+  function sizedSvg(svg, px) {
+    const size = String(Math.max(1, Math.round(Number(px) || 24)));
+    return ensureXmlns(svg).replace(/<svg\b([^>]*)>/i, (full, attrs) => {
+      let next = attrs.replace(/\s(?:width|height)="[^"]*"/g, '');
+      return '<svg' + next + ' width="' + size + '" height="' + size + '">';
+    });
+  }
+
+  function builtinSvg(entry, options) {
+    const opts = options || {};
+    const w = Number(entry && entry.w) || 24;
+    const h = Number(entry && entry.h) || 24;
+    const fill = opts.fill || '#18181b';
+    const size = opts.size ? Math.max(1, Math.round(Number(opts.size))) : null;
+    const path = String((entry && entry.path) || '');
+    const dim = size ? ' width="' + size + '" height="' + size + '"' : '';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '"' + dim + ' fill="' + fill + '"><path d="' + path.replace(/"/g, '') + '"/></svg>';
+  }
+
+  function u16(view, offset, value) { view.setUint16(offset, value, true); }
+  function u32(view, offset, value) { view.setUint32(offset, value >>> 0, true); }
+
+  function asBytes(value) {
+    if (value instanceof Uint8Array) return value;
+    if (typeof ArrayBuffer !== 'undefined' && value instanceof ArrayBuffer) return new Uint8Array(value);
+    if (typeof Buffer !== 'undefined' && Buffer.isBuffer && Buffer.isBuffer(value)) {
+      return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    }
+    return new Uint8Array(value || []);
+  }
+
+  // PNG-in-ICO: ICONDIR + ICONDIRENTRY per image + concatenated PNG payloads.
+  function encodeIco(images) {
+    const list = (images || []).map((img) => ({
+      width: Math.max(1, Math.min(256, Math.round(Number(img.width) || 16))),
+      height: Math.max(1, Math.min(256, Math.round(Number(img.height) || img.width || 16))),
+      png: asBytes(img.png),
+    })).filter((img) => img.png.length);
+    const count = list.length;
+    const headerSize = 6 + 16 * count;
+    let payload = 0;
+    for (const img of list) payload += img.png.length;
+    const out = new Uint8Array(headerSize + payload);
+    const view = new DataView(out.buffer);
+    u16(view, 0, 0);
+    u16(view, 2, 1);
+    u16(view, 4, count);
+    let offset = headerSize;
+    list.forEach((img, i) => {
+      const entry = 6 + i * 16;
+      out[entry] = img.width >= 256 ? 0 : img.width;
+      out[entry + 1] = img.height >= 256 ? 0 : img.height;
+      out[entry + 2] = 0;
+      out[entry + 3] = 0;
+      u16(view, entry + 4, 1);
+      u16(view, entry + 6, 32);
+      u32(view, entry + 8, img.png.length);
+      u32(view, entry + 12, offset);
+      out.set(img.png, offset);
+      offset += img.png.length;
+    });
+    return out;
+  }
+
+  function parseIco(bytes) {
+    const data = asBytes(bytes);
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const reserved = view.getUint16(0, true);
+    const type = view.getUint16(2, true);
+    const count = view.getUint16(4, true);
+    const images = [];
+    for (let i = 0; i < count; i++) {
+      const entry = 6 + i * 16;
+      const width = data[entry] || 256;
+      const height = data[entry + 1] || 256;
+      const size = view.getUint32(entry + 8, true);
+      const offset = view.getUint32(entry + 12, true);
+      images.push({
+        width,
+        height,
+        planes: view.getUint16(entry + 4, true),
+        bitCount: view.getUint16(entry + 6, true),
+        size,
+        offset,
+        png: data.subarray(offset, offset + size),
+      });
+    }
+    return { reserved, type, count, images };
+  }
+
+  function rasterizeSvg(svg, size) {
+    const px = Math.max(1, Math.round(Number(size) || 24));
+    return new Promise((resolve, reject) => {
+      if (typeof document === 'undefined') {
+        reject(new Error('PNG export needs a browser canvas'));
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = px;
+        canvas.height = px;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, px, px);
+        ctx.drawImage(img, 0, 0, px, px);
+        canvas.toBlob((blob) => {
+          if (!blob) { reject(new Error('Could not make the PNG')); return; }
+          resolve(blob);
+        }, 'image/png');
+      };
+      img.onerror = () => reject(new Error('Could not read the SVG'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sizedSvg(svg, px));
+    });
+  }
+
+  async function blobBytes(blob) {
+    if (blob.arrayBuffer) return new Uint8Array(await blob.arrayBuffer());
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(new Uint8Array(reader.result));
+      reader.onerror = () => reject(new Error('Could not read PNG bytes'));
+      reader.readAsArrayBuffer(blob);
+    });
+  }
+
+  async function rasterizePngSet(svg, baseSize) {
+    const base = BASE_SIZES.includes(Number(baseSize)) ? Number(baseSize) : 24;
+    const scales = [1, 2, 3];
+    const out = [];
+    for (const scale of scales) {
+      const px = base * scale;
+      const blob = await rasterizeSvg(svg, px);
+      out.push({ scale, size: px, blob, nameSuffix: scale === 1 ? '' : '@' + scale + 'x' });
+    }
+    return out;
+  }
+
+  async function buildIco(svg, sizes) {
+    const list = sizes && sizes.length ? sizes : ICO_SIZES;
+    const images = [];
+    for (const size of list) {
+      const blob = await rasterizeSvg(svg, size);
+      images.push({ width: size, height: size, png: await blobBytes(blob) });
+    }
+    return encodeIco(images);
+  }
+
+  return {
+    ICO_SIZES,
+    BASE_SIZES,
+    slugName,
+    componentName,
+    camelAttr,
+    camelCaseSvg,
+    toJsx,
+    toVue,
+    encodeSvgDataUri,
+    toCssDataUri,
+    sizedSvg,
+    builtinSvg,
+    encodeIco,
+    parseIco,
+    rasterizeSvg,
+    rasterizePngSet,
+    buildIco,
+    blobBytes,
+  };
+});

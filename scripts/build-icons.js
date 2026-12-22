@@ -9,6 +9,8 @@
 // It writes:
 //   index.html             the iconData list between the BUILT-IN ICONS markers
 //   data/catalog.json      "icons" (what /api/library serves); "symbols" is kept
+//   data/icon-paths.json   SVG path data for every built-in icon (the site
+//                          loads this so Pro Export Studio can emit real SVGs)
 //   figma-plugin/ui.html   figma-plugin/ui.src.html with the icon SVGs and the
 //                          symbols filled in (a Figma plugin UI is one file)
 //
@@ -120,6 +122,13 @@ function main() {
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
   catalog.icons = icons.map((i) => ({ class: i.class, name: i.name }));
   fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n');
+
+  const pathsPath = path.join(ROOT, 'data', 'icon-paths.json');
+  const pathDoc = {
+    version: FA_VERSION,
+    icons: icons.map((i) => ({ class: i.class, name: i.name, w: i.w, h: i.h, path: i.path })),
+  };
+  fs.writeFileSync(pathsPath, JSON.stringify(pathDoc) + '\n');
 
   const src = fs.readFileSync(path.join(ROOT, 'figma-plugin', 'ui.src.html'), 'utf8');
   const pluginIcons = icons.map((i) => [i.name, i.class, i.terms, i.w, i.h, i.path]);
