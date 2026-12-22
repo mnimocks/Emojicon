@@ -3,7 +3,11 @@
 A development plugin that runs inside Figma. It lists the GetEmojicon built-in
 icons (Font Awesome Free 6.5.1, the same 1,407 as the site), the emojis (the
 same list the site loads, with the same pictures), and the 47 symbols. Click
-an item to add it to the current page, at the center of the view.
+an item to add it to the current page. The first insert in a session is placed
+at the center of the view. Each later insert sits 16 px to the right of the
+previous one, and wraps onto the next row when that spot would fall outside
+the view. If the previous node was deleted, or scrolling or zooming has moved
+it out of view, the next insert starts at the center of the view again.
 
 - Icons and emojis are added as vectors with `figma.createNodeFromSvg`, scaled
   so the longest side is 48 px. Icons use the color picked in the plugin.
