@@ -33,6 +33,7 @@
         .modal-btn:disabled { background: #3f3f46; color: #71717a; cursor: not-allowed; }
         .modal-overlay { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 300; padding: 1rem; }
         .modal-overlay.open { display: flex; }
+        #auth-modal { z-index: 600; }
         /* Drag and drop: the dock appears under the navbar while a card is dragged (the toast is at the bottom) */
         .drop-dock { display: none; position: fixed; left: 50%; top: 6.5rem; transform: translateX(-50%); z-index: 250; gap: 0.75rem; padding: 0.75rem; background: rgba(24,24,27,0.95); border: 1px solid #3f3f46; border-radius: 1.5rem; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.4); }
         .drop-dock.open { display: flex; }
@@ -149,7 +150,7 @@
     </footer>
 
     <!-- Toast -->
-    <div id="toast" style="display:none; position:fixed; bottom:2rem; left:50%; transform:translateX(-50%); background:#18181b; border:1px solid #3f3f46; color:white; padding:0.875rem 1.5rem; border-radius:9999px; box-shadow:0 25px 50px -12px rgb(0 0 0/0.5); align-items:center; gap:0.75rem; z-index:400; white-space:nowrap;">
+    <div id="toast" style="display:none; position:fixed; bottom:2rem; left:50%; transform:translateX(-50%); background:#18181b; border:1px solid #3f3f46; color:white; padding:0.875rem 1.5rem; border-radius:9999px; box-shadow:0 25px 50px -12px rgb(0 0 0/0.5); align-items:center; gap:0.75rem; z-index:700; white-space:nowrap;">
         <i id="toast-icon" class="fa-solid fa-check-circle text-emerald-400"></i>
         <span id="toast-text" style="font-weight:500;">Copied!</span>
     </div>
@@ -334,7 +335,7 @@
                     </div>
                     <div>
                         <h3 class="text-2xl font-semibold">AI Icon Generator <span class="text-sm font-normal text-zinc-500">(beta)</span></h3>
-                        <p class="text-xs text-zinc-500">Describe the icon you need</p>
+                        <p class="text-xs text-zinc-500">Describe the icon you need. Log in to generate — free accounts can use this.</p>
                         <p class="text-xs text-zinc-600 mt-0.5">Example: draw a cat face with pointed ears, whiskers, and almond-shaped eyes using simple strokes.</p>
                     </div>
                 </div>
@@ -394,7 +395,7 @@
                     </div>
                     <div>
                         <h3 class="text-2xl font-semibold">AI Emoji Generator <span class="text-sm font-normal text-zinc-500">(beta)</span></h3>
-                        <p class="text-xs text-zinc-500">Describe the emoji you want</p>
+                        <p class="text-xs text-zinc-500">Describe the emoji you want. Log in to generate — free accounts can use this.</p>
                         <p class="text-xs text-zinc-600 mt-0.5">Example: a happy cat with big eyes and rosy cheeks</p>
                     </div>
                 </div>
@@ -2619,8 +2620,7 @@ if (error) {
     // The server checks the signed-in session and talks to Stripe and Supabase
     // with keys the browser never sees.
     async function accountApi(action, extra) {
-        const { data } = await sb.auth.getSession();
-        const token = data && data.session && data.session.access_token;
+        const token = await sessionAccessToken();
         if (!token) throw new Error('Log in again first');
         const res = await fetch('/api/account', {
             method: 'POST',
@@ -2730,7 +2730,9 @@ if (error) {
     // ─── AUTH MODAL ──────────────────────────────────────────────────────────────
     function showAuthModal() {
         switchAuthTab('login');
-        document.getElementById('auth-modal').classList.add('open');
+        const modal = document.getElementById('auth-modal');
+        modal.style.zIndex = '600';
+        modal.classList.add('open');
     }
 
     function hideAuthModal() {
@@ -3150,17 +3152,26 @@ if (error) {
         toastTimer = setTimeout(() => toast.style.display = 'none', 2500);
     }
 
+    async function sessionAccessToken() {
+        if (!sb) return '';
+        const { data } = await sb.auth.getSession();
+        return (data && data.session && data.session.access_token) || '';
+    }
+
     // ─── CHECKOUT ────────────────────────────────────────────────────────────────
     async function startCheckout(priceId) {
         if (!currentUser) { showAuthModal(); return; }
         showToast('Redirecting to checkout…', 'info');
         try {
+            const token = await sessionAccessToken();
+            if (!token) { showAuthModal(); throw new Error('Log in again first'); }
             const res = await fetch('/api/create-checkout-session', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ priceId, userId: currentUser.id, userEmail: currentUser.email }),
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                body: JSON.stringify({ priceId }),
             });
             const { url, error } = await res.json();
+            if (res.status === 401) { showAuthModal(); throw new Error(error || 'Log in again first'); }
             if (error) throw new Error(error);
             window.location.href = url;
         } catch (err) {
@@ -3329,18 +3340,33 @@ if (error) {
         async function generateIcons() {
             const prompt = document.getElementById('icon-prompt').value.trim();
             if (!prompt) return;
+            if (!currentUser) {
+                showAuthModal();
+                showToast('Log in to generate icons', 'info');
+                return;
+            }
 
             document.getElementById('icon-loading').classList.remove('hidden');
             document.getElementById('icon-results').classList.add('hidden');
 
             try {
+                const token = await sessionAccessToken();
+                if (!token) {
+                    showAuthModal();
+                    throw new Error('Log in to generate icons');
+                }
                 const res = await fetch('/api/generate-icons', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
                     body: JSON.stringify({ prompt }),
                 });
 
                 const data = await res.json();
+                if (res.status === 401) {
+                    showAuthModal();
+                    throw new Error(data.error || 'Log in to generate icons');
+                }
+                if (res.status === 429) throw new Error(data.error || 'Too many generations. Try again in a few minutes.');
                 if (!res.ok) throw new Error(data.error || 'Failed to generate icons');
 
                 iconBaseSvgs = Array.isArray(data.svgs) ? data.svgs : [];
@@ -3497,18 +3523,33 @@ if (error) {
     async function generateEmojis() {
         const prompt = document.getElementById('emoji-prompt').value.trim();
         if (!prompt) return;
+        if (!currentUser) {
+            showAuthModal();
+            showToast('Log in to generate emojis', 'info');
+            return;
+        }
 
         document.getElementById('emoji-loading').classList.remove('hidden');
         document.getElementById('emoji-results').classList.add('hidden');
 
         try {
+            const token = await sessionAccessToken();
+            if (!token) {
+                showAuthModal();
+                throw new Error('Log in to generate emojis');
+            }
             const res = await fetch('/api/generate-emojis', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
                 body: JSON.stringify({ prompt }),
             });
 
             const data = await res.json();
+            if (res.status === 401) {
+                showAuthModal();
+                throw new Error(data.error || 'Log in to generate emojis');
+            }
+            if (res.status === 429) throw new Error(data.error || 'Too many generations. Try again in a few minutes.');
             if (!res.ok) throw new Error(data.error || 'Failed to generate emojis');
 
             const grid = document.getElementById('emoji-grid');

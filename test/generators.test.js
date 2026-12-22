@@ -254,7 +254,18 @@ test('handlers reject the wrong method and an empty prompt', async () => {
   assert.equal(denied.statusCode, 405);
 
   const missing = mockRes();
-  await generateEmojis({ method: 'POST', body: {} }, missing);
+  await generateEmojis(
+    { method: 'POST', headers: { authorization: 'Bearer good-token' }, body: {} },
+    missing,
+    {
+      client: {
+        auth: {
+          async getUser() { return { data: { user: { id: 'user-1', email: 'a@b.c' } }, error: null }; },
+        },
+      },
+      limiter: { check() { return { ok: true, remaining: 9, retryAfterMs: 0 }; } },
+    },
+  );
   assert.equal(missing.statusCode, 400);
   assert.equal(missing.body.error, 'Missing prompt');
 });

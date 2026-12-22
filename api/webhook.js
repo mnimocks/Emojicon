@@ -1,91 +1,210 @@
-const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
 
-module.exports = async (req, res) => {
+function defaultStripe(env) {
+  if (!env.STRIPE_SECRET_KEY) return null;
+  return require('stripe')(env.STRIPE_SECRET_KEY);
+}
+
+function defaultClient(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+function headerValue(headers, name) {
+  if (!headers) return '';
+  const direct = headers[name] || headers[name.toLowerCase()];
+  if (Array.isArray(direct)) return direct[0] || '';
+  return direct || '';
+}
+
+async function readRawBody(req) {
+  // Do not touch req.body first: Vercel's helper is a getter that parses JSON
+  // and would consume the raw bytes Stripe signatures need.
+  if (Buffer.isBuffer(req.rawBody)) return req.rawBody;
+  if (typeof req.rawBody === 'string') return Buffer.from(req.rawBody);
+
+  const canReadStream = req && typeof req.on === 'function' && req.readableEnded !== true && req.readable !== false;
+  if (canReadStream) {
+    const streamed = await new Promise((resolve, reject) => {
+      const chunks = [];
+      req.on('data', (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+      req.on('end', () => resolve(Buffer.concat(chunks)));
+      req.on('error', reject);
+    });
+    if (streamed.length) return streamed;
+  }
+
+  if (Buffer.isBuffer(req.body)) return req.body;
+  if (typeof req.body === 'string') return Buffer.from(req.body);
+
+  const err = new Error('Raw body required for Stripe signature verification');
+  err.code = 'raw_body';
+  throw err;
+}
+
+function throwIfError(result, label) {
+  if (result && result.error) {
+    const err = new Error(label);
+    err.cause = result.error;
+    throw err;
+  }
+  return result;
+}
+
+function userIdFromSession(session) {
+  return (session && (session.client_reference_id || (session.metadata && session.metadata.supabase_user_id))) || '';
+}
+
+async function loadProfileByCustomer(supabase, customerId) {
+  if (!customerId) return null;
+  const result = await supabase
+    .from('profiles')
+    .select('id, tier, stripe_customer_id, stripe_subscription_id')
+    .eq('stripe_customer_id', customerId)
+    .maybeSingle();
+  throwIfError(result, 'Could not load profile');
+  return result.data || null;
+}
+
+async function fulfillCheckout(stripe, supabase, session) {
+  const userId = userIdFromSession(session);
+  if (!userId) {
+    console.error('Checkout session missing user id', session && session.id);
+    return;
+  }
+  const customerId = session.customer || null;
+
+  if (session.mode === 'payment') {
+    throwIfError(await supabase.from('profiles').upsert({
+      id: userId,
+      tier: 'pro_lifetime',
+      tier_expires_at: null,
+      stripe_customer_id: customerId,
+    }, { onConflict: 'id' }), 'Could not grant lifetime Pro');
+    return;
+  }
+
+  if (session.mode === 'subscription') {
+    const sub = await stripe.subscriptions.retrieve(session.subscription);
+    const expiresAt = new Date(sub.current_period_end * 1000).toISOString();
+    throwIfError(await supabase.from('profiles').upsert({
+      id: userId,
+      tier: 'pro_monthly',
+      tier_expires_at: expiresAt,
+      stripe_customer_id: customerId,
+      stripe_subscription_id: session.subscription,
+    }, { onConflict: 'id' }), 'Could not grant monthly Pro');
+  }
+}
+
+async function applySubscriptionState(supabase, sub, { downgrade }) {
+  const profile = await loadProfileByCustomer(supabase, sub.customer);
+  if (!profile) {
+    const err = new Error('No profile for Stripe customer');
+    throw err;
+  }
+
+  if (profile.tier === 'pro_lifetime') {
+    const patch = {};
+    if (downgrade || sub.status === 'canceled') patch.stripe_subscription_id = null;
+    else if (sub.id) patch.stripe_subscription_id = sub.id;
+    if (Object.keys(patch).length) {
+      throwIfError(await supabase.from('profiles').update(patch).eq('id', profile.id), 'Could not update lifetime profile');
+    }
+    return;
+  }
+
+  if (!downgrade && (sub.status === 'active' || sub.status === 'trialing' || sub.status === 'past_due')) {
+    const expiresAt = sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null;
+    throwIfError(await supabase.from('profiles').update({
+      tier: 'pro_monthly',
+      tier_expires_at: expiresAt,
+      stripe_subscription_id: sub.id,
+    }).eq('id', profile.id), 'Could not update monthly Pro');
+    return;
+  }
+
+  throwIfError(await supabase.from('profiles').update({
+    tier: 'free',
+    tier_expires_at: null,
+    stripe_subscription_id: null,
+  }).eq('id', profile.id), 'Could not downgrade profile');
+}
+
+async function handleWebhook(req, res, deps = {}) {
   if (req.method !== 'POST') {
     res.status(405).end();
     return;
   }
 
-  const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
+  const env = deps.env || process.env;
+  const stripe = deps.stripe || defaultStripe(env);
+  const supabase = deps.client || defaultClient(env);
+  if (!stripe || !supabase) {
+    res.status(503).json({ error: 'Webhook is not set up on the server' });
+    return;
+  }
 
-  const rawBody = await new Promise((resolve, reject) => {
-    const chunks = [];
-    req.on('data', c => chunks.push(c));
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
-  });
+  let rawBody;
+  try {
+    rawBody = deps.rawBody != null ? deps.rawBody : await readRawBody(req);
+  } catch (err) {
+    console.error('Webhook body error:', err && err.message ? err.message : err);
+    res.status(400).json({ error: 'Webhook Error' });
+    return;
+  }
 
   let event;
   try {
-    event = stripe.webhooks.constructEvent(
-      rawBody,
-      req.headers['stripe-signature'],
-      process.env.STRIPE_WEBHOOK_SECRET
-    );
+    const construct = deps.constructEvent || ((body, sig, secret) => stripe.webhooks.constructEvent(body, sig, secret));
+    event = construct(rawBody, headerValue(req.headers, 'stripe-signature'), env.STRIPE_WEBHOOK_SECRET);
   } catch (err) {
-    console.error('Webhook signature error:', err.message);
-    res.status(400).send(`Webhook Error: ${err.message}`);
+    console.error('Webhook signature error:', err && err.message ? err.message : err);
+    res.status(400).json({ error: 'Webhook Error' });
     return;
   }
 
   try {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
-      const userId = session.client_reference_id;
-      const customerId = session.customer;
-
-      if (session.mode === 'payment') {
-        await supabase.from('profiles').upsert({
-          id: userId,
-          tier: 'pro_lifetime',
-          tier_expires_at: null,
-          stripe_customer_id: customerId,
-        }, { onConflict: 'id' });
-
-      } else if (session.mode === 'subscription') {
-        const sub = await stripe.subscriptions.retrieve(session.subscription);
-        const expiresAt = new Date(sub.current_period_end * 1000).toISOString();
-
-        await supabase.from('profiles').upsert({
-          id: userId,
-          tier: 'pro_monthly',
-          tier_expires_at: expiresAt,
-          stripe_customer_id: customerId,
-          stripe_subscription_id: session.subscription,
-        }, { onConflict: 'id' });
+      if (session.payment_status === 'paid') {
+        await fulfillCheckout(stripe, supabase, session);
       }
+    }
+
+    if (event.type === 'checkout.session.async_payment_succeeded') {
+      await fulfillCheckout(stripe, supabase, event.data.object);
     }
 
     if (event.type === 'invoice.payment_succeeded') {
       const invoice = event.data.object;
-      // Skip the initial charge — checkout.session.completed already handled it
       if (invoice.subscription && invoice.billing_reason !== 'subscription_create') {
         const sub = await stripe.subscriptions.retrieve(invoice.subscription);
-        const expiresAt = new Date(sub.current_period_end * 1000).toISOString();
-
-        await supabase.from('profiles')
-          .update({ tier: 'pro_monthly', tier_expires_at: expiresAt })
-          .eq('stripe_customer_id', invoice.customer);
+        await applySubscriptionState(supabase, sub, { downgrade: false });
       }
     }
 
-    if (event.type === 'customer.subscription.deleted') {
+    if (event.type === 'customer.subscription.updated') {
       const sub = event.data.object;
-      await supabase.from('profiles')
-        .update({ tier: 'free', tier_expires_at: null, stripe_subscription_id: null })
-        .eq('stripe_customer_id', sub.customer);
+      const ended = sub.status === 'canceled' || sub.status === 'unpaid' || sub.status === 'incomplete_expired';
+      await applySubscriptionState(supabase, sub, { downgrade: ended });
     }
 
+    if (event.type === 'customer.subscription.deleted') {
+      await applySubscriptionState(supabase, event.data.object, { downgrade: true });
+    }
   } catch (err) {
-    console.error('Webhook handler error:', err);
+    console.error('Webhook handler error:', err && err.message ? err.message : err);
     res.status(500).json({ error: 'Internal error' });
     return;
   }
 
   res.status(200).json({ received: true });
-};
+}
+
+module.exports = handleWebhook;
+module.exports.handleWebhook = handleWebhook;
+module.exports.readRawBody = readRawBody;
+module.exports.config = { api: { bodyParser: false } };
