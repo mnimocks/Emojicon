@@ -338,7 +338,7 @@ test('uploaded SVGs save as kind icon using the existing saved_icons row shape',
   const sql = read('supabase/saved_icons.sql') + read('supabase/saved_library_edits.sql');
   assert.match(sql, /kind in \('icon', 'emoji'\)/);
   const home = read('index.html');
-  assert.match(home, /saveGeneratedItem\(studioResult, document\.getElementById\('svg-studio-name'\)\.value, 'icon'\)/);
+  assert.match(home, /saveGeneratedItem\(safeStudio, document\.getElementById\('svg-studio-name'\)\.value, 'icon'\)/);
   assert.match(home, /SavedLibrary\.buildSavedRow\(\{ userId: currentUser\.id, name, svg: toSave, kind \}\)/);
 });
 

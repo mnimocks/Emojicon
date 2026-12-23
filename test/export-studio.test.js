@@ -304,7 +304,7 @@ test('studio sanitizer strips scripts, handlers, javascript URLs, and foreignObj
   assert.equal(/script|onclick|javascript:|foreignObject/i.test(clean), false);
   assert.match(clean, /<path d="M0 0"\/>/);
   const home = read('index.html');
-  assert.match(home, /ProStudio\.sanitizeSvgMarkup\(item\.svg\)/);
+  assert.match(home, /sanitizeLibraryResult\(item\.svg\)/);
 });
 
 test('WCAG contrast readout uses relative luminance', () => {

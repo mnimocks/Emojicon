@@ -57,8 +57,8 @@ test('the app wires rename, delete, and emoji saving to saved_icons, Pro-gated',
   assert.match(home, /async function deleteSavedItem\(item\) \{\s*if \(!requirePro\(\)\) return;/);
   assert.match(home, /\.update\(\{ name \}\)[\s\S]{0,120}\.eq\('user_id', currentUser\.id\)/);
   assert.match(home, /\.delete\(\)[\s\S]{0,120}\.eq\('user_id', currentUser\.id\)/);
-  assert.match(home, /appendResultActions\(wrap, svgCode, prompt, 'emoji'\)/);
-  assert.match(home, /appendResultActions\(wrap, styled, iconResultName, 'icon'\)/);
+  assert.match(home, /appendResultActions\(wrap, safeEmoji, prompt, 'emoji'\)/);
+  assert.match(home, /appendResultActions\(wrap, safeStyled, iconResultName, 'icon'\)/);
   assert.match(home, /async function saveGeneratedItem\(svg, name, kind\) \{[\s\S]{0,80}if \(!isPro\(\)\) \{ showProModal\(\); return; \}/);
   assert.match(home, /renderSavedCards\(container, [^;]*'emoji'\)/);
   assert.match(home, /renderSavedCards\(container, [^;]*'icon'\)/);

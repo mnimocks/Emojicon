@@ -760,12 +760,12 @@
 
     <script src="/icon-appearance.js"></script>
     <script src="/feedback.js"></script>
+    <script src="/svg-sanitize.js"></script>
     <script src="/download.js"></script>
     <script src="/saved-library.js"></script>
     <script src="/drag-drop.js"></script>
     <script src="/lib/favorites.js"></script>
     <script src="/lib/password-reset.js"></script>
-    <script src="/svg-sanitize.js"></script>
     <script src="/svg-optimize.js"></script>
     <script src="/svg-studio.js"></script>
     <script src="/export-formats.js"></script>
@@ -2291,6 +2291,29 @@
         });
     }
 
+    function sanitizerReady() {
+        return Boolean(window.SvgSanitize && typeof SvgSanitize.sanitizeLibrarySvg === 'function');
+    }
+
+    function sanitizeLibraryResult(svg) {
+        if (!sanitizerReady()) {
+            return { ok: false, svg: '', removed: [], error: 'The SVG sanitizer failed to load. Refresh and try again.' };
+        }
+        return SvgSanitize.sanitizeLibrarySvg(svg);
+    }
+
+    function sanitizedLibrarySvg(svg) {
+        const result = sanitizeLibraryResult(svg);
+        return result.ok ? result.svg : '';
+    }
+
+    function sanitizeUploadResult(svg) {
+        if (!window.SvgSanitize || typeof SvgSanitize.sanitizeUploadSvg !== 'function') {
+            return { ok: false, svg: '', removed: [], error: 'The SVG sanitizer failed to load. Refresh and try again.' };
+        }
+        return SvgSanitize.sanitizeUploadSvg(svg);
+    }
+
     // ─── PROFILE & TIER ─────────────────────────────────────────────────────────
     async function loadUserProfile() {
         const { data, error } = await sb
@@ -2368,7 +2391,9 @@
         // Saved emojis keep their own colors; only saved icons are rewritten.
         // .select() returns the rows really changed, so a refused update is not counted.
         for (const icon of SavedLibrary.ofKind(savedIcons, 'icon')) {
-            const svg = IconAppearance.applyIconAppearance(icon.svg, { stroke: color, background });
+            const cleaned = sanitizeLibraryResult(IconAppearance.applyIconAppearance(icon.svg, { stroke: color, background }));
+            if (!cleaned.ok) continue;
+            const svg = cleaned.svg;
             const { data, error } = await sb.from('saved_icons').update({ svg }).eq('id', icon.id).eq('user_id', currentUser.id).select('id');
             if (!error && data && data.length) { icon.svg = svg; updated += 1; }
         }
@@ -2486,10 +2511,13 @@
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'text-xs text-left bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-200';
-            if (item.item_type === 'svg' && IconAppearance.isSafeIconSvg(item.svg)) {
-                card.innerHTML = item.svg;
+            const teamSvg = item.item_type === 'svg' ? sanitizedLibrarySvg(item.svg) : '';
+            if (item.item_type === 'svg' && teamSvg) {
+                card.innerHTML = teamSvg;
                 const svg = card.querySelector('svg');
                 if (svg) { svg.setAttribute('width', '36'); svg.setAttribute('height', '36'); }
+            } else if (item.item_type === 'svg') {
+                card.textContent = 'Unavailable';
             } else if (item.item_type === 'icon') {
                 const icon = document.createElement('i');
                 icon.className = String(item.item_key || '');
@@ -2503,7 +2531,7 @@
             label.className = 'mt-1 text-zinc-500';
             label.textContent = item.name || item.item_type;
             card.appendChild(label);
-            card.onclick = () => copyToClipboard(item.item_type === 'svg' ? item.svg : item.item_key, item.name || 'Item');
+            card.onclick = () => copyToClipboard(item.item_type === 'svg' ? (teamSvg || '') : item.item_key, item.name || 'Item');
             grid.appendChild(card);
         });
         if (!data || !data.length) grid.textContent = 'Nothing shared yet.';
@@ -2522,12 +2550,14 @@
             rows.push({ team_id: currentTeam.id, item_key: key, item_type, name, added_by: currentUser.id });
         });
         savedIcons.forEach(icon => {
+            const svg = sanitizedLibrarySvg(icon.svg);
+            if (!svg) return;
             rows.push({
                 team_id: currentTeam.id,
                 item_key: 'svg:' + icon.id,
                 item_type: 'svg',
                 name: icon.name,
-                svg: icon.svg,
+                svg,
                 added_by: currentUser.id,
             });
         });
@@ -2610,11 +2640,9 @@
         if (error) { console.warn('Saved icons load error:', error); return; }
         savedIcons = (data || []).map(row => {
             if (!row || !row.svg) return null;
-            if (window.SvgSanitize) {
-                const cleaned = SvgSanitize.sanitizeSvg(row.svg);
-                if (cleaned.ok) return Object.assign({}, row, { svg: cleaned.svg });
-            }
-            return IconAppearance.isSafeIconSvg(row.svg) ? row : null;
+            const cleaned = sanitizeLibraryResult(row.svg);
+            if (!cleaned.ok) return null;
+            return Object.assign({}, row, { svg: cleaned.svg });
         }).filter(Boolean);
     }
 
@@ -2815,6 +2843,11 @@
         const team = await ensureCurrentTeam();
         if (!team) { showToast('Create or join a team in Pro tools first', 'error'); return; }
         const row = DragDrop.teamRow(payload, team.id, currentUser.id);
+        if (row && row.item_type === 'svg') {
+            const cleaned = sanitizeLibraryResult(row.svg);
+            if (!cleaned.ok) { showToast(cleaned.error || 'This SVG cannot be shared', 'error'); return; }
+            row.svg = cleaned.svg;
+        }
         // ignoreDuplicates: an item already in the team stays as it is (one row per team and item).
         const { data, error } = await sb.from('team_items')
             .upsert(row, { onConflict: 'team_id,item_key', ignoreDuplicates: true })
@@ -3374,7 +3407,9 @@ if (error) {
         const url = emojiToTwemojiUrl(item.emoji);
         const res = await fetch(url);
         if (!res.ok) throw new Error('Could not load the emoji SVG');
-        return await res.text();
+        const cleaned = sanitizeLibraryResult(await res.text());
+        if (!cleaned.ok) throw new Error(cleaned.error || 'Could not use the emoji SVG');
+        return cleaned.svg;
     }
 
     function studioHost() {
@@ -3413,20 +3448,23 @@ if (error) {
 
     function openStudioForSaved(item) {
         if (!requireStudio()) return;
-        const svg = (window.ProStudio && ProStudio.sanitizeSvgMarkup) ? ProStudio.sanitizeSvgMarkup(item.svg) : item.svg;
-        openStudioWithItem({ name: item.name, svg, kind: SavedLibrary.savedKind(item), key: item.id }, 'export');
+        const cleaned = sanitizeLibraryResult(item.svg);
+        if (!cleaned.ok) { showToast(cleaned.error || 'This saved item cannot be opened', 'error'); return; }
+        openStudioWithItem({ name: item.name, svg: cleaned.svg, kind: SavedLibrary.savedKind(item), key: item.id }, 'export');
     }
 
     function openStudioForSvg(svg, name, kind) {
         if (!requireStudio()) return;
-        openStudioWithItem({ name: name || 'Generated', svg, kind: kind || 'svg' }, 'export');
+        const cleaned = sanitizeLibraryResult(svg);
+        if (!cleaned.ok) { showToast(cleaned.error || 'This SVG cannot be opened', 'error'); return; }
+        openStudioWithItem({ name: name || 'Generated', svg: cleaned.svg, kind: kind || 'svg' }, 'export');
     }
 
     async function openExportStudioFromToolbar() {
         if (!requireStudio()) return;
         const firstIcon = iconData.find(i => favorites.has(i.class));
         if (firstIcon) { await openStudioForIcon(firstIcon); return; }
-        const firstSaved = savedIcons.find(row => IconAppearance.isSafeIconSvg(row.svg));
+        const firstSaved = savedIcons.find(row => sanitizedLibrarySvg(row.svg));
         if (firstSaved) { openStudioForSaved(firstSaved); return; }
         try {
             const svg = await svgForBuiltinIcon(iconData[0]);
@@ -3441,8 +3479,8 @@ if (error) {
         if (source === 'current' && ProStudio.state.item) return [ProStudio.state.item];
         if (source === 'saved') {
             savedIcons.forEach(row => {
-                const svg = (window.SvgSanitize && SvgSanitize.sanitizeSvgMarkup(row.svg)) || row.svg;
-                if (svg && IconAppearance.isSafeIconSvg(svg)) items.push({ name: row.name, svg });
+                const svg = sanitizedLibrarySvg(row.svg);
+                if (svg) items.push({ name: row.name, svg });
             });
             return items;
         }
@@ -3536,7 +3574,9 @@ if (error) {
         const hasPlate = /data-icon-bg="1"/.test(item.svg);
         const emoji = SavedLibrary.savedKind(item) === 'emoji';
         well.className = 'w-14 h-14 mb-3 rounded-2xl overflow-hidden flex items-center justify-center' + (hasPlate || emoji ? '' : ' icon-preview-transparent');
-        well.innerHTML = (window.SvgSanitize && SvgSanitize.sanitizeSvgMarkup(item.svg)) || (IconAppearance.isSafeIconSvg(item.svg) ? item.svg : '');
+        const safeSaved = sanitizedLibrarySvg(item.svg);
+        if (safeSaved) well.innerHTML = safeSaved;
+        else well.textContent = 'Unavailable';
         const svgEl = well.querySelector('svg');
         if (svgEl) {
             svgEl.setAttribute('width', '100%');
@@ -3572,14 +3612,18 @@ if (error) {
         card.appendChild(well);
         card.appendChild(nameDiv);
         card.appendChild(tools);
-        card.onclick = () => copyToClipboard(item.svg, item.name);
-        makeDraggable(card, { kind: 'svg', id: item.id, name: item.name, svg: item.svg });
+        card.onclick = () => {
+            const svg = sanitizedLibrarySvg(item.svg);
+            if (!svg) { showToast('This saved item cannot be copied', 'error'); return; }
+            copyToClipboard(svg, item.name);
+        };
+        makeDraggable(card, { kind: 'svg', id: item.id, name: item.name, svg: sanitizedLibrarySvg(item.svg) });
         return card;
     }
 
     function renderSavedCards(container, items, kind) {
         SavedLibrary.ofKind(items, kind).forEach(item => {
-            if (!IconAppearance.isSafeIconSvg(item.svg)) return;
+            if (!sanitizedLibrarySvg(item.svg)) return;
             container.appendChild(savedCard(item));
         });
     }
@@ -3911,7 +3955,8 @@ if (error) {
                 const div = document.createElement('div');
                 const transparent = iconBackground === 'transparent';
                 div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-2xl p-3 flex items-center justify-center ' + (transparent ? 'icon-preview-transparent' : 'bg-zinc-800');
-                div.innerHTML = styled;
+                const safeStyled = sanitizedLibrarySvg(styled);
+                div.innerHTML = safeStyled;
                 const svgEl = div.querySelector('svg');
                 if (svgEl) {
                     svgEl.setAttribute('width', '100%');
@@ -3919,11 +3964,12 @@ if (error) {
                     svgEl.style.display = 'block';
                 }
                 div.onclick = () => {
-                    navigator.clipboard.writeText(styled);
+                    if (!safeStyled) { showToast('This icon cannot be copied', 'error'); return; }
+                    navigator.clipboard.writeText(safeStyled);
                     showToast('SVG code copied to clipboard!');
                 };
                 wrap.appendChild(div);
-                appendResultActions(wrap, styled, iconResultName, 'icon');
+                appendResultActions(wrap, safeStyled, iconResultName, 'icon');
                 grid.appendChild(wrap);
             });
             document.getElementById('icon-results').classList.remove('hidden');
@@ -3975,18 +4021,12 @@ if (error) {
             const emoji = kind === 'emoji';
             if (!isPro()) { showProModal(); return; }
             if (!currentUser || !sb) { showAuthModal(); return; }
-            let toSave = svg;
-            if (!emoji && window.SvgSanitize) {
-                const cleaned = SvgSanitize.sanitizeSvg(svg);
-                if (!cleaned.ok) {
-                    showToast(cleaned.error || 'This icon cannot be saved', 'error');
-                    return;
-                }
-                toSave = cleaned.svg;
-            } else if (!IconAppearance.isSafeIconSvg(svg)) {
-                showToast('This ' + (emoji ? 'emoji' : 'icon') + ' cannot be saved', 'error');
+            const cleaned = sanitizeLibraryResult(svg);
+            if (!cleaned.ok) {
+                showToast(cleaned.error || ('This ' + (emoji ? 'emoji' : 'icon') + ' cannot be saved'), 'error');
                 return;
             }
+            const toSave = cleaned.svg;
             const row = SavedLibrary.buildSavedRow({ userId: currentUser.id, name, svg: toSave, kind });
             const { data, error } = await sb.from('saved_icons').insert(row).select('*').single();
             if (error) {
@@ -4030,7 +4070,7 @@ if (error) {
                 if (res.status === 429) throw new Error(data.error || 'Too many generations. Try again in a few minutes.');
                 if (!res.ok) throw new Error(data.error || 'Failed to generate icons');
 
-                iconBaseSvgs = Array.isArray(data.svgs) ? data.svgs : [];
+                iconBaseSvgs = (Array.isArray(data.svgs) ? data.svgs : []).map(sanitizedLibrarySvg).filter(Boolean);
                 iconResultName = prompt;
                 paintIconResults();
             } catch (err) {
@@ -4221,13 +4261,15 @@ if (error) {
                 wrap.className = 'flex flex-col gap-2';
                 const div = document.createElement('div');
                 div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-3xl';
-                div.innerHTML = svgCode;
+                const safeEmoji = sanitizedLibrarySvg(svgCode);
+                div.innerHTML = safeEmoji;
                 div.onclick = () => {
-                    navigator.clipboard.writeText(svgCode);
+                    if (!safeEmoji) { showToast('This emoji cannot be copied', 'error'); return; }
+                    navigator.clipboard.writeText(safeEmoji);
                     showToast('SVG code copied to clipboard!');
                 };
                 wrap.appendChild(div);
-                appendResultActions(wrap, svgCode, prompt, 'emoji');
+                appendResultActions(wrap, safeEmoji, prompt, 'emoji');
                 grid.appendChild(wrap);
             });
 
@@ -4397,7 +4439,8 @@ if (error) {
             const div = document.createElement('div');
             const transparent = packBackground === 'transparent';
             div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-2xl p-3 flex items-center justify-center ' + (transparent ? 'icon-preview-transparent' : 'bg-zinc-800');
-            div.innerHTML = styled;
+            const safePack = sanitizedLibrarySvg(styled);
+            div.innerHTML = safePack;
             const svgEl = div.querySelector('svg');
             if (svgEl) {
                 svgEl.setAttribute('width', '100%');
@@ -4405,12 +4448,13 @@ if (error) {
                 svgEl.style.display = 'block';
             }
             div.onclick = () => {
-                navigator.clipboard.writeText(styled);
+                if (!safePack) { showToast('This icon cannot be copied', 'error'); return; }
+                navigator.clipboard.writeText(safePack);
                 showToast(icon.name + ' copied');
             };
             wrap.appendChild(div);
             wrap.appendChild(name);
-            appendResultActions(wrap, styled, icon.name, 'icon');
+            appendResultActions(wrap, safePack, icon.name, 'icon');
             grid.appendChild(wrap);
         });
         document.getElementById('pack-results').classList.toggle('hidden', !packIcons.length);
@@ -4446,7 +4490,10 @@ if (error) {
             if (res.status === 401) { showAuthModal(); throw new Error(data.error || 'Log in again first'); }
             if (res.status === 403) { showProModal(); throw new Error(data.error || 'Pro is required for icon packs'); }
             if (!res.ok) throw new Error(data.error || 'Failed to generate the pack');
-            packIcons = Array.isArray(data.icons) ? data.icons : [];
+            packIcons = (Array.isArray(data.icons) ? data.icons : []).map(icon => {
+                const svg = sanitizedLibrarySvg(icon && icon.svg);
+                return svg ? { name: icon.name, svg } : null;
+            }).filter(Boolean);
             paintPackResults();
             const results = document.getElementById('pack-results');
             if (results && results.scrollIntoView) results.scrollIntoView({ block: 'nearest' });
@@ -4519,7 +4566,7 @@ if (error) {
         }
         studioResult = result.svg;
         showStudioNotes(result.removed, '');
-        preview.innerHTML = result.svg;
+        preview.innerHTML = sanitizedLibrarySvg(result.svg) || '';
         const svgEl = preview.querySelector('svg');
         if (svgEl) {
             svgEl.setAttribute('width', '96');
@@ -4552,23 +4599,31 @@ if (error) {
 
     function copyStudioSvg() {
         if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
-        navigator.clipboard.writeText(studioResult);
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be copied', 'error'); return; }
+        navigator.clipboard.writeText(safeStudio);
         showToast('SVG copied');
     }
 
     function downloadStudioSvg() {
         if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
-        FileDownload.downloadSvg(studioResult, document.getElementById('svg-studio-name').value);
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be downloaded', 'error'); return; }
+        FileDownload.downloadSvg(safeStudio, document.getElementById('svg-studio-name').value);
     }
 
     async function saveStudioSvg() {
         if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
-        await saveGeneratedItem(studioResult, document.getElementById('svg-studio-name').value, 'icon');
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be saved', 'error'); return; }
+        await saveGeneratedItem(safeStudio, document.getElementById('svg-studio-name').value, 'icon');
     }
 
     function openStudioSvgInExport() {
         if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
-        openStudioForSvg(studioResult, document.getElementById('svg-studio-name').value, 'icon');
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be opened', 'error'); return; }
+        openStudioForSvg(safeStudio, document.getElementById('svg-studio-name').value, 'icon');
     }
 
     (function bindSvgStudio() {

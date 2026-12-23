@@ -58,10 +58,17 @@
     return null;
   }
 
-  function sanitizeSvgMarkup(svg) {
+  function sanitizeResult(svg) {
     const api = sanitizeApi();
-    if (api && typeof api.sanitizeSvgMarkup === 'function') return api.sanitizeSvgMarkup(svg);
-    return '';
+    if (!api) return { ok: false, svg: '', error: 'The SVG sanitizer failed to load. Refresh and try again.' };
+    if (typeof api.sanitizeLibrarySvg === 'function') return api.sanitizeLibrarySvg(svg);
+    if (typeof api.sanitizeSvg === 'function') return api.sanitizeSvg(svg, { maxBytes: api.LIBRARY_MAX_BYTES || 512 * 1024 });
+    return { ok: false, svg: '', error: 'The SVG sanitizer failed to load. Refresh and try again.' };
+  }
+
+  function sanitizeSvgMarkup(svg) {
+    const result = sanitizeResult(svg);
+    return result.ok ? result.svg : '';
   }
 
   function paintFromSvg(svg) {
@@ -133,7 +140,8 @@
   }
 
   function currentSvg() {
-    return state.item && state.item.svg ? state.item.svg : '';
+    const raw = state.item && state.item.svg ? state.item.svg : '';
+    return raw ? sanitizeSvgMarkup(raw) : '';
   }
 
   function currentName() {
@@ -160,8 +168,8 @@
           if (!svg && !(state.item && state.item.previewHtml)) return;
           if (state.item && state.item.previewHtml) {
             well.innerHTML = sanitizeSvgMarkup(state.item.previewHtml);
-          } else {
-            well.innerHTML = sanitizeSvgMarkup(svg);
+          } else if (svg) {
+            well.innerHTML = svg;
           }
           const node = well.querySelector('svg, img, i, span');
           if (node) {
@@ -405,7 +413,15 @@
 
   function open(item, options) {
     state.host = (options && options.host) || state.host;
-    if (item && item.svg) item = Object.assign({}, item, { svg: sanitizeSvgMarkup(item.svg) });
+    if (item && item.svg) {
+      const cleaned = sanitizeResult(item.svg);
+      if (!cleaned.ok) {
+        toast(cleaned.error || 'This SVG cannot be opened in Export Studio.', 'error');
+        item = Object.assign({}, item, { svg: '' });
+      } else {
+        item = Object.assign({}, item, { svg: cleaned.svg });
+      }
+    }
     state.item = item || state.item;
     if (options && options.tab) state.tab = options.tab;
     if (options && options.packSource) state.packSource = options.packSource;

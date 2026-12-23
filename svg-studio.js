@@ -140,14 +140,18 @@
   function processSvg(input, options) {
     const opts = options || {};
     const sanitizer = sanitizeApi();
-    const cleaned = sanitizer ? sanitizer.sanitizeSvg(input) : { ok: false, svg: '', removed: [], error: 'Sanitizer is missing' };
+    const cleaned = sanitizer
+      ? (sanitizer.sanitizeUploadSvg ? sanitizer.sanitizeUploadSvg(input) : sanitizer.sanitizeSvg(input))
+      : { ok: false, svg: '', removed: [], error: 'Sanitizer is missing' };
     if (!cleaned.ok) return cleaned;
     let svg = cleaned.svg;
     svg = normalizeViewBox(svg, { fit24: opts.fit24 !== false });
     if (opts.strokeWidth != null && opts.strokeWidth !== '') svg = normalizeStrokeWeight(svg, opts.strokeWidth);
     if (opts.color) svg = rewritePaint(svg, opts.color);
     if (opts.background) svg = applyBackground(svg, opts.background);
-    const again = sanitizer ? sanitizer.sanitizeSvg(svg) : { ok: true, svg, removed: [] };
+    const again = sanitizer
+      ? (sanitizer.sanitizeUploadSvg ? sanitizer.sanitizeUploadSvg(svg) : sanitizer.sanitizeSvg(svg))
+      : { ok: false, svg: '', removed: [], error: 'Sanitizer is missing' };
     if (!again.ok) return again;
     return {
       ok: true,

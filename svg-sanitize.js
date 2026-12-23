@@ -9,9 +9,11 @@
   if (root) root.SvgSanitize = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const MAX_BYTES = 80 * 1024;
+  const LIBRARY_MAX_BYTES = 512 * 1024;
   const MAX_DEPTH = 32;
   const MAX_NODES = 2500;
   const MAX_ATTRS = 40;
+  const HREF_TAGS = new Set(['use', 'lineargradient', 'radialgradient', 'pattern']);
 
   const ALLOWED_TAGS = new Set([
     'svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon',
@@ -137,12 +139,13 @@
   }
 
   function isSafeId(value) {
-    return /^[A-Za-z_][\w:.-]{0,80}$/.test(String(value || ''));
+    return /^[\p{L}_][\p{L}\p{N}_:.-]{0,120}$/u.test(String(value || ''));
   }
 
   function isInternalRef(value) {
     const decoded = decodeEntities(value).trim();
-    return /^#[A-Za-z_][\w:.-]{0,80}$/.test(decoded);
+    if (/[\u0000-\u001f\u007f\s]/.test(decoded)) return false;
+    return /^#[\p{L}_][\p{L}\p{N}_:.-]{0,120}$/u.test(decoded);
   }
 
   function looksDangerousUrl(value) {
@@ -155,18 +158,41 @@
     return /[:/\\]/.test(decoded);
   }
 
+  function decodeCssEscapes(value) {
+    return String(value || '').replace(/\\([0-9a-fA-F]{1,6})\s?|\\(.)/g, (_, hex, ch) => {
+      if (hex) {
+        const code = parseInt(hex, 16);
+        if (!Number.isFinite(code) || code === 0) return '';
+        try { return String.fromCodePoint(code); } catch (_) { return ''; }
+      }
+      return ch || '';
+    });
+  }
+
   function sanitizeCssValue(value, removed) {
-    let css = decodeEntities(value);
+    let css = decodeCssEscapes(decodeEntities(value)).replace(/\/\*[\s\S]*?\*\//g, '');
+    if (css.includes('\\')) {
+      removed.push('Removed unsafe CSS');
+      return '';
+    }
     if (/@import/i.test(css) || /expression\s*\(/i.test(css) || /javascript\s*:/i.test(css) || /vbscript\s*:/i.test(css) || /behavior\s*:/i.test(css) || /-moz-binding/i.test(css)) {
       removed.push('Removed unsafe CSS');
       return '';
     }
+    if (/(?:-webkit-)?image-set\s*\(|cross-fade\s*\(|(?:^|[^-\w])src\s*\(/i.test(css)) {
+      removed.push('Removed unsafe CSS');
+      return '';
+    }
     css = css.replace(/url\s*\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, _q, inner) => {
-      const ref = decodeEntities(inner).trim();
-      if (isInternalRef(ref) || /^#[A-Za-z_][\w:.-]*$/.test(ref)) return 'url(' + ref + ')';
+      const ref = decodeEntities(inner);
+      if (isInternalRef(ref)) return 'url(' + ref + ')';
       removed.push('Removed an external CSS url()');
       return 'none';
     });
+    if (/url\s*\(/i.test(css) && !/url\(#[\p{L}_][\p{L}\p{N}_:.-]*\)/iu.test(css)) {
+      removed.push('Removed an external CSS url()');
+      return '';
+    }
     return css.trim();
   }
 
@@ -174,8 +200,8 @@
     const decoded = decodeEntities(value).trim();
     if (!decoded) return '';
     if (/^url\s*\(/i.test(decoded)) {
-      const inner = decoded.replace(/^url\s*\(\s*(['"]?)([^'")]+)\1\s*\)$/i, '$2').trim();
-      if (isInternalRef(inner) || /^#[A-Za-z_][\w:.-]*$/.test(inner)) return 'url(' + (inner.startsWith('#') ? inner : '#' + inner) + ')';
+      const inner = decoded.replace(/^url\s*\(\s*(['"]?)([^'")]+)\1\s*\)$/i, '$2');
+      if (isInternalRef(inner)) return 'url(' + inner + ')';
       removed.push('Removed an external paint reference');
       return 'none';
     }
@@ -316,11 +342,11 @@
       return { name: 'id', value };
     }
     if (lower === 'href' || lower === 'xlink:href') {
-      if (tag !== 'use' || !isInternalRef(value)) {
+      if (!HREF_TAGS.has(tag) || !isInternalRef(value)) {
         removed.push('Removed an external or unsafe reference');
         return null;
       }
-      return { name: lower === 'href' ? 'href' : 'xlink:href', value: value.trim().startsWith('#') ? value.trim() : '#' + value.trim() };
+      return { name: lower === 'href' ? 'href' : 'xlink:href', value };
     }
     if (lower === 'style') {
       const css = sanitizeCssValue(value, removed);
@@ -422,8 +448,12 @@
     if (!raw.trim()) {
       return { ok: false, svg: '', removed, error: 'Paste or choose an SVG first.' };
     }
-    if (byteLength(raw) > (opts.maxBytes || MAX_BYTES)) {
-      return { ok: false, svg: '', removed, error: 'This SVG is too large to use. Keep files under 80 KB.' };
+    const maxBytes = Number.isFinite(opts.maxBytes) ? opts.maxBytes : MAX_BYTES;
+    if (byteLength(raw) > maxBytes) {
+      const error = maxBytes <= MAX_BYTES
+        ? 'This SVG is too large to use. Keep files under 80 KB.'
+        : 'This SVG is too large to use.';
+      return { ok: false, svg: '', removed, error };
     }
     let text = stripCommentsAndProlog(raw);
     text = stripDoctypeAndEntities(text, removed);
@@ -470,19 +500,36 @@
     };
   }
 
-  function sanitizeSvgMarkup(svg) {
-    const result = sanitizeSvg(svg);
+  function sanitizeLibrarySvg(input, options) {
+    return sanitizeSvg(input, Object.assign({ maxBytes: LIBRARY_MAX_BYTES }, options || {}));
+  }
+
+  function sanitizeUploadSvg(input, options) {
+    return sanitizeSvg(input, Object.assign({ maxBytes: MAX_BYTES }, options || {}));
+  }
+
+  function sanitizeSvgMarkup(svg, options) {
+    const result = sanitizeSvg(svg, options);
+    return result.ok ? result.svg : '';
+  }
+
+  function sanitizeLibraryMarkup(svg) {
+    const result = sanitizeLibrarySvg(svg);
     return result.ok ? result.svg : '';
   }
 
   return {
     MAX_BYTES,
+    LIBRARY_MAX_BYTES,
     MAX_DEPTH,
     MAX_NODES,
     decodeEntities,
     parseMarkup,
     sanitizeSvg,
+    sanitizeLibrarySvg,
+    sanitizeUploadSvg,
     sanitizeSvgMarkup,
+    sanitizeLibraryMarkup,
     byteLength,
   };
 });
