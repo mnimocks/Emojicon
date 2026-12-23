@@ -16,6 +16,11 @@ it out of view, the next insert starts at the center of the view again.
 - Emojis need the network: the list comes from unpkg.com, the pictures from
   fonts.gstatic.com (Noto Emoji) and cdnjs.cloudflare.com (Twemoji, flags).
   Icons and symbols are bundled and work offline.
+- Pro users can save a Pro API key in the plugin, sync saved icons, packs, and
+  team icons from `https://www.getemojicon.com/api/library`, insert a named
+  Component, and swap the current selection in place. Disconnect clears the key.
+  Cloud SVG is sanitized before it is drawn. Free users keep the built-in
+  insert workflow.
 
 ## Load it in Figma
 
@@ -32,7 +37,7 @@ It is not published to the Figma Community.
 - `code.js`: runs in Figma and adds the nodes.
 - `ui.src.html`: the plugin window. Edit this one.
 - `ui.html`: built from `ui.src.html` by `scripts/build-icons.js` with the icon
-  SVGs and the symbols filled in (a plugin window is a single file). Do not
-  edit it by hand.
+  SVGs, the symbols, and the shared SVG sanitizer filled in (a plugin window is
+  a single file). Do not edit it by hand.
 - `FONT-AWESOME-LICENSE.txt`: the Font Awesome Free license. The icons are
   CC BY 4.0; the plugin window credits Font Awesome by Fonticons, Inc.

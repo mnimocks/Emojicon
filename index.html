@@ -36,8 +36,9 @@
         .modal-overlay.open { display: flex; }
         #auth-modal { z-index: 600; }
         /* Drag and drop: the dock appears under the navbar while a card is dragged (the toast is at the bottom) */
-        .drop-dock { display: none; position: fixed; left: 50%; top: 6.5rem; transform: translateX(-50%); z-index: 250; gap: 0.75rem; padding: 0.75rem; background: rgba(24,24,27,0.95); border: 1px solid #3f3f46; border-radius: 1.5rem; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.4); }
+        .drop-dock { display: none; position: fixed; left: 50%; top: 13.25rem; transform: translateX(-50%); z-index: 250; gap: 0.75rem; padding: 0.75rem; background: rgba(24,24,27,0.95); border: 1px solid #3f3f46; border-radius: 1.5rem; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.4); flex-wrap: wrap; max-width: calc(100% - 2rem); justify-content: center; }
         .drop-dock.open { display: flex; }
+        #drop-figma-hint { flex-basis: 100%; min-width: 0; padding: 0.4rem 0.75rem; border-style: solid; }
         .drop-zone { min-width: 12rem; padding: 1rem 1.25rem; border: 2px dashed #52525b; border-radius: 1rem; color: #d4d4d8; font-size: 13px; font-weight: 500; text-align: center; transition: background 0.15s, border-color 0.15s; }
         .drop-zone.over { border-color: #6366f1; background: rgba(99,102,241,0.2); color: white; }
         .drop-zone.muted { color: #71717a; }
@@ -146,6 +147,7 @@
     <div id="drop-dock" class="drop-dock" aria-hidden="true">
         <div class="drop-zone" data-drop="favorites"><i class="fa-solid fa-heart text-rose-400" style="margin-right:6px;"></i>Drop on Favorites</div>
         <div class="drop-zone" data-drop="team"><i class="fa-solid fa-users text-indigo-300" style="margin-right:6px;"></i><span id="drop-team-label">Drop on your team</span></div>
+        <div class="drop-zone muted" id="drop-figma-hint">Pro: drag onto Figma</div>
     </div>
 
     <footer class="border-t border-zinc-800 bg-zinc-950">
@@ -579,7 +581,7 @@
             </div>
 
             <div id="icon-results" class="hidden mt-8">
-                <p class="text-xs text-zinc-500 mb-3">Click an icon to copy SVG, or download it as an SVG or PNG file. The stroke color and background are inside the file.</p>
+                <p class="text-xs text-zinc-500 mb-3">Click an icon to copy SVG, or download it as an SVG or PNG file. The stroke color and background are inside the file. Pro can drag a result onto the Figma canvas.</p>
                 <div id="icon-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
             </div>
         </div>
@@ -752,7 +754,7 @@
             </div>
 
             <div id="emoji-results" class="hidden mt-8">
-                <p class="text-xs text-zinc-500 mb-3">Click an emoji to copy SVG code, or download it as an SVG or PNG file.</p>
+                <p class="text-xs text-zinc-500 mb-3">Click an emoji to copy SVG code, or download it as an SVG or PNG file. Pro can drag a result onto the Figma canvas.</p>
                 <div id="emoji-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
             </div>
         </div>
@@ -2328,6 +2330,7 @@
         } else {
             currentTier = data.tier || 'free';
         }
+        if (isPro()) loadIconPaths().catch(() => {});
     }
 
     function isPro() {
@@ -2532,6 +2535,12 @@
             label.textContent = item.name || item.item_type;
             card.appendChild(label);
             card.onclick = () => copyToClipboard(item.item_type === 'svg' ? (teamSvg || '') : item.item_key, item.name || 'Item');
+            if (isPro()) {
+                if (item.item_type === 'svg' && teamSvg) makeDraggable(card, { kind: 'svg', id: item.id, name: item.name || 'Team icon', svg: teamSvg });
+                else if (item.item_type === 'icon' || item.item_type === 'emoji' || item.item_type === 'symbol') {
+                    makeDraggable(card, { kind: item.item_type, key: item.item_key, name: item.name || item.item_key });
+                }
+            }
             grid.appendChild(card);
         });
         if (!data || !data.length) grid.textContent = 'Nothing shared yet.';
@@ -2755,15 +2764,61 @@
     // symbol, the icon class, or a saved item's SVG); see drag-drop.js.
     let dragPayload = null;
 
+    const figmaSvgCache = new Map();
+
+    function figmaCacheKey(item) {
+        if (!item) return '';
+        if (item.kind === 'svg') return 'svg:' + (item.id || item.name || '');
+        return String(item.kind || '') + ':' + String(item.key || item.id || '');
+    }
+
+    async function svgForFigmaDrag(item) {
+        if (!item) return '';
+        if (item.kind === 'svg' || item.svg) return sanitizedLibrarySvg(item.svg);
+        if (item.kind === 'icon') {
+            try {
+                const map = await loadIconPaths();
+                const entry = map.get(item.key);
+                if (!entry) return '';
+                return sanitizedLibrarySvg(ExportFormats.builtinSvg(entry, { fill: brandIconColor() }));
+            } catch (err) {
+                return '';
+            }
+        }
+        if (item.kind === 'emoji') {
+            try { return await svgForEmoji({ emoji: item.key, name: item.name }); } catch (err) { return ''; }
+        }
+        if (item.kind === 'symbol') return DragDrop.symbolSvg(item.key, item.name);
+        return '';
+    }
+
+    function prefetchFigmaSvg(item) {
+        if (!isPro() || !item) return;
+        const key = figmaCacheKey(item);
+        if (!key || figmaSvgCache.has(key)) return;
+        svgForFigmaDrag(item).then(svg => { if (svg) figmaSvgCache.set(key, svg); });
+    }
+
     function makeDraggable(card, item) {
         const payload = DragDrop.makePayload(item);
         if (!payload) return;
         card.draggable = true;
+        card._dragItem = item;
+        if (card.dataset.dragBound === '1') return;
+        card.dataset.dragBound = '1';
+        card.addEventListener('pointerdown', () => prefetchFigmaSvg(card._dragItem));
         card.addEventListener('dragstart', e => {
-            dragPayload = payload;
+            const current = card._dragItem || item;
+            const next = DragDrop.makePayload(current);
+            if (!next) return;
+            dragPayload = next;
             e.dataTransfer.effectAllowed = 'copy';
-            e.dataTransfer.setData(DragDrop.DRAG_TYPE, DragDrop.encode(payload));
-            e.dataTransfer.setData('text/plain', DragDrop.plainText(payload));
+            e.dataTransfer.setData(DragDrop.DRAG_TYPE, DragDrop.encode(next));
+            e.dataTransfer.setData('text/plain', DragDrop.plainText(next));
+            if (isPro()) {
+                const cached = figmaSvgCache.get(figmaCacheKey(current)) || (next.kind === 'svg' ? sanitizedLibrarySvg(next.svg) : '');
+                DragDrop.applyFigmaTransfer(e.dataTransfer, next, { pro: true, svg: cached, name: next.name });
+            }
             openDropDock();
         });
         card.addEventListener('dragend', closeDropDock);
@@ -2776,6 +2831,11 @@
         else if (!isPro()) label.textContent = 'Team (Pro)';
         else label.textContent = currentTeam ? 'Drop on ' + currentTeam.name : 'Team (create or join one first)';
         zone.classList.toggle('muted', !(currentUser && isPro() && currentTeam));
+        const figmaHint = document.getElementById('drop-figma-hint');
+        if (figmaHint) {
+            figmaHint.textContent = isPro() ? 'Pro: drop onto the Figma canvas' : 'Figma drop · Pro';
+            figmaHint.classList.toggle('muted', !isPro());
+        }
         const dock = document.getElementById('drop-dock');
         dock.classList.add('open');
         dock.setAttribute('aria-hidden', 'false');
@@ -3417,6 +3477,10 @@ if (error) {
             toast: showToast,
             collectPackItems,
             downloadTextFavorites: exportFavoritesText,
+            bindFigmaDrag: (el, item) => {
+                if (!isPro() || !el || !item || !item.svg) return;
+                makeDraggable(el, { kind: 'svg', id: 'studio-' + (item.name || 'icon'), name: item.name || 'icon', svg: sanitizedLibrarySvg(item.svg) });
+            },
         };
     }
 
@@ -3617,7 +3681,7 @@ if (error) {
             if (!svg) { showToast('This saved item cannot be copied', 'error'); return; }
             copyToClipboard(svg, item.name);
         };
-        makeDraggable(card, { kind: 'svg', id: item.id, name: item.name, svg: sanitizedLibrarySvg(item.svg) });
+        makeDraggable(card, SavedLibrary.dragItem(item, sanitizedLibrarySvg(item.svg)));
         return card;
     }
 
@@ -3970,6 +4034,7 @@ if (error) {
                 };
                 wrap.appendChild(div);
                 appendResultActions(wrap, safeStyled, iconResultName, 'icon');
+                if (isPro() && safeStyled) makeDraggable(wrap, { kind: 'svg', id: 'gen-icon-' + iconBaseSvgs.indexOf(base), name: iconResultName, svg: safeStyled });
                 grid.appendChild(wrap);
             });
             document.getElementById('icon-results').classList.remove('hidden');
@@ -4270,6 +4335,7 @@ if (error) {
                 };
                 wrap.appendChild(div);
                 appendResultActions(wrap, safeEmoji, prompt, 'emoji');
+                if (isPro() && safeEmoji) makeDraggable(wrap, { kind: 'svg', id: 'gen-emoji-' + prompt, name: prompt, svg: safeEmoji });
                 grid.appendChild(wrap);
             });
 
@@ -4455,6 +4521,7 @@ if (error) {
             wrap.appendChild(div);
             wrap.appendChild(name);
             appendResultActions(wrap, safePack, icon.name, 'icon');
+            if (isPro() && safePack) makeDraggable(wrap, IconPackUi.dragItem({ name: icon.name, svg: safePack }, packIcons.indexOf(icon)));
             grid.appendChild(wrap);
         });
         document.getElementById('pack-results').classList.toggle('hidden', !packIcons.length);
@@ -4571,6 +4638,9 @@ if (error) {
         if (svgEl) {
             svgEl.setAttribute('width', '96');
             svgEl.setAttribute('height', '96');
+        }
+        if (isPro() && studioResult) {
+            makeDraggable(preview, { kind: 'svg', id: 'studio-preview', name: document.getElementById('svg-studio-name').value || 'Studio icon', svg: sanitizedLibrarySvg(studioResult) });
         }
         document.getElementById('svg-studio-stroke-label').textContent = document.getElementById('svg-studio-stroke').value;
     }

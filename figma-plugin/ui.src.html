@@ -4,11 +4,11 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 12px Inter, system-ui, sans-serif; color: var(--figma-color-text, #18181b); background: var(--figma-color-bg, #fff); }
-  header { position: sticky; top: 0; padding: 10px; background: inherit; border-bottom: 1px solid var(--figma-color-border, #e4e4e7); }
-  input[type=search] { width: 100%; padding: 7px 9px; border: 1px solid var(--figma-color-border, #d4d4d8); border-radius: 6px; background: transparent; color: inherit; }
-  .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  header { position: sticky; top: 0; padding: 10px; background: inherit; border-bottom: 1px solid var(--figma-color-border, #e4e4e7); z-index: 2; }
+  input[type=search], input[type=password] { width: 100%; padding: 7px 9px; border: 1px solid var(--figma-color-border, #d4d4d8); border-radius: 6px; background: transparent; color: inherit; }
+  .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
   .tab { border: 1px solid var(--figma-color-border, #d4d4d8); background: transparent; color: inherit; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
-  .tab[aria-selected=true] { background: var(--figma-color-bg-brand, #4f46e5); border-color: transparent; color: #fff; }
+  .tab[aria-selected=true], .tab.active { background: var(--figma-color-bg-brand, #4f46e5); border-color: transparent; color: #fff; }
   .row label { margin-left: auto; display: flex; gap: 4px; align-items: center; }
   #grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px; }
   .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; min-width: 0; }
@@ -20,6 +20,12 @@
   #status { padding: 0 10px 6px; opacity: .7; }
   footer { padding: 8px 10px 12px; font-size: 10px; opacity: .65; line-height: 1.5; }
   footer a { color: inherit; }
+  #pro-box { margin-top: 8px; padding: 8px; border: 1px solid var(--figma-color-border, #d4d4d8); border-radius: 8px; }
+  #pro-box p { margin: 0 0 6px; opacity: .8; }
+  .pro-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .pro-actions button { flex: 1; }
+  #pro-gate { font-size: 11px; opacity: .75; margin-top: 6px; }
+  .mode { font-size: 11px; }
 </style>
 <header>
   <input id="q" type="search" placeholder="Search icons, emojis, symbols…" autofocus>
@@ -27,7 +33,25 @@
     <button class="tab" role="tab" data-tab="icons" aria-selected="true">Icons</button>
     <button class="tab" role="tab" data-tab="emojis" aria-selected="false">Emojis</button>
     <button class="tab" role="tab" data-tab="symbols" aria-selected="false">Symbols</button>
+    <button class="tab pro-tab" role="tab" data-tab="saved" aria-selected="false">Saved</button>
+    <button class="tab pro-tab" role="tab" data-tab="packs" aria-selected="false">Packs</button>
+    <button class="tab pro-tab" role="tab" data-tab="team" aria-selected="false">Team</button>
     <label title="Icon color">Color <input id="color" type="color" value="#18181b"></label>
+  </div>
+  <div id="pro-box">
+    <p>Pro cloud sync. Create a key under Pro tools on getemojicon.com, then paste it here.</p>
+    <input id="api-key" type="password" placeholder="Pro API key" autocomplete="off">
+    <div class="pro-actions">
+      <button class="tab" id="save-key" type="button">Save key</button>
+      <button class="tab" id="sync-cloud" type="button">Sync library</button>
+      <button class="tab" id="clear-key" type="button">Disconnect</button>
+    </div>
+    <div class="pro-actions">
+      <button class="tab mode" id="mode-insert" type="button" aria-selected="true">Insert</button>
+      <button class="tab mode" id="mode-component" type="button">Component</button>
+      <button class="tab mode" id="mode-swap" type="button">Swap selection</button>
+    </div>
+    <div id="pro-gate">Cloud sync, named Components, and in-place swap need a Pro API key. Built-in icons, emojis, and symbols stay available.</div>
   </div>
 </header>
 <div id="status"></div>
@@ -37,27 +61,44 @@
   Click an item to add it to the page. Icons: Font Awesome Free {{FA_VERSION}} by Fonticons, Inc.,
   <a href="https://fontawesome.com/license/free" target="_blank">CC BY 4.0</a> (see FONT-AWESOME-LICENSE.txt).
   Emojis: Noto Emoji (Google, Apache 2.0) and, for flags, Twemoji (CC BY 4.0).
+  Pro users can sync a cloud library, insert named Components, swap a selection in place, or drop a sanitized SVG from the GetEmojicon site.
 </footer>
+<!--SANITIZER-->
 <script>
   // [name, class, search terms, width, height, path] for each built-in icon
   const ICONS = /*ICONS*/[];
   // [name, character] for each built-in symbol
   const SYMBOLS = /*SYMBOLS*/[];
   const EMOJI_URL = 'https://unpkg.com/unicode-emoji-json@0.4.0/data-by-group.json';
+  const API_ORIGIN = 'https://www.getemojicon.com';
   const PAGE = 200;
   let tab = 'icons', limit = PAGE, emojis = null, emojiError = '';
+  let apiKey = '', proReady = false, insertMode = 'insert';
+  let cloud = { saved: [], packs: [], team: [] };
 
   const grid = document.getElementById('grid');
   const status = document.getElementById('status');
   const more = document.getElementById('more');
   const q = document.getElementById('q');
   const color = document.getElementById('color');
+  const keyInput = document.getElementById('api-key');
+  const gate = document.getElementById('pro-gate');
+
+  function post(msg) {
+    parent.postMessage({ pluginMessage: msg }, '*');
+  }
+
+  function sanitizeCloud(svg) {
+    const api = typeof SvgSanitize !== 'undefined' ? SvgSanitize : null;
+    if (!api || typeof api.sanitizeLibrarySvg !== 'function') return '';
+    const cleaned = api.sanitizeLibrarySvg(svg);
+    return cleaned.ok ? cleaned.svg : '';
+  }
 
   function iconSvg(icon, fill) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + icon[3] + ' ' + icon[4] + '"><path fill="' + fill + '" d="' + icon[5] + '"/></svg>';
   }
 
-  // The same picture sources the GetEmojicon site uses.
   function emojiUrl(ch) {
     const cps = [...ch].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).filter(cp => cp !== 'fe0f');
     const flag = cps.every(cp => { const v = parseInt(cp, 16); return v >= 0x1f1e6 && v <= 0x1f1ff; });
@@ -94,11 +135,82 @@
     b.appendChild(inner);
     const span = document.createElement('span'); span.textContent = label; b.appendChild(span);
     b.onclick = onPick;
+    b.draggable = proReady;
+    b.addEventListener('dragend', (e) => {
+      if (!proReady) return;
+      if (e.view && e.view.length === 0) return;
+      const svg = b.dataset.svg || '';
+      if (!svg) return;
+      parent.postMessage({
+        pluginDrop: {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          items: [{ type: 'image/svg+xml', data: svg }],
+          dropMetadata: { name: label },
+        },
+      }, '*');
+    });
     return b;
+  }
+
+  function setGate(text) {
+    gate.textContent = text;
+  }
+
+  function paintMode() {
+    document.getElementById('mode-insert').classList.toggle('active', insertMode === 'insert');
+    document.getElementById('mode-component').classList.toggle('active', insertMode === 'component');
+    document.getElementById('mode-swap').classList.toggle('active', insertMode === 'swap');
+  }
+
+  function cloudList() {
+    if (tab === 'saved') return cloud.saved || [];
+    if (tab === 'packs') return cloud.packs || [];
+    if (tab === 'team') return cloud.team || [];
+    return [];
+  }
+
+  function renderCloud() {
+    const list = cloudList().filter(item => matches(item.name || '', item.value || ''));
+    status.textContent = proReady
+      ? (list.length + (list.length === 1 ? ' cloud item' : ' cloud items'))
+      : 'Connect a Pro API key to sync saved icons, packs, and team icons.';
+    for (const item of list.slice(0, limit)) {
+      const svg = item.svg || (item.kind === 'svg' || item.kind === 'icon' || item.kind === 'emoji' ? sanitizeCloud(item.value) : '');
+      if (svg) {
+        const box = document.createElement('div');
+        box.innerHTML = svg;
+        const node = box.firstChild;
+        const button = cell(item.name, node, () => pickSvg(svg, item.name));
+        button.dataset.svg = svg;
+        grid.appendChild(button);
+      } else if (item.kind === 'symbol') {
+        const s = document.createElement('div'); s.className = 'sym'; s.textContent = item.value;
+        grid.appendChild(cell(item.name, s, () => post({ type: 'insert-text', text: item.value, name: item.name })));
+      } else if (item.kind === 'icon') {
+        const found = ICONS.find(icon => icon[1] === item.value);
+        if (found) {
+          const box = document.createElement('div');
+          box.innerHTML = iconSvg(found, color.value);
+          const svgText = iconSvg(found, color.value);
+          const button = cell(item.name, box.firstChild, () => pickSvg(svgText, item.name, true));
+          button.dataset.svg = svgText;
+          grid.appendChild(button);
+        }
+      } else {
+        const s = document.createElement('div'); s.className = 'sym'; s.textContent = item.value || '•';
+        grid.appendChild(cell(item.name, s, () => {}));
+      }
+    }
+    more.style.display = list.length > limit ? 'block' : 'none';
   }
 
   function render() {
     grid.innerHTML = '';
+    if (tab === 'saved' || tab === 'packs' || tab === 'team') {
+      renderCloud();
+      return;
+    }
     let list = [];
     if (tab === 'icons') list = ICONS.filter(i => matches(i[0], i[2]));
     else if (tab === 'symbols') list = SYMBOLS.filter(s => matches(s[0]));
@@ -109,8 +221,11 @@
     for (const item of list.slice(0, limit)) {
       if (tab === 'icons') {
         const box = document.createElement('div');
+        const svg = iconSvg(item, color.value);
         box.innerHTML = iconSvg(item, 'currentColor');
-        grid.appendChild(cell(item[0], box.firstChild, () => insertSvg(iconSvg(item, color.value), item[0])));
+        const button = cell(item[0], box.firstChild, () => pickSvg(svg, item[0], true));
+        button.dataset.svg = svg;
+        grid.appendChild(button);
       } else if (tab === 'symbols') {
         const s = document.createElement('div'); s.className = 'sym'; s.textContent = item[1];
         grid.appendChild(cell(item[0], s, () => parent.postMessage({ pluginMessage: { type: 'insert-text', text: item[1], name: item[0] } }, '*')));
@@ -126,28 +241,143 @@
     parent.postMessage({ pluginMessage: { type: 'insert-svg', svg, name } }, '*');
   }
 
+  function pickSvg(svg, name, builtin) {
+    if (insertMode === 'swap') {
+      if (!proReady) { setGate('Swap selection is a Pro feature. Save a Pro API key first.'); return; }
+      const safe = builtin ? svg : sanitizeCloud(svg);
+      if (!safe) { status.textContent = 'That SVG cannot be swapped.'; return; }
+      post({ type: 'swap-selection', svg: safe, name });
+      return;
+    }
+    if (insertMode === 'component') {
+      if (!proReady) { setGate('Named Components are a Pro feature. Save a Pro API key first.'); return; }
+      const safe = builtin ? svg : sanitizeCloud(svg);
+      if (!safe) { status.textContent = 'That SVG cannot be inserted.'; return; }
+      post({ type: 'insert-component', svg: safe, name });
+      return;
+    }
+    if (builtin) insertSvg(svg, name);
+    else {
+      const safe = sanitizeCloud(svg);
+      if (!safe) { status.textContent = 'That SVG cannot be inserted.'; return; }
+      insertSvg(safe, name);
+    }
+  }
+
   async function insertEmoji(item) {
     status.textContent = 'Adding ' + item[0] + '…';
     try {
       const res = await fetch(emojiUrl(item[1]));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
-      const at = text.indexOf('<svg');          // Noto files start with <?xml ...?>
+      const at = text.indexOf('<svg');
       if (at < 0) throw new Error('not an SVG');
-      insertSvg(text.slice(at), item[0]);
+      pickSvg(text.slice(at), item[0], true);
       status.textContent = '';
     } catch (err) {
       status.textContent = 'Could not load ' + item[0] + ' (' + err.message + ').';
     }
   }
 
+  async function libraryFetch(type) {
+    const res = await fetch(API_ORIGIN + '/api/library?type=' + encodeURIComponent(type), {
+      headers: { Authorization: 'Bearer ' + apiKey },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    return data;
+  }
+
+  async function syncCloud() {
+    if (!apiKey) {
+      setGate('Paste a Pro API key, then save it. Cloud sync is Pro-only.');
+      return;
+    }
+    status.textContent = 'Syncing cloud library…';
+    try {
+      const bundle = await libraryFetch('cloud');
+      cloud = {
+        saved: Array.isArray(bundle.saved) ? bundle.saved : [],
+        packs: Array.isArray(bundle.packs) ? bundle.packs : [],
+        team: Array.isArray(bundle.team) ? bundle.team : [],
+      };
+      proReady = true;
+      post({ type: 'unlock-pro', key: apiKey });
+      setGate('Pro library synced. Insert as a Component or swap the current selection.');
+      if (tab === 'saved' || tab === 'packs' || tab === 'team') render();
+      else status.textContent = 'Cloud library synced.';
+    } catch (err) {
+      proReady = false;
+      setGate(err.message || 'Could not sync the cloud library.');
+      status.textContent = 'Cloud sync failed.';
+    }
+  }
+
   document.querySelectorAll('.tab[data-tab]').forEach(b => b.onclick = () => {
     tab = b.dataset.tab; limit = PAGE;
     document.querySelectorAll('.tab[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    if ((tab === 'saved' || tab === 'packs' || tab === 'team') && !proReady) {
+      setGate('Saved icons, packs, and team icons need a Pro API key.');
+    }
     if (tab === 'emojis' && !emojis) loadEmojis();
     render();
   });
   q.oninput = () => { limit = PAGE; render(); };
   more.onclick = () => { limit += PAGE; render(); };
+
+  document.getElementById('save-key').onclick = () => {
+    const key = keyInput.value.trim();
+    if (!key) { setGate('Paste a Pro API key first.'); return; }
+    apiKey = key;
+    post({ type: 'save-key', key });
+  };
+  document.getElementById('sync-cloud').onclick = () => syncCloud();
+  document.getElementById('clear-key').onclick = () => {
+    apiKey = '';
+    keyInput.value = '';
+    proReady = false;
+    cloud = { saved: [], packs: [], team: [] };
+    insertMode = 'insert';
+    paintMode();
+    post({ type: 'clear-key' });
+    setGate('Disconnected. Built-in icons, emojis, and symbols still work.');
+    render();
+  };
+  document.getElementById('mode-insert').onclick = () => { insertMode = 'insert'; paintMode(); };
+  document.getElementById('mode-component').onclick = () => {
+    if (!proReady) { setGate('Named Components are a Pro feature. Save a Pro API key first.'); return; }
+    insertMode = 'component'; paintMode();
+  };
+  document.getElementById('mode-swap').onclick = () => {
+    if (!proReady) { setGate('Swap selection is a Pro feature. Save a Pro API key first.'); return; }
+    insertMode = 'swap'; paintMode();
+  };
+
+  onmessage = (event) => {
+    const msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'stored-key' && msg.key) {
+      apiKey = msg.key;
+      keyInput.value = msg.key;
+      setGate('Saved Pro API key loaded. Sync the library to refresh saved icons, packs, and team icons.');
+    }
+    if (msg.type === 'key-saved') {
+      apiKey = msg.key || apiKey;
+      setGate('Pro API key saved in this plugin. Sync the library next.');
+      syncCloud();
+    }
+    if (msg.type === 'key-cleared') {
+      proReady = false;
+    }
+    if (msg.type === 'pro-unlocked') {
+      proReady = true;
+    }
+    if (msg.type === 'plugin-error' && msg.error) {
+      status.textContent = msg.error;
+    }
+  };
+
+  paintMode();
+  post({ type: 'load-key' });
   render();
 </script>

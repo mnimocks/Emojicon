@@ -1,12 +1,31 @@
 const { createClient } = require('@supabase/supabase-js');
 const { hashToken, bearerToken } = require('./lib/keys');
 const { filterByName, iconItems, symbolItems, emojiItems } = require('./lib/catalog');
+const { CLOUD_TYPES, loadSaved, loadPacks, loadTeam, loadCloud } = require('../lib/library-cloud');
 
-const TYPES = ['emojis', 'icons', 'symbols', 'favorites', 'saved'];
+const TYPES = ['emojis', 'icons', 'symbols', 'favorites', 'saved', 'packs', 'team', 'cloud'];
 
-function send(res, status, body) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+function requestOrigin(req) {
+  const headers = (req && req.headers) || {};
+  return headers.origin || headers.Origin || '';
+}
+
+function corsOrigin(req) {
+  const origin = String(requestOrigin(req) || '');
+  // Figma plugin UI iframes send Origin: null. Echo that, otherwise allow *.
+  if (!origin || origin === 'null') return origin === 'null' ? 'null' : '*';
+  return '*';
+}
+
+function applyCors(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', corsOrigin(req));
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Vary', 'Origin');
+}
+
+function send(req, res, status, body) {
+  applyCors(req, res);
   res.status(status).json(body);
 }
 
@@ -56,28 +75,23 @@ async function loadType(type, query, record, fetchImpl) {
     return filterByName(items, query);
   }
   if (type === 'saved') {
-    const { data, error } = await record.client
-      .from('saved_icons')
-      .select('*')
-      .eq('user_id', record.userId);
-    if (error) throw error;
-    // kind is 'icon' or 'emoji' (supabase/saved_library_edits.sql); rows
-    // without the column are icons.
-    const items = (data || []).map((row) => ({
-      name: row.name,
-      value: row.svg,
-      kind: row.kind === 'emoji' ? 'emoji' : 'icon',
-    }));
-    return filterByName(items, query);
+    const items = await loadSaved(record, query);
+    return { items, total: items.length, truncated: false };
+  }
+  if (type === 'packs') {
+    const items = await loadPacks(record, query);
+    return { items, total: items.length, truncated: false };
+  }
+  if (type === 'team') {
+    const items = await loadTeam(record, query);
+    return { items, total: items.length, truncated: false };
   }
   return null;
 }
 
 async function handleLibrary(req, res, deps = {}) {
+  applyCors(req, res);
   if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.status(204).end();
     return;
   }
@@ -87,33 +101,46 @@ async function handleLibrary(req, res, deps = {}) {
   }
   const token = bearerToken(req.headers.authorization || req.headers.Authorization);
   if (!token) {
-    send(res, 401, { error: 'Missing API key. Create one under Pro tools in GetEmojicon.' });
+    send(req, res, 401, { error: 'Missing API key. Create one under Pro tools in GetEmojicon.' });
     return;
   }
   try {
     const lookup = deps.lookup || defaultLookup;
     const record = await lookup(token);
     if (!record) {
-      send(res, 403, { error: 'Unknown API key.' });
+      send(req, res, 403, { error: 'Unknown API key.' });
       return;
     }
     if (!record.activePro) {
-      send(res, 403, { error: 'Pro API key required.' });
+      send(req, res, 403, { error: 'Pro API key required.' });
       return;
     }
     const type = String((req.query && req.query.type) || 'icons');
     if (!TYPES.includes(type)) {
-      send(res, 400, { error: 'type must be emojis, icons, symbols, favorites, or saved.' });
+      send(req, res, 400, { error: 'type must be emojis, icons, symbols, favorites, saved, packs, team, or cloud.' });
       return;
     }
     const query = (req.query && req.query.q) || '';
+    if (type === 'cloud') {
+      const bundle = await loadCloud(record, query);
+      send(req, res, 200, {
+        type,
+        saved: bundle.saved,
+        packs: bundle.packs,
+        team: bundle.team,
+        count: bundle.saved.length + bundle.packs.length + bundle.team.length,
+      });
+      return;
+    }
     const result = await loadType(type, query, record, deps.fetch || fetch);
-    send(res, 200, { type, count: result.items.length, total: result.total, truncated: result.truncated, items: result.items });
+    send(req, res, 200, { type, count: result.items.length, total: result.total, truncated: result.truncated, items: result.items });
   } catch (err) {
-    send(res, 500, { error: err.message || 'Library request failed' });
+    send(req, res, 500, { error: err.message || 'Library request failed' });
   }
 }
 
 module.exports = handleLibrary;
 module.exports.handleLibrary = handleLibrary;
 module.exports.activePro = activePro;
+module.exports.corsOrigin = corsOrigin;
+module.exports.CLOUD_TYPES = CLOUD_TYPES;

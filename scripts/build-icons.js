@@ -131,10 +131,12 @@ function main() {
   fs.writeFileSync(pathsPath, JSON.stringify(pathDoc) + '\n');
 
   const src = fs.readFileSync(path.join(ROOT, 'figma-plugin', 'ui.src.html'), 'utf8');
+  const sanitizer = fs.readFileSync(path.join(ROOT, 'svg-sanitize.js'), 'utf8');
   const pluginIcons = icons.map((i) => [i.name, i.class, i.terms, i.w, i.h, i.path]);
   const ui = src
     .replace('/*ICONS*/[]', () => JSON.stringify(pluginIcons))
     .replace('/*SYMBOLS*/[]', () => JSON.stringify(catalog.symbols.map((s) => [s.name, s.symbol])))
+    .replace('<!--SANITIZER-->', () => '<script>\n' + sanitizer + '\n</script>')
     .replace(/\{\{FA_VERSION\}\}/g, FA_VERSION);
   if (ui === src) throw new Error('figma-plugin/ui.src.html has no data placeholders');
   fs.writeFileSync(path.join(ROOT, 'figma-plugin', 'ui.html'), ui);
