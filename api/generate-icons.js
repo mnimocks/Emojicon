@@ -1,6 +1,7 @@
 const { createDrawing } = require('./lib/claude');
 const { wrapIconSvg } = require('./lib/svg');
 const { handleGenerate } = require('../lib/generate');
+const { handleIconPack, isPackRequest } = require('../lib/icon-pack');
 
 function iconPrompt(subject) {
   return `Draw 4 different icons of "${subject}".
@@ -36,9 +37,13 @@ async function generateIconSvgs(client, prompt) {
 }
 
 async function handler(req, res, deps) {
+  if (isPackRequest(req && req.body)) {
+    return handleIconPack(req, res, deps || {});
+  }
   return handleGenerate(req, res, { generate: generateIconSvgs, deps: deps || {} });
 }
 
 module.exports = handler;
 module.exports.iconPrompt = iconPrompt;
 module.exports.generateIconSvgs = generateIconSvgs;
+module.exports.handleIconPack = handleIconPack;

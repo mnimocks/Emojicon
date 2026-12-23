@@ -50,16 +50,18 @@
     return 'Fail';
   }
 
+  function sanitizeApi() {
+    if (root && root.SvgSanitize) return root.SvgSanitize;
+    if (typeof module === 'object' && module.exports) {
+      try { return require('./svg-sanitize'); } catch (_) { /* browser bundle */ }
+    }
+    return null;
+  }
+
   function sanitizeSvgMarkup(svg) {
-    let s = String(svg || '');
-    s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-    s = s.replace(/<\/?script\b[^>]*>/gi, '');
-    s = s.replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject>/gi, '');
-    s = s.replace(/<\/?foreignObject\b[^>]*>/gi, '');
-    s = s.replace(/\son[a-z][\w:-]*\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-    s = s.replace(/\s(?:href|xlink:href)\s*=\s*("|\')\s*javascript:[^"\']*\1/gi, '');
-    s = s.replace(/javascript:/gi, '');
-    return s;
+    const api = sanitizeApi();
+    if (api && typeof api.sanitizeSvgMarkup === 'function') return api.sanitizeSvgMarkup(svg);
+    return '';
   }
 
   function paintFromSvg(svg) {
