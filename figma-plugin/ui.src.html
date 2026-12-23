@@ -95,6 +95,14 @@
     return cleaned.ok ? cleaned.svg : '';
   }
 
+  function paintSafeSvg(svg) {
+    const safe = sanitizeCloud(svg);
+    if (!safe) return null;
+    const box = document.createElement('div');
+    box.innerHTML = safe;
+    return { svg: safe, node: box.firstChild };
+  }
+
   function iconSvg(icon, fill) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + icon[3] + ' ' + icon[4] + '"><path fill="' + fill + '" d="' + icon[5] + '"/></svg>';
   }
@@ -176,25 +184,31 @@
       ? (list.length + (list.length === 1 ? ' cloud item' : ' cloud items'))
       : 'Connect a Pro API key to sync saved icons, packs, and team icons.';
     for (const item of list.slice(0, limit)) {
-      const svg = item.svg || (item.kind === 'svg' || item.kind === 'icon' || item.kind === 'emoji' ? sanitizeCloud(item.value) : '');
-      if (svg) {
-        const box = document.createElement('div');
-        box.innerHTML = svg;
-        const node = box.firstChild;
-        const button = cell(item.name, node, () => pickSvg(svg, item.name));
-        button.dataset.svg = svg;
+      const rawSvg = item.svg || (item.kind === 'svg' ? item.value : '');
+      const painted = rawSvg ? paintSafeSvg(rawSvg) : null;
+      if (painted && painted.node) {
+        const button = cell(item.name, painted.node, () => pickSvg(painted.svg, item.name));
+        button.dataset.svg = painted.svg;
         grid.appendChild(button);
+      } else if (item.kind === 'emoji') {
+        const emoji = item.value || item.item_key || '';
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.alt = emoji;
+        img.src = emojiUrl(emoji);
+        grid.appendChild(cell(item.name, img, () => insertEmoji([item.name, emoji])));
       } else if (item.kind === 'symbol') {
         const s = document.createElement('div'); s.className = 'sym'; s.textContent = item.value;
         grid.appendChild(cell(item.name, s, () => post({ type: 'insert-text', text: item.value, name: item.name })));
       } else if (item.kind === 'icon') {
         const found = ICONS.find(icon => icon[1] === item.value);
         if (found) {
-          const box = document.createElement('div');
-          box.innerHTML = iconSvg(found, color.value);
           const svgText = iconSvg(found, color.value);
-          const button = cell(item.name, box.firstChild, () => pickSvg(svgText, item.name, true));
-          button.dataset.svg = svgText;
+          const paintedIcon = paintSafeSvg(svgText) || { svg: svgText, node: null };
+          const box = document.createElement('div');
+          box.innerHTML = paintedIcon.svg;
+          const button = cell(item.name, box.firstChild, () => pickSvg(paintedIcon.svg, item.name, true));
+          button.dataset.svg = paintedIcon.svg;
           grid.appendChild(button);
         }
       } else {

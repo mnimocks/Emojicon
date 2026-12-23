@@ -787,12 +787,124 @@ async function insert(msg) {
   return null;
 }
 
+const HOLDING_PAGE = 'Emojicon Components';
+
 function makeReplacement(svg, name, width, height) {
   const frame = figma.createNodeFromSvg(svg);
   resizeTo(frame, width, height);
   const component = asComponent(frame, name);
   resizeTo(component, width, height);
+  stampComponent(component, name, svg);
   return component;
+}
+
+function svgHash(svg) {
+  let hash = 2166136261;
+  const text = String(svg || '');
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+function componentKey(name, svg) {
+  return cleanName(name, 'Icon') + '\n' + svgHash(svg);
+}
+
+function stampComponent(component, name, svg) {
+  if (!component || typeof component.setPluginData !== 'function') return;
+  try { component.setPluginData('emojicon-key', componentKey(name, svg)); } catch (err) {}
+}
+
+function pluginKey(node) {
+  if (!node || typeof node.getPluginData !== 'function') return '';
+  try { return String(node.getPluginData('emojicon-key') || ''); } catch (err) { return ''; }
+}
+
+function discardNode(node) {
+  if (!node) return;
+  try {
+    if (!node.removed && typeof node.remove === 'function') node.remove();
+  } catch (err) {}
+}
+
+function swapBlockReason(node) {
+  if (!node) return 'Select an icon, component, or instance to swap';
+  if (node.type === 'COMPONENT_SET') return 'A component set cannot be swapped in place';
+  let current = node;
+  for (let i = 0; i < 64 && current; i++) {
+    try {
+      if (current.locked) {
+        return current === node ? 'That selection is locked' : 'That selection is inside a locked layer';
+      }
+    } catch (err) {}
+    if (current !== node && current.type === 'INSTANCE') {
+      return 'A layer inside an instance cannot be swapped';
+    }
+    current = current.parent;
+  }
+  return '';
+}
+
+function walkNodes(node, visit) {
+  if (!node) return;
+  visit(node);
+  const kids = node.children || [];
+  for (let i = 0; i < kids.length; i++) walkNodes(kids[i], visit);
+}
+
+async function loadPages() {
+  if (typeof figma.loadAllPagesAsync === 'function') {
+    try { await figma.loadAllPagesAsync(); } catch (err) {}
+  }
+}
+
+async function holdingPage() {
+  await loadPages();
+  const root = figma.root;
+  if (!root || !root.children) throw new Error('Cannot store swap Components off the canvas');
+  for (let i = 0; i < root.children.length; i++) {
+    const page = root.children[i];
+    if (page && page.name === HOLDING_PAGE) {
+      if (typeof page.loadAsync === 'function') {
+        try { await page.loadAsync(); } catch (err) {}
+      }
+      return page;
+    }
+  }
+  if (typeof figma.createPage !== 'function') throw new Error('Cannot store swap Components off the canvas');
+  const page = figma.createPage();
+  page.name = HOLDING_PAGE;
+  return page;
+}
+
+async function findExistingComponent(name, svg) {
+  await loadPages();
+  const key = componentKey(name, svg);
+  const root = figma.root;
+  const pages = root && root.children ? root.children : (figma.currentPage ? [figma.currentPage] : []);
+  let found = null;
+  for (let i = 0; i < pages.length && !found; i++) {
+    const page = pages[i];
+    if (page && typeof page.loadAsync === 'function') {
+      try { await page.loadAsync(); } catch (err) {}
+    }
+    walkNodes(page, (node) => {
+      if (found || !node || node.removed || node.type !== 'COMPONENT') return;
+      if (pluginKey(node) === key) found = node;
+    });
+  }
+  return found;
+}
+
+async function componentForSwap(svg, name, width, height) {
+  const existing = await findExistingComponent(name, svg);
+  if (existing) return { component: existing, created: false };
+  const page = await holdingPage();
+  const component = makeReplacement(svg, name, width, height);
+  page.appendChild(component);
+  return { component, created: true };
 }
 
 async function swapSelection(msg) {
@@ -800,55 +912,73 @@ async function swapSelection(msg) {
   const selection = (figma.currentPage && figma.currentPage.selection) || [];
   if (!selection.length) throw new Error('Select an icon, component, or instance to swap');
   const target = selection[0];
+  const blocked = swapBlockReason(target);
+  if (blocked) throw new Error(blocked);
   const svg = sanitizeCloudSvg(msg.svg);
   const name = cleanName(msg.name, target.name || 'Icon');
   const box = geometry(target) || { x: target.x || 0, y: target.y || 0, width: target.width || INSERT_SIZE, height: target.height || INSERT_SIZE };
   const slot = parentIndex(target);
 
-  if (target.type === 'INSTANCE' && typeof target.swapComponent === 'function') {
-    const component = makeReplacement(svg, name, box.width, box.height);
-    figma.currentPage.appendChild(component);
-    component.x = box.x;
-    component.y = box.y + box.height + GAP;
-    target.swapComponent(component);
-    resizeTo(target, box.width, box.height);
-    target.name = name;
-    figma.currentPage.selection = [target];
-    lastRef = target;
-    return target;
+  if (target.type === 'INSTANCE') {
+    if (typeof target.swapComponent !== 'function') {
+      throw new Error('This instance cannot be swapped');
+    }
+    const prepared = await componentForSwap(svg, name, box.width, box.height);
+    try {
+      target.swapComponent(prepared.component);
+      resizeTo(target, box.width, box.height);
+      target.name = name;
+      figma.currentPage.selection = [target];
+      lastRef = target;
+      return target;
+    } catch (err) {
+      if (prepared.created) discardNode(prepared.component);
+      throw err;
+    }
   }
 
   if (target.type === 'COMPONENT' && target.children && typeof target.appendChild === 'function') {
     const frame = figma.createNodeFromSvg(svg);
-    const kids = (target.children || []).slice();
-    for (let i = 0; i < kids.length; i++) {
-      if (typeof kids[i].remove === 'function') kids[i].remove();
-    }
+    const oldKids = (target.children || []).slice();
     const incoming = (frame.children || []).slice();
-    for (let i = 0; i < incoming.length; i++) target.appendChild(incoming[i]);
-    if (typeof frame.remove === 'function') frame.remove();
-    target.name = name;
-    resizeTo(target, box.width, box.height);
-    target.x = typeof target.x === 'number' ? target.x : box.x;
-    target.y = typeof target.y === 'number' ? target.y : box.y;
-    figma.currentPage.selection = [target];
-    lastRef = target;
-    return target;
+    try {
+      for (let i = 0; i < oldKids.length; i++) {
+        if (typeof oldKids[i].remove === 'function') oldKids[i].remove();
+      }
+      for (let i = 0; i < incoming.length; i++) target.appendChild(incoming[i]);
+      if (typeof frame.remove === 'function') frame.remove();
+      target.name = name;
+      resizeTo(target, box.width, box.height);
+      target.x = typeof target.x === 'number' ? target.x : box.x;
+      target.y = typeof target.y === 'number' ? target.y : box.y;
+      stampComponent(target, name, svg);
+      figma.currentPage.selection = [target];
+      lastRef = target;
+      return target;
+    } catch (err) {
+      discardNode(frame);
+      throw err;
+    }
   }
 
   const replacement = makeReplacement(svg, name, box.width, box.height);
-  if (slot.parent && typeof slot.parent.insertChild === 'function') {
-    slot.parent.insertChild(slot.index, replacement);
-  } else {
-    figma.currentPage.appendChild(replacement);
+  try {
+    if (slot.parent && typeof slot.parent.insertChild === 'function') {
+      slot.parent.insertChild(slot.index, replacement);
+    } else {
+      figma.currentPage.appendChild(replacement);
+    }
+    replacement.x = typeof target.x === 'number' ? target.x : box.x;
+    replacement.y = typeof target.y === 'number' ? target.y : box.y;
+    resizeTo(replacement, box.width, box.height);
+    if (typeof target.remove === 'function') target.remove();
+    figma.currentPage.selection = [replacement];
+    lastRef = replacement;
+    return replacement;
+  } catch (err) {
+    discardNode(replacement);
+    throw err;
   }
-  replacement.x = typeof target.x === 'number' ? target.x : box.x;
-  replacement.y = typeof target.y === 'number' ? target.y : box.y;
-  resizeTo(replacement, box.width, box.height);
-  if (typeof target.remove === 'function') target.remove();
-  figma.currentPage.selection = [replacement];
-  lastRef = replacement;
-  return replacement;
 }
 
 function postUi(message) {
@@ -971,7 +1101,8 @@ figma.ui.onmessage = async (msg) => {
     const node = await insert(msg);
     if (node) figma.notify((msg.type === 'insert-component' ? 'Inserted component ' : 'Inserted ') + node.name);
   } catch (err) {
-    figma.notify('Could not insert: ' + (err && err.message ? err.message : err), { error: true });
+    const prefix = msg.type === 'swap-selection' ? 'Could not swap: ' : 'Could not insert: ';
+    figma.notify(prefix + (err && err.message ? err.message : err), { error: true });
     postUi({ type: 'plugin-error', error: err && err.message ? err.message : String(err) });
   }
 };

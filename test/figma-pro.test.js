@@ -172,32 +172,41 @@ function runPlugin(extra = {}) {
   const posted = [];
   const store = extra.store || {};
   let seq = 0;
-  const page = {
-    id: '0:1',
-    type: 'PAGE',
-    selection: [],
-    children: [],
-    appendChild(node) {
-      node.parent = page;
-      node.removed = false;
-      if (!page.children.includes(node)) page.children.push(node);
-      added.push(node);
-    },
-    insertChild(index, node) {
-      node.parent = page;
-      node.removed = false;
-      page.children.splice(index, 0, node);
-      added.push(node);
-    },
-  };
+  function makePage(name, id) {
+    const page = {
+      id: id || ('0:' + (++seq)),
+      type: 'PAGE',
+      name: name || 'Page',
+      selection: [],
+      children: [],
+      parent: null,
+      locked: false,
+      appendChild(node) {
+        node.parent = page;
+        node.removed = false;
+        if (!page.children.includes(node)) page.children.push(node);
+        if (page === figma.currentPage) added.push(node);
+      },
+      insertChild(index, node) {
+        node.parent = page;
+        node.removed = false;
+        page.children.splice(index, 0, node);
+        if (page === figma.currentPage) added.push(node);
+      },
+      async loadAsync() {},
+    };
+    return page;
+  }
   function makeNode(svg) {
     const vb = String(svg).match(/viewBox="0 0 (\d+) (\d+)"/);
+    const data = {};
     const node = {
       id: '1:' + (++seq),
       type: 'FRAME',
       svg,
       parent: null,
       removed: false,
+      locked: false,
       children: [],
       width: vb ? Number(vb[1]) : 24,
       height: vb ? Number(vb[2]) : 24,
@@ -210,7 +219,10 @@ function runPlugin(extra = {}) {
         child.parent = node;
         node.children.push(child);
       },
+      setPluginData(key, value) { data[key] = String(value); },
+      getPluginData(key) { return data[key] || ''; },
       remove() {
+        if (this.removeThrows) throw new Error('remove failed');
         this.removed = true;
         if (this.parent && this.parent.children) {
           this.parent.children = this.parent.children.filter((child) => child !== this);
@@ -220,11 +232,15 @@ function runPlugin(extra = {}) {
     };
     return node;
   }
+  const page = makePage('Page 1', '0:1');
+  const root = { type: 'DOCUMENT', children: [page] };
+  page.parent = root;
   const figma = {
     showUI() {},
     ui: { postMessage(msg) { posted.push(msg); } },
     viewport: { center: { x: 500, y: 300 }, bounds: { x: 100, y: 0, width: 800, height: 600 } },
     currentPage: page,
+    root,
     notify(text, opts) { notices.push([text, opts]); },
     closePlugin() {},
     getNodeById() {
@@ -237,10 +253,22 @@ function runPlugin(extra = {}) {
         const inst = makeNode(node.svg);
         inst.type = 'INSTANCE';
         inst.mainComponent = node;
+        inst.swapComponent = function (component) {
+          if (extra.swapThrows) throw new Error('swap failed');
+          this.mainComponent = component;
+          this.svg = component.svg;
+        };
         return inst;
       };
       return node;
     },
+    createPage() {
+      const next = makePage('Page ' + (root.children.length + 1));
+      next.parent = root;
+      root.children.push(next);
+      return next;
+    },
+    async loadAllPagesAsync() {},
     async loadFontAsync() {},
     createText() {
       return { id: '1:' + (++seq), type: 'TEXT', width: 30, height: 58, parent: null, removed: false };
@@ -259,7 +287,20 @@ function runPlugin(extra = {}) {
     console,
   };
   vm.runInNewContext(read('figma-plugin/code.js'), sandbox);
-  return { figma, added, notices, posted, page, store, sandbox };
+  return { figma, added, notices, posted, page, store, sandbox, root };
+}
+
+async function unlockPro(plugin) {
+  await plugin.figma.ui.onmessage({ type: 'save-key', key: 'gk_pro' });
+  await plugin.figma.ui.onmessage({ type: 'unlock-pro', key: 'gk_pro' });
+}
+
+function holdingPageOf(plugin) {
+  return plugin.root.children.find((page) => page.name === 'Emojicon Components');
+}
+
+function pageComponents(page) {
+  return (page.children || []).filter((node) => node.type === 'COMPONENT' && !node.removed);
 }
 
 test('plugin stores, loads, and clears a Pro API key and keeps Free inserts working', async () => {
@@ -385,6 +426,266 @@ test('Figma drag payloads are Pro-only and strip scripts, handlers, and javascri
   assert.equal(DragDrop.plainText(payload), SAFE_SVG);
   assert.deepEqual(dragItem({ id: 'abc', name: 'Rocket', svg: SAFE_SVG }).id, 'abc');
   assert.equal(IconPackUi.dragItem({ name: 'Pack star', svg: SAFE_SVG }, 0).kind, 'svg');
+});
+
+test('swapping an Instance reuses a Component or stores a new one on the holding page', async () => {
+  const plugin = runPlugin({
+    fetch: async () => ({ ok: true }),
+  });
+  await unlockPro(plugin);
+
+  await plugin.figma.ui.onmessage({ type: 'insert-component', name: 'Cat', svg: SAFE_SVG });
+  const original = plugin.page.children.find((node) => node.type === 'COMPONENT');
+  const instance = original.createInstance();
+  instance.x = 24;
+  instance.y = 36;
+  instance.resize(32, 32);
+  plugin.page.appendChild(instance);
+  plugin.page.selection = [instance];
+
+  const before = pageComponents(plugin.page).length;
+  const next = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40"/></svg>';
+  await plugin.figma.ui.onmessage({ type: 'swap-selection', name: 'Box', svg: next });
+  assert.equal(pageComponents(plugin.page).length, before);
+  const holding = holdingPageOf(plugin);
+  assert.ok(holding);
+  assert.equal(pageComponents(holding).length, 1);
+  assert.equal(instance.mainComponent, pageComponents(holding)[0]);
+  assert.equal(instance.x, 24);
+  assert.equal(instance.y, 36);
+  assert.equal(plugin.page.selection[0], instance);
+
+  const other = original.createInstance();
+  plugin.page.appendChild(other);
+  plugin.page.selection = [other];
+  await plugin.figma.ui.onmessage({ type: 'swap-selection', name: 'Box', svg: next });
+  assert.equal(pageComponents(plugin.page).length, before);
+  assert.equal(pageComponents(holding).length, 1);
+  assert.equal(other.mainComponent, instance.mainComponent);
+});
+
+test('swap refuses locked nodes, locked parents, and instance children without leaving leftovers', async () => {
+  const plugin = runPlugin({
+    fetch: async () => ({ ok: true }),
+  });
+  await unlockPro(plugin);
+
+  const locked = plugin.figma.createNodeFromSvg(SAFE_SVG);
+  locked.locked = true;
+  locked.x = 10;
+  locked.y = 10;
+  plugin.page.appendChild(locked);
+  plugin.page.selection = [locked];
+  const beforeLocked = plugin.page.children.length;
+  await plugin.figma.ui.onmessage({ type: 'swap-selection', name: 'Nope', svg: SAFE_SVG });
+  assert.equal(plugin.page.children.length, beforeLocked);
+  assert.equal(locked.removed, false);
+  assert.match(plugin.notices.at(-1)[0], /locked/);
+  assert.equal(plugin.notices.at(-1)[1].error, true);
+
+  const parent = plugin.figma.createNodeFromSvg(SAFE_SVG);
+  parent.locked = true;
+  const child = plugin.figma.createNodeFromSvg(SAFE_SVG);
+  parent.appendChild(child);
+  plugin.page.appendChild(parent);
+  plugin.page.selection = [child];
+  const beforeParent = plugin.page.children.length;
+  await plugin.figma.ui.onmessage({ type: 'swap-selection', name: 'Nope', svg: SAFE_SVG });
+  assert.equal(plugin.page.children.length, beforeParent);
+  assert.equal(child.removed, false);
+  assert.match(plugin.notices.at(-1)[0], /locked layer/);
+
+  await plugin.figma.ui.onmessage({ type: 'insert-component', name: 'Host', svg: SAFE_SVG });
+  const host = plugin.page.children.filter((node) => node.type === 'COMPONENT').at(-1);
+  const nested = plugin.figma.createNodeFromSvg(SAFE_SVG);
+  host.appendChild(nested);
+  const instance = host.createInstance();
+  plugin.page.appendChild(instance);
+  const inner = plugin.figma.createNodeFromSvg(SAFE_SVG);
+  instance.appendChild(inner);
+  plugin.page.selection = [inner];
+  const beforeInner = plugin.page.children.length;
+  await plugin.figma.ui.onmessage({ type: 'swap-selection', name: 'Nope', svg: SAFE_SVG });
+  assert.equal(plugin.page.children.length, beforeInner);
+  assert.equal(inner.removed, false);
+  assert.match(plugin.notices.at(-1)[0], /inside an instance/);
+});
+
+test('a failed remove rolls back the replacement so the canvas is not left with both nodes', async () => {
+  const plugin = runPlugin({
+    fetch: async () => ({ ok: true }),
+  });
+  await unlockPro(plugin);
+  const frame = plugin.figma.createNodeFromSvg(SAFE_SVG);
+  frame.type = 'FRAME';
+  frame.x = 8;
+  frame.y = 9;
+  frame.removeThrows = true;
+  plugin.page.appendChild(frame);
+  plugin.page.selection = [frame];
+  const before = plugin.page.children.length;
+  await plugin.figma.ui.onmessage({ type: 'swap-selection', name: 'Star', svg: SAFE_SVG });
+  assert.equal(frame.removed, false);
+  assert.equal(plugin.page.children.length, before);
+  assert.equal(plugin.page.children.includes(frame), true);
+  assert.equal(plugin.page.children.some((node) => node !== frame && node.type === 'COMPONENT' && !node.removed), false);
+  assert.match(plugin.notices.at(-1)[0], /Could not swap/);
+});
+
+function makeUiDom() {
+  const nodes = new Map();
+  function el(id) {
+    if (!nodes.has(id)) {
+      const node = {
+        id,
+        value: '',
+        textContent: '',
+        children: [],
+        dataset: {},
+        style: {},
+        classList: { toggle() {} },
+        appendChild(child) { this.children.push(child); return child; },
+        setAttribute(name, value) { this[name] = value; },
+        addEventListener() {},
+        onclick: null,
+      };
+      let html = '';
+      Object.defineProperty(node, 'innerHTML', {
+        get() { return html; },
+        set(value) {
+          html = String(value || '');
+          if (!html) node.children = [];
+        },
+      });
+      nodes.set(id, node);
+    }
+    return nodes.get(id);
+  }
+  ['q', 'status', 'grid', 'more', 'color', 'api-key', 'pro-gate', 'save-key', 'sync-cloud', 'clear-key', 'mode-insert', 'mode-component', 'mode-swap'].forEach(el);
+  el('color').value = '#18181b';
+  el('grid').innerHTML = '';
+  const tabs = ['icons', 'emojis', 'symbols', 'saved', 'packs', 'team'].map((tab) => {
+    const button = el('tab-' + tab);
+    button.dataset.tab = tab;
+    button.className = 'tab';
+    return button;
+  });
+  const document = {
+    getElementById: el,
+    createElement(tag) {
+      const node = {
+        tagName: String(tag).toUpperCase(),
+        className: '',
+        title: '',
+        type: '',
+        children: [],
+        dataset: {},
+        style: {},
+        innerHTML: '',
+        textContent: '',
+        loading: '',
+        alt: '',
+        src: '',
+        draggable: false,
+        firstChild: null,
+        appendChild(child) {
+          this.children.push(child);
+          if (!this.firstChild) this.firstChild = child;
+          return child;
+        },
+        setAttribute() {},
+        addEventListener() {},
+        onclick: null,
+      };
+      return node;
+    },
+    querySelectorAll(selector) {
+      if (selector === '.tab[data-tab]') return tabs;
+      return [];
+    },
+  };
+  return { document, el, nodes, tabs };
+}
+
+async function runPluginUi(options = {}) {
+  const ui = read('figma-plugin/ui.html');
+  const scripts = [...ui.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+  const dom = makeUiDom();
+  const posted = [];
+  const fetches = [];
+  const sandbox = {
+    document: dom.document,
+    parent: { postMessage(msg) { posted.push(msg); } },
+    fetch: async (url) => {
+      fetches.push(String(url));
+      if (options.fetch) return options.fetch(url);
+      return { ok: true, text: async () => SAFE_SVG, json: async () => ({}) };
+    },
+    onmessage: null,
+    console,
+  };
+  sandbox.SvgSanitize = undefined;
+  vm.runInNewContext(scripts.join('\n'), sandbox);
+  return { sandbox, posted, fetches, dom };
+}
+
+test('clicking a Team tab emoji loads and inserts its SVG', async () => {
+  const ui = await runPluginUi({
+    fetch: async (url) => {
+      if (String(url).includes('emoji.svg') || String(url).includes('/svg/')) {
+        return { ok: true, text: async () => '<?xml version="1.0"?>' + SAFE_SVG };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          saved: [],
+          packs: [],
+          team: [{ name: 'Grinning Face', kind: 'emoji', value: '😀', item_type: 'emoji', item_key: '😀' }],
+        }),
+      };
+    },
+  });
+  ui.sandbox.onmessage({ data: { pluginMessage: { type: 'key-saved', key: 'gk_pro' } } });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const teamTab = ui.dom.tabs.find((tab) => tab.dataset.tab === 'team');
+  assert.equal(typeof teamTab.onclick, 'function');
+  teamTab.onclick();
+  const cell = ui.dom.el('grid').children.find((node) => node.title === 'Grinning Face');
+  assert.ok(cell);
+  assert.equal(typeof cell.onclick, 'function');
+  await cell.onclick();
+  const insert = ui.posted.map((msg) => msg.pluginMessage).filter(Boolean).find((msg) => msg.type === 'insert-svg');
+  assert.ok(insert);
+  assert.equal(insert.name, 'Grinning Face');
+  assert.match(insert.svg, /<svg\b/);
+  assert.ok(ui.fetches.some((url) => url.includes('1f600') || url.includes('emoji.svg')));
+});
+
+test('hostile item.svg is sanitized before the plugin UI writes innerHTML', async () => {
+  const src = read('figma-plugin/ui.src.html');
+  const ui = read('figma-plugin/ui.html');
+  for (const file of [src, ui]) {
+    assert.match(file, /function paintSafeSvg\(svg\)/);
+    assert.match(file, /box\.innerHTML = safe/);
+    assert.equal(/innerHTML = item\.svg/.test(file), false);
+    assert.equal(/innerHTML = svg;/.test(file), false);
+  }
+  const runtime = await runPluginUi();
+  const cleaned = runtime.sandbox.SvgSanitize
+    ? runtime.sandbox.SvgSanitize.sanitizeLibrarySvg(DIRTY_SVG)
+    : require('../svg-sanitize').sanitizeLibrarySvg(DIRTY_SVG);
+  assert.equal(cleaned.ok, true);
+  assert.equal(cleaned.svg.includes('<script'), false);
+  assert.equal(/onload|javascript:/i.test(cleaned.svg), false);
+  const painted = runtime.sandbox.paintSafeSvg
+    ? runtime.sandbox.paintSafeSvg(DIRTY_SVG)
+    : null;
+  if (painted) {
+    assert.equal(painted.svg.includes('<script'), false);
+    assert.equal(/onload/.test(painted.svg), false);
+  } else {
+    assert.match(src, /const painted = rawSvg \? paintSafeSvg\(rawSvg\) : null/);
+  }
 });
 
 test('Free drag payloads stay the same and the Hobby function count stays at 11', () => {
