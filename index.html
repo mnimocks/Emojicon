@@ -70,7 +70,7 @@
 
     <!-- Navbar -->
     <nav class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-lg sticky top-0 z-50">
-        <div class="max-w-screen-2xl mx-auto px-8 py-5 flex items-center justify-between">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-x-3">
                 <div class="w-11 h-11 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
                     <i class="fa-solid fa-icons text-white text-3xl"></i>
@@ -80,13 +80,13 @@
                     <span class="text-[10px] font-mono text-zinc-500 tracking-[3px] block -mt-1">v4.0</span>
                 </div>
             </div>
-            <div class="flex items-center gap-x-4">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-x-4">
                 <button onclick="handleAuthButtonClick()" id="login-btn" class="px-5 py-2.5 text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-indigo-500 rounded-3xl flex items-center gap-x-2 transition-all">
                     <i class="fa-solid fa-user"></i><span>Login / Sign Up</span>
                 </button>
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm pointer-events-none"></i>
-                    <input id="navbar-search" type="text" placeholder="Search emojis, icons, symbols…" oninput="handleNavbarSearch(this.value)" class="bg-zinc-800 border border-zinc-700 rounded-3xl pl-9 pr-4 py-2.5 text-sm text-zinc-200 placeholder-zinc-500 outline-none focus:border-indigo-500 transition-colors w-72">
+                    <input id="navbar-search" type="text" placeholder="Search emojis, icons, symbols…" oninput="handleNavbarSearch(this.value)" class="bg-zinc-800 border border-zinc-700 rounded-3xl pl-9 pr-4 py-2.5 text-sm text-zinc-200 placeholder-zinc-500 outline-none focus:border-indigo-500 transition-colors w-40 sm:w-72">
                 </div>
                 <button onclick="toggleFavoritesMode()" id="favorites-toggle" class="w-11 h-11 flex items-center justify-center bg-zinc-900 hover:bg-rose-600/20 border border-zinc-800 hover:border-rose-500 rounded-3xl transition-all group" title="Show favorites">
                     <i class="fa-solid fa-heart text-lg text-rose-400 group-hover:scale-110 transition-transform"></i>
@@ -96,6 +96,14 @@
                 </button>
                 <button onclick="openIconGenerator()" id="ai-gen-open-btn" class="px-5 py-2.5 text-sm font-semibold rounded-3xl flex items-center gap-x-2 transition-all" style="background:linear-gradient(135deg,#6366f1,#a855f7);color:white;">
                     <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Icon</span>
+                </button>
+                <button onclick="openIconPack()" id="icon-pack-open-btn" class="px-5 py-2.5 text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-indigo-500 rounded-3xl flex items-center gap-x-2 transition-all">
+                    <i class="fa-solid fa-table-cells"></i><span>Icon Pack</span>
+                    <span class="tier-badge tier-pro">Pro</span>
+                </button>
+                <button onclick="openSvgStudio()" id="svg-studio-open-btn" class="px-5 py-2.5 text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-indigo-500 rounded-3xl flex items-center gap-x-2 transition-all">
+                    <i class="fa-solid fa-bezier-curve"></i><span>SVG Studio</span>
+                    <span class="tier-badge tier-pro">Pro</span>
                 </button>
                 <button onclick="handleBulkExport()" id="bulk-export-btn" class="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 rounded-3xl flex items-center gap-x-2 transition-all">
                     <i class="fa-solid fa-download"></i><span>Bulk Export</span>
@@ -143,12 +151,14 @@
     <footer class="border-t border-zinc-800 bg-zinc-950">
         <div class="max-w-screen-2xl mx-auto px-8 py-6 flex items-center justify-between gap-4">
             <span class="text-xs text-zinc-500">GetEmojicon</span>
-            <div class="flex items-center gap-5">
+            <div class="flex flex-wrap items-center gap-5">
                 <a href="emojicon-pro.html" class="text-sm text-zinc-400 hover:text-white">Features &amp; FAQ</a>
                 <a href="privacy.html" class="text-sm text-zinc-400 hover:text-white">Privacy</a>
                 <a href="terms.html" class="text-sm text-zinc-400 hover:text-white">Terms</a>
                 <button type="button" onclick="openProTools('brand')" class="text-sm text-zinc-400 hover:text-white">Pro tools</button>
                 <button type="button" onclick="openExportStudioFromToolbar()" class="text-sm text-zinc-400 hover:text-white">Export Studio · Pro</button>
+                <button type="button" onclick="openIconPack()" class="text-sm text-zinc-400 hover:text-white">Icon Pack · Pro</button>
+                <button type="button" onclick="openSvgStudio()" class="text-sm text-zinc-400 hover:text-white">SVG Studio · Pro</button>
                 <button type="button" id="feedback-open-btn" onclick="openFeedbackModal()" class="text-sm text-zinc-400 hover:text-white flex items-center gap-2">
                 <i class="fa-solid fa-comment-dots"></i> Feedback
                 </button>
@@ -294,7 +304,7 @@
             <button onclick="hideProModal()" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#a1a1aa; font-size:1.5rem; cursor:pointer; line-height:1;">×</button>
             <div style="font-size:3rem; margin-bottom:1rem;">⚡</div>
             <h3 style="font-size:1.25rem; font-weight:600; margin-bottom:0.5rem;">Pro Feature</h3>
-            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">This is a Pro feature. Upgrade to save generated icons and emojis, export favorites, or open Export Studio for optimized SVG, code snippets, contrast preview, and ZIP packs.</p>
+            <p style="font-size:13px; color:#71717a; margin-bottom:1.5rem; line-height:1.6;">This is a Pro feature. Upgrade to save generated icons and emojis, export favorites, open Export Studio, generate a style-locked icon pack, or use the SVG studio.</p>
             <button onclick="startCheckout('price_1TYtvU431kZmrI5QROa5vHhT')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#7c3aed,#a21caf); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.5rem;">Pro Monthly — $5 / mo</button>
             <button onclick="startCheckout('price_1TYtvY431kZmrI5QzSj3CCoz')" style="width:100%; padding:0.875rem; background:linear-gradient(135deg,#0f766e,#065f46); border:none; border-radius:9999px; color:white; font-weight:600; font-size:15px; cursor:pointer; margin-bottom:0.75rem;">Lifetime — $39 one-time ⭐</button>
             <button onclick="hideProModal()" style="width:100%; padding:0.75rem; background:none; border:none; color:#71717a; font-size:13px; cursor:pointer;">Maybe later</button>
@@ -575,6 +585,140 @@
         </div>
     </div>
 
+    <!-- Pro Icon Pack Modal -->
+    <div id="icon-pack-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[400] p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-3xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto" role="dialog" aria-labelledby="icon-pack-title" aria-modal="true">
+            <div class="flex justify-between items-start gap-3 mb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="icon-pack-title" class="text-2xl font-semibold">Icon Pack</h3>
+                        <span class="tier-badge tier-pro">Pro</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-1">Generate 8 to 12 matching icons for a theme or a list of subjects. Each icon is named.</p>
+                </div>
+                <button type="button" onclick="closeIconPack()" class="text-3xl leading-none text-zinc-400 hover:text-white" aria-label="Close icon pack">×</button>
+            </div>
+            <label class="text-xs text-zinc-400 block mb-2" for="pack-theme">Theme</label>
+            <input id="pack-theme" type="text" maxlength="200" placeholder="weather UI, coffee shop brand, travel kit..."
+                   class="w-full mb-4 bg-zinc-800 border border-zinc-700 rounded-3xl px-5 py-3 outline-none text-sm">
+            <label class="text-xs text-zinc-400 block mb-2" for="pack-subjects">Subjects (optional, one per line or comma-separated)</label>
+            <textarea id="pack-subjects" rows="3" maxlength="600" placeholder="home, search, settings, user, bell, lock, mail, calendar"
+                      class="w-full mb-4 bg-zinc-800 border border-zinc-700 rounded-3xl px-5 py-3 outline-none text-sm"></textarea>
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+                <label class="text-xs text-zinc-400" for="pack-count">Pack size</label>
+                <select id="pack-count" class="bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-1.5 text-sm text-zinc-200">
+                    <option value="8">8 icons</option>
+                    <option value="9">9 icons</option>
+                    <option value="10">10 icons</option>
+                    <option value="11">11 icons</option>
+                    <option value="12">12 icons</option>
+                </select>
+            </div>
+            <p class="text-xs text-zinc-400 mb-2">Style system</p>
+            <div id="pack-style-chips" class="flex flex-wrap gap-2 mb-4"></div>
+            <div id="pack-match-row" class="hidden mb-4">
+                <label class="text-xs text-zinc-400 block mb-2" for="pack-reference">Lock onto an icon</label>
+                <select id="pack-reference" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-200"></select>
+            </div>
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-zinc-400">Icon color</span>
+                    <label class="text-xs text-zinc-500 flex items-center gap-2 cursor-pointer">
+                        Custom
+                        <input id="pack-stroke-custom" type="color" value="#18181b" aria-label="Custom pack color"
+                               class="w-7 h-7 rounded-full border border-zinc-600 bg-transparent cursor-pointer p-0"
+                               oninput="setPackStroke(this.value)">
+                    </label>
+                </div>
+                <div id="pack-stroke-swatches" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="mb-5">
+                <span class="text-xs text-zinc-400 block mb-2">Background</span>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-pack-bg="transparent" onclick="setPackBackground('transparent')">Transparent</button>
+                    <button type="button" data-pack-bg="white" onclick="setPackBackground('white')">White</button>
+                    <button type="button" data-pack-bg="black" onclick="setPackBackground('black')">Black</button>
+                </div>
+            </div>
+            <button type="button" id="pack-generate-btn" onclick="generateIconPack()"
+                    class="w-full py-4 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white font-semibold rounded-3xl flex items-center justify-center gap-x-2 text-base">
+                <i class="fa-solid fa-sparkles"></i>
+                Generate pack
+            </button>
+            <div id="pack-loading" class="hidden mt-8 text-center py-8">
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-indigo-400"></i>
+                <p class="mt-4 text-zinc-400">Drawing a matching pack…</p>
+            </div>
+            <p id="pack-status" class="hidden mt-4 text-sm text-amber-300"></p>
+            <div id="pack-results" class="hidden mt-6">
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <button type="button" onclick="openPackInStudio()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Open pack in Export Studio</button>
+                    <button type="button" onclick="saveWholePack()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Save pack to library</button>
+                </div>
+                <div id="pack-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pro SVG Studio Modal -->
+    <div id="svg-studio-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[400] p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-3xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto" role="dialog" aria-labelledby="svg-studio-title" aria-modal="true">
+            <div class="flex justify-between items-start gap-3 mb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="svg-studio-title" class="text-2xl font-semibold">SVG Studio</h3>
+                        <span class="tier-badge tier-pro">Pro</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-1">Drop, choose, or paste an SVG. Recolor it, normalize stroke and viewBox, then save it to your library.</p>
+                </div>
+                <button type="button" onclick="closeSvgStudio()" class="text-3xl leading-none text-zinc-400 hover:text-white" aria-label="Close SVG studio">×</button>
+            </div>
+            <div id="svg-dropzone" tabindex="0" role="button" aria-label="Drop an SVG file or press Enter to choose a file"
+                 class="mb-4 border-2 border-dashed border-zinc-600 rounded-3xl p-6 text-center text-sm text-zinc-400 cursor-pointer hover:border-indigo-400">
+                Drop an SVG here, or choose a file
+                <input id="svg-file" type="file" accept=".svg,image/svg+xml" class="hidden">
+            </div>
+            <label class="text-xs text-zinc-400 block mb-2" for="svg-paste">Or paste SVG markup</label>
+            <textarea id="svg-paste" rows="5" class="w-full mb-3 bg-zinc-800 border border-zinc-700 rounded-3xl px-5 py-3 outline-none text-xs font-mono" placeholder="<svg viewBox=&quot;0 0 24 24&quot;>...</svg>"></textarea>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button type="button" onclick="loadPastedSvg()" class="px-4 py-2 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Use pasted SVG</button>
+                <button type="button" onclick="document.getElementById('svg-file').click()" class="px-4 py-2 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Choose file</button>
+            </div>
+            <p id="svg-studio-notes" class="hidden mb-4 text-xs text-amber-300"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-2" for="svg-studio-name">Name</label>
+                    <input id="svg-studio-name" type="text" maxlength="120" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-sm" value="Uploaded icon">
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-2" for="svg-studio-color">Recolor</label>
+                    <input id="svg-studio-color" type="color" value="#18181b" class="w-12 h-10 rounded-lg border border-zinc-600 bg-transparent cursor-pointer p-0">
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-2" for="svg-studio-stroke">Stroke weight</label>
+                    <input id="svg-studio-stroke" type="range" min="0.5" max="4" step="0.25" value="1.75" class="w-full">
+                    <p class="text-[11px] text-zinc-500 mt-1"><span id="svg-studio-stroke-label">1.75</span> px on the normalized grid</p>
+                </div>
+                <div class="flex flex-col gap-2 justify-center">
+                    <label class="text-xs text-zinc-300 flex items-center gap-2"><input id="svg-studio-fit" type="checkbox" checked> Normalize viewBox to 24×24</label>
+                    <label class="text-xs text-zinc-400" for="svg-studio-bg">Background</label>
+                    <select id="svg-studio-bg" class="bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-1.5 text-sm">
+                        <option value="transparent">Transparent</option>
+                        <option value="white">White</option>
+                        <option value="black">Black</option>
+                    </select>
+                </div>
+            </div>
+            <div id="svg-studio-preview" class="mb-4 min-h-[8rem] rounded-3xl icon-preview-transparent flex items-center justify-center p-6"></div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="copyStudioSvg()" class="px-4 py-2 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy SVG</button>
+                <button type="button" onclick="downloadStudioSvg()" class="px-4 py-2 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download SVG</button>
+                <button type="button" onclick="saveStudioSvg()" class="px-4 py-2 rounded-full text-xs font-medium bg-indigo-500 text-white">Save to library</button>
+                <button type="button" onclick="openStudioSvgInExport()" class="px-4 py-2 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Export Studio</button>
+            </div>
+        </div>
+    </div>
+
     <!-- AI Emoji Generator Modal -->
     <div id="emoji-generator-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[400] p-4">
         <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-lg p-8">
@@ -616,16 +760,19 @@
 
     <script src="/icon-appearance.js"></script>
     <script src="/feedback.js"></script>
+    <script src="/svg-sanitize.js"></script>
     <script src="/download.js"></script>
     <script src="/saved-library.js"></script>
     <script src="/drag-drop.js"></script>
     <script src="/lib/favorites.js"></script>
     <script src="/lib/password-reset.js"></script>
     <script src="/svg-optimize.js"></script>
+    <script src="/svg-studio.js"></script>
     <script src="/export-formats.js"></script>
     <script src="/zip-store.js"></script>
     <script src="/sprite-pack.js"></script>
     <script src="/pro-studio.js"></script>
+    <script src="/icon-pack-ui.js"></script>
     <script>
     // ─── SUPABASE ────────────────────────────────────────────────────────────────
     const SUPABASE_URL = 'https://xljsrkreacyfdhdnsfix.supabase.co';
@@ -2144,6 +2291,29 @@
         });
     }
 
+    function sanitizerReady() {
+        return Boolean(window.SvgSanitize && typeof SvgSanitize.sanitizeLibrarySvg === 'function');
+    }
+
+    function sanitizeLibraryResult(svg) {
+        if (!sanitizerReady()) {
+            return { ok: false, svg: '', removed: [], error: 'The SVG sanitizer failed to load. Refresh and try again.' };
+        }
+        return SvgSanitize.sanitizeLibrarySvg(svg);
+    }
+
+    function sanitizedLibrarySvg(svg) {
+        const result = sanitizeLibraryResult(svg);
+        return result.ok ? result.svg : '';
+    }
+
+    function sanitizeUploadResult(svg) {
+        if (!window.SvgSanitize || typeof SvgSanitize.sanitizeUploadSvg !== 'function') {
+            return { ok: false, svg: '', removed: [], error: 'The SVG sanitizer failed to load. Refresh and try again.' };
+        }
+        return SvgSanitize.sanitizeUploadSvg(svg);
+    }
+
     // ─── PROFILE & TIER ─────────────────────────────────────────────────────────
     async function loadUserProfile() {
         const { data, error } = await sb
@@ -2221,7 +2391,9 @@
         // Saved emojis keep their own colors; only saved icons are rewritten.
         // .select() returns the rows really changed, so a refused update is not counted.
         for (const icon of SavedLibrary.ofKind(savedIcons, 'icon')) {
-            const svg = IconAppearance.applyIconAppearance(icon.svg, { stroke: color, background });
+            const cleaned = sanitizeLibraryResult(IconAppearance.applyIconAppearance(icon.svg, { stroke: color, background }));
+            if (!cleaned.ok) continue;
+            const svg = cleaned.svg;
             const { data, error } = await sb.from('saved_icons').update({ svg }).eq('id', icon.id).eq('user_id', currentUser.id).select('id');
             if (!error && data && data.length) { icon.svg = svg; updated += 1; }
         }
@@ -2339,10 +2511,13 @@
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'text-xs text-left bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-200';
-            if (item.item_type === 'svg' && IconAppearance.isSafeIconSvg(item.svg)) {
-                card.innerHTML = item.svg;
+            const teamSvg = item.item_type === 'svg' ? sanitizedLibrarySvg(item.svg) : '';
+            if (item.item_type === 'svg' && teamSvg) {
+                card.innerHTML = teamSvg;
                 const svg = card.querySelector('svg');
                 if (svg) { svg.setAttribute('width', '36'); svg.setAttribute('height', '36'); }
+            } else if (item.item_type === 'svg') {
+                card.textContent = 'Unavailable';
             } else if (item.item_type === 'icon') {
                 const icon = document.createElement('i');
                 icon.className = String(item.item_key || '');
@@ -2356,7 +2531,7 @@
             label.className = 'mt-1 text-zinc-500';
             label.textContent = item.name || item.item_type;
             card.appendChild(label);
-            card.onclick = () => copyToClipboard(item.item_type === 'svg' ? item.svg : item.item_key, item.name || 'Item');
+            card.onclick = () => copyToClipboard(item.item_type === 'svg' ? (teamSvg || '') : item.item_key, item.name || 'Item');
             grid.appendChild(card);
         });
         if (!data || !data.length) grid.textContent = 'Nothing shared yet.';
@@ -2375,12 +2550,14 @@
             rows.push({ team_id: currentTeam.id, item_key: key, item_type, name, added_by: currentUser.id });
         });
         savedIcons.forEach(icon => {
+            const svg = sanitizedLibrarySvg(icon.svg);
+            if (!svg) return;
             rows.push({
                 team_id: currentTeam.id,
                 item_key: 'svg:' + icon.id,
                 item_type: 'svg',
                 name: icon.name,
-                svg: icon.svg,
+                svg,
                 added_by: currentUser.id,
             });
         });
@@ -2461,7 +2638,12 @@
             .eq('user_id', currentUser.id)
             .order('created_at', { ascending: false });
         if (error) { console.warn('Saved icons load error:', error); return; }
-        savedIcons = (data || []).filter(row => row && IconAppearance.isSafeIconSvg(row.svg));
+        savedIcons = (data || []).map(row => {
+            if (!row || !row.svg) return null;
+            const cleaned = sanitizeLibraryResult(row.svg);
+            if (!cleaned.ok) return null;
+            return Object.assign({}, row, { svg: cleaned.svg });
+        }).filter(Boolean);
     }
 
     // ─── FAVORITES — CLOUD ───────────────────────────────────────────────────────
@@ -2661,6 +2843,11 @@
         const team = await ensureCurrentTeam();
         if (!team) { showToast('Create or join a team in Pro tools first', 'error'); return; }
         const row = DragDrop.teamRow(payload, team.id, currentUser.id);
+        if (row && row.item_type === 'svg') {
+            const cleaned = sanitizeLibraryResult(row.svg);
+            if (!cleaned.ok) { showToast(cleaned.error || 'This SVG cannot be shared', 'error'); return; }
+            row.svg = cleaned.svg;
+        }
         // ignoreDuplicates: an item already in the team stays as it is (one row per team and item).
         const { data, error } = await sb.from('team_items')
             .upsert(row, { onConflict: 'team_id,item_key', ignoreDuplicates: true })
@@ -3075,6 +3262,8 @@ if (error) {
         closeExportStudio();
         closeIconGenerator();
         closeEmojiGenerator();
+        closeIconPack();
+        closeSvgStudio();
     }
 
     // ─── PRO MODAL ───────────────────────────────────────────────────────────────
@@ -3178,6 +3367,12 @@ if (error) {
     document.getElementById('icon-generator-modal').addEventListener('click', function(e) {
         if (e.target === this) closeIconGenerator();
     });
+    document.getElementById('icon-pack-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeIconPack();
+    });
+    document.getElementById('svg-studio-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeSvgStudio();
+    });
 
     // ─── PRO EXPORT STUDIO ───────────────────────────────────────────────────────
     let iconPathMap = null;
@@ -3212,7 +3407,9 @@ if (error) {
         const url = emojiToTwemojiUrl(item.emoji);
         const res = await fetch(url);
         if (!res.ok) throw new Error('Could not load the emoji SVG');
-        return await res.text();
+        const cleaned = sanitizeLibraryResult(await res.text());
+        if (!cleaned.ok) throw new Error(cleaned.error || 'Could not use the emoji SVG');
+        return cleaned.svg;
     }
 
     function studioHost() {
@@ -3251,20 +3448,23 @@ if (error) {
 
     function openStudioForSaved(item) {
         if (!requireStudio()) return;
-        const svg = (window.ProStudio && ProStudio.sanitizeSvgMarkup) ? ProStudio.sanitizeSvgMarkup(item.svg) : item.svg;
-        openStudioWithItem({ name: item.name, svg, kind: SavedLibrary.savedKind(item), key: item.id }, 'export');
+        const cleaned = sanitizeLibraryResult(item.svg);
+        if (!cleaned.ok) { showToast(cleaned.error || 'This saved item cannot be opened', 'error'); return; }
+        openStudioWithItem({ name: item.name, svg: cleaned.svg, kind: SavedLibrary.savedKind(item), key: item.id }, 'export');
     }
 
     function openStudioForSvg(svg, name, kind) {
         if (!requireStudio()) return;
-        openStudioWithItem({ name: name || 'Generated', svg, kind: kind || 'svg' }, 'export');
+        const cleaned = sanitizeLibraryResult(svg);
+        if (!cleaned.ok) { showToast(cleaned.error || 'This SVG cannot be opened', 'error'); return; }
+        openStudioWithItem({ name: name || 'Generated', svg: cleaned.svg, kind: kind || 'svg' }, 'export');
     }
 
     async function openExportStudioFromToolbar() {
         if (!requireStudio()) return;
         const firstIcon = iconData.find(i => favorites.has(i.class));
         if (firstIcon) { await openStudioForIcon(firstIcon); return; }
-        const firstSaved = savedIcons.find(row => IconAppearance.isSafeIconSvg(row.svg));
+        const firstSaved = savedIcons.find(row => sanitizedLibrarySvg(row.svg));
         if (firstSaved) { openStudioForSaved(firstSaved); return; }
         try {
             const svg = await svgForBuiltinIcon(iconData[0]);
@@ -3279,7 +3479,8 @@ if (error) {
         if (source === 'current' && ProStudio.state.item) return [ProStudio.state.item];
         if (source === 'saved') {
             savedIcons.forEach(row => {
-                if (IconAppearance.isSafeIconSvg(row.svg)) items.push({ name: row.name, svg: row.svg });
+                const svg = sanitizedLibrarySvg(row.svg);
+                if (svg) items.push({ name: row.name, svg });
             });
             return items;
         }
@@ -3373,7 +3574,9 @@ if (error) {
         const hasPlate = /data-icon-bg="1"/.test(item.svg);
         const emoji = SavedLibrary.savedKind(item) === 'emoji';
         well.className = 'w-14 h-14 mb-3 rounded-2xl overflow-hidden flex items-center justify-center' + (hasPlate || emoji ? '' : ' icon-preview-transparent');
-        well.innerHTML = item.svg;
+        const safeSaved = sanitizedLibrarySvg(item.svg);
+        if (safeSaved) well.innerHTML = safeSaved;
+        else well.textContent = 'Unavailable';
         const svgEl = well.querySelector('svg');
         if (svgEl) {
             svgEl.setAttribute('width', '100%');
@@ -3409,14 +3612,18 @@ if (error) {
         card.appendChild(well);
         card.appendChild(nameDiv);
         card.appendChild(tools);
-        card.onclick = () => copyToClipboard(item.svg, item.name);
-        makeDraggable(card, { kind: 'svg', id: item.id, name: item.name, svg: item.svg });
+        card.onclick = () => {
+            const svg = sanitizedLibrarySvg(item.svg);
+            if (!svg) { showToast('This saved item cannot be copied', 'error'); return; }
+            copyToClipboard(svg, item.name);
+        };
+        makeDraggable(card, { kind: 'svg', id: item.id, name: item.name, svg: sanitizedLibrarySvg(item.svg) });
         return card;
     }
 
     function renderSavedCards(container, items, kind) {
         SavedLibrary.ofKind(items, kind).forEach(item => {
-            if (!IconAppearance.isSafeIconSvg(item.svg)) return;
+            if (!sanitizedLibrarySvg(item.svg)) return;
             container.appendChild(savedCard(item));
         });
     }
@@ -3748,7 +3955,8 @@ if (error) {
                 const div = document.createElement('div');
                 const transparent = iconBackground === 'transparent';
                 div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-2xl p-3 flex items-center justify-center ' + (transparent ? 'icon-preview-transparent' : 'bg-zinc-800');
-                div.innerHTML = styled;
+                const safeStyled = sanitizedLibrarySvg(styled);
+                div.innerHTML = safeStyled;
                 const svgEl = div.querySelector('svg');
                 if (svgEl) {
                     svgEl.setAttribute('width', '100%');
@@ -3756,11 +3964,12 @@ if (error) {
                     svgEl.style.display = 'block';
                 }
                 div.onclick = () => {
-                    navigator.clipboard.writeText(styled);
+                    if (!safeStyled) { showToast('This icon cannot be copied', 'error'); return; }
+                    navigator.clipboard.writeText(safeStyled);
                     showToast('SVG code copied to clipboard!');
                 };
                 wrap.appendChild(div);
-                appendResultActions(wrap, styled, iconResultName, 'icon');
+                appendResultActions(wrap, safeStyled, iconResultName, 'icon');
                 grid.appendChild(wrap);
             });
             document.getElementById('icon-results').classList.remove('hidden');
@@ -3812,11 +4021,13 @@ if (error) {
             const emoji = kind === 'emoji';
             if (!isPro()) { showProModal(); return; }
             if (!currentUser || !sb) { showAuthModal(); return; }
-            if (!IconAppearance.isSafeIconSvg(svg)) {
-                showToast('This ' + (emoji ? 'emoji' : 'icon') + ' cannot be saved', 'error');
+            const cleaned = sanitizeLibraryResult(svg);
+            if (!cleaned.ok) {
+                showToast(cleaned.error || ('This ' + (emoji ? 'emoji' : 'icon') + ' cannot be saved'), 'error');
                 return;
             }
-            const row = SavedLibrary.buildSavedRow({ userId: currentUser.id, name, svg, kind });
+            const toSave = cleaned.svg;
+            const row = SavedLibrary.buildSavedRow({ userId: currentUser.id, name, svg: toSave, kind });
             const { data, error } = await sb.from('saved_icons').insert(row).select('*').single();
             if (error) {
                 showToast('Could not save ' + (emoji ? 'emoji' : 'icon') + ': ' + error.message, 'error');
@@ -3859,7 +4070,7 @@ if (error) {
                 if (res.status === 429) throw new Error(data.error || 'Too many generations. Try again in a few minutes.');
                 if (!res.ok) throw new Error(data.error || 'Failed to generate icons');
 
-                iconBaseSvgs = Array.isArray(data.svgs) ? data.svgs : [];
+                iconBaseSvgs = (Array.isArray(data.svgs) ? data.svgs : []).map(sanitizedLibrarySvg).filter(Boolean);
                 iconResultName = prompt;
                 paintIconResults();
             } catch (err) {
@@ -4050,13 +4261,15 @@ if (error) {
                 wrap.className = 'flex flex-col gap-2';
                 const div = document.createElement('div');
                 div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-3xl';
-                div.innerHTML = svgCode;
+                const safeEmoji = sanitizedLibrarySvg(svgCode);
+                div.innerHTML = safeEmoji;
                 div.onclick = () => {
-                    navigator.clipboard.writeText(svgCode);
+                    if (!safeEmoji) { showToast('This emoji cannot be copied', 'error'); return; }
+                    navigator.clipboard.writeText(safeEmoji);
                     showToast('SVG code copied to clipboard!');
                 };
                 wrap.appendChild(div);
-                appendResultActions(wrap, svgCode, prompt, 'emoji');
+                appendResultActions(wrap, safeEmoji, prompt, 'emoji');
                 grid.appendChild(wrap);
             });
 
@@ -4068,7 +4281,6 @@ if (error) {
         }
     }
 
-    // ─── INIT ────────────────────────────────────────────────────────────────────
     // ─── US STATE FLAGS ──────────────────────────────────────────────────────────
     const stateData = [
         {code:'al',name:'Alabama'},{code:'ak',name:'Alaska'},{code:'az',name:'Arizona'},
@@ -4112,6 +4324,332 @@ if (error) {
             container.appendChild(card);
         });
     }
+
+    // ─── PRO ICON PACK AND SVG STUDIO ───────────────────────────────────────────
+    let packStyle = 'outline';
+    let packStroke = IconAppearance.DEFAULT_STROKE;
+    let packBackground = 'transparent';
+    let packIcons = [];
+    let studioSource = '';
+    let studioResult = '';
+
+    function requirePackFeature() {
+        if (!currentUser) { showAuthModal(); return false; }
+        if (!isPro()) { showProModal(); return false; }
+        return true;
+    }
+
+    function openModalFlex(id) {
+        const modal = document.getElementById(id);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeModalFlex(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function packReferenceItems() {
+        const items = [];
+        (iconBaseSvgs || []).forEach((svg, i) => items.push({ name: (iconResultName || 'Generated') + ' ' + (i + 1), svg }));
+        (savedIcons || []).forEach(row => {
+            if (SavedLibrary.savedKind(row) === 'icon') items.push({ name: row.name, svg: row.svg });
+        });
+        packIcons.forEach(icon => items.push({ name: icon.name, svg: icon.svg }));
+        return items;
+    }
+
+    function paintPackControls() {
+        if (window.IconPackUi) IconPackUi.paintStyleChips(packStyle);
+        const matchRow = document.getElementById('pack-match-row');
+        if (matchRow) matchRow.classList.toggle('hidden', packStyle !== 'match');
+        if (window.IconPackUi) IconPackUi.fillReferenceOptions(packReferenceItems());
+        const swatches = document.getElementById('pack-stroke-swatches');
+        if (swatches && !swatches.childElementCount) {
+            ICON_STROKE_CHOICES.forEach(color => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.dataset.stroke = color;
+                button.setAttribute('aria-label', 'Pack color ' + color);
+                button.style.background = color;
+                button.onclick = () => setPackStroke(color);
+                swatches.appendChild(button);
+            });
+        }
+        document.querySelectorAll('#pack-stroke-swatches button').forEach(button => {
+            const on = button.dataset.stroke === packStroke;
+            button.className = 'w-7 h-7 rounded-full border cursor-pointer ' + (on ? 'border-white scale-110' : 'border-zinc-600');
+        });
+        document.querySelectorAll('button[data-pack-bg]').forEach(button => {
+            const on = button.dataset.packBg === packBackground;
+            button.className = 'px-3 py-1.5 rounded-full text-xs font-medium ' + (on
+                ? 'bg-indigo-500 text-white'
+                : 'bg-zinc-800 text-zinc-300 border border-zinc-700');
+        });
+    }
+
+    function setPackStyle(style) {
+        packStyle = style;
+        paintPackControls();
+    }
+    if (window.IconPackUi) IconPackUi.setStyle = setPackStyle;
+
+    function setPackStroke(color) {
+        packStroke = IconAppearance.normalizeStroke(color);
+        paintPackControls();
+        paintPackResults();
+    }
+
+    function setPackBackground(background) {
+        packBackground = IconAppearance.normalizeBackground(background);
+        paintPackControls();
+        paintPackResults();
+    }
+
+    function styledPackSvg(svg) {
+        return IconPackUi.styledSvg(svg, { color: packStroke, background: packBackground });
+    }
+
+    function openIconPack() {
+        if (!requirePackFeature()) return;
+        paintPackControls();
+        openModalFlex('icon-pack-modal');
+        document.getElementById('pack-theme').focus();
+    }
+
+    function closeIconPack() {
+        closeModalFlex('icon-pack-modal');
+        document.getElementById('pack-loading').classList.add('hidden');
+    }
+
+    function paintPackResults() {
+        const grid = document.getElementById('pack-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        packIcons.forEach(icon => {
+            const styled = styledPackSvg(icon.svg);
+            const wrap = document.createElement('div');
+            wrap.className = 'flex flex-col gap-2';
+            const name = document.createElement('div');
+            name.className = 'text-xs text-zinc-300 text-center';
+            name.textContent = icon.name;
+            const div = document.createElement('div');
+            const transparent = packBackground === 'transparent';
+            div.className = 'cursor-pointer hover:scale-105 transition-all overflow-hidden rounded-2xl p-3 flex items-center justify-center ' + (transparent ? 'icon-preview-transparent' : 'bg-zinc-800');
+            const safePack = sanitizedLibrarySvg(styled);
+            div.innerHTML = safePack;
+            const svgEl = div.querySelector('svg');
+            if (svgEl) {
+                svgEl.setAttribute('width', '100%');
+                svgEl.setAttribute('height', 'auto');
+                svgEl.style.display = 'block';
+            }
+            div.onclick = () => {
+                if (!safePack) { showToast('This icon cannot be copied', 'error'); return; }
+                navigator.clipboard.writeText(safePack);
+                showToast(icon.name + ' copied');
+            };
+            wrap.appendChild(div);
+            wrap.appendChild(name);
+            appendResultActions(wrap, safePack, icon.name, 'icon');
+            grid.appendChild(wrap);
+        });
+        document.getElementById('pack-results').classList.toggle('hidden', !packIcons.length);
+    }
+
+    async function generateIconPack() {
+        if (!requirePackFeature()) return;
+        const theme = document.getElementById('pack-theme').value.trim();
+        const subjects = document.getElementById('pack-subjects').value;
+        const count = Number(document.getElementById('pack-count').value) || 8;
+        let referenceSvg = '';
+        if (packStyle === 'match') {
+            const items = packReferenceItems();
+            const idx = document.getElementById('pack-reference').value;
+            if (idx === '' || !items[Number(idx)]) {
+                showToast('Choose a generated or saved icon to match', 'error');
+                return;
+            }
+            referenceSvg = items[Number(idx)].svg;
+        }
+        document.getElementById('pack-loading').classList.remove('hidden');
+        document.getElementById('pack-results').classList.add('hidden');
+        document.getElementById('pack-status').classList.add('hidden');
+        try {
+            const token = await sessionAccessToken();
+            if (!token) { showAuthModal(); throw new Error('Log in to generate a pack'); }
+            const res = await fetch('/api/generate-icons', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                body: JSON.stringify({ mode: 'pack', theme, subjects, count, style: packStyle, referenceSvg }),
+            });
+            const data = await res.json();
+            if (res.status === 401) { showAuthModal(); throw new Error(data.error || 'Log in again first'); }
+            if (res.status === 403) { showProModal(); throw new Error(data.error || 'Pro is required for icon packs'); }
+            if (!res.ok) throw new Error(data.error || 'Failed to generate the pack');
+            packIcons = (Array.isArray(data.icons) ? data.icons : []).map(icon => {
+                const svg = sanitizedLibrarySvg(icon && icon.svg);
+                return svg ? { name: icon.name, svg } : null;
+            }).filter(Boolean);
+            paintPackResults();
+            const results = document.getElementById('pack-results');
+            if (results && results.scrollIntoView) results.scrollIntoView({ block: 'nearest' });
+            if (data.partial || data.message) {
+                const status = document.getElementById('pack-status');
+                status.textContent = data.message || 'Partial pack generated.';
+                status.classList.remove('hidden');
+            }
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            document.getElementById('pack-loading').classList.add('hidden');
+        }
+    }
+
+    async function saveWholePack() {
+        if (!requirePackFeature()) return;
+        for (const icon of packIcons) {
+            await saveGeneratedItem(styledPackSvg(icon.svg), icon.name, 'icon');
+        }
+    }
+
+    function openPackInStudio() {
+        if (!requireStudio()) return;
+        if (!packIcons.length) { showToast('Generate a pack first', 'info'); return; }
+        const first = packIcons[0];
+        openStudioWithItem({ name: first.name, svg: styledPackSvg(first.svg), kind: 'icon' }, 'pack');
+        ProStudio.state.packSource = 'saved';
+    }
+
+    function openSvgStudio() {
+        if (!requirePackFeature()) return;
+        openModalFlex('svg-studio-modal');
+        document.getElementById('svg-dropzone').focus();
+    }
+
+    function closeSvgStudio() {
+        closeModalFlex('svg-studio-modal');
+    }
+
+    function showStudioNotes(notes, error) {
+        const box = document.getElementById('svg-studio-notes');
+        const lines = [];
+        if (error) lines.push(error);
+        (notes || []).forEach(note => lines.push(note));
+        box.textContent = lines.join(' ');
+        box.classList.toggle('hidden', !lines.length);
+    }
+
+    function currentStudioOptions() {
+        return {
+            color: document.getElementById('svg-studio-color').value,
+            strokeWidth: document.getElementById('svg-studio-stroke').value,
+            fit24: document.getElementById('svg-studio-fit').checked,
+            background: document.getElementById('svg-studio-bg').value,
+        };
+    }
+
+    function paintStudioPreview() {
+        const preview = document.getElementById('svg-studio-preview');
+        const bg = document.getElementById('svg-studio-bg').value;
+        preview.className = 'mb-4 min-h-[8rem] rounded-3xl flex items-center justify-center p-6 ' + (bg === 'transparent' ? 'icon-preview-transparent' : bg === 'white' ? 'bg-white' : 'bg-black');
+        preview.innerHTML = '';
+        if (!studioSource) return;
+        const result = SvgStudio.processSvg(studioSource, currentStudioOptions());
+        if (!result.ok) {
+            studioResult = '';
+            showStudioNotes(result.removed, result.error);
+            return;
+        }
+        studioResult = result.svg;
+        showStudioNotes(result.removed, '');
+        preview.innerHTML = sanitizedLibrarySvg(result.svg) || '';
+        const svgEl = preview.querySelector('svg');
+        if (svgEl) {
+            svgEl.setAttribute('width', '96');
+            svgEl.setAttribute('height', '96');
+        }
+        document.getElementById('svg-studio-stroke-label').textContent = document.getElementById('svg-studio-stroke').value;
+    }
+
+    function loadStudioSvg(text, name) {
+        studioSource = String(text || '');
+        if (name) document.getElementById('svg-studio-name').value = SavedLibrary.cleanSavedName(name, 'Uploaded icon');
+        paintStudioPreview();
+    }
+
+    function loadPastedSvg() {
+        loadStudioSvg(document.getElementById('svg-paste').value, document.getElementById('svg-studio-name').value);
+    }
+
+    function readSvgFile(file) {
+        if (!file) return;
+        if (file.size > 80 * 1024) {
+            showStudioNotes([], 'This SVG is too large to use. Keep files under 80 KB.');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => loadStudioSvg(String(reader.result || ''), file.name.replace(/\.svg$/i, ''));
+        reader.onerror = () => showStudioNotes([], 'Could not read that file.');
+        reader.readAsText(file);
+    }
+
+    function copyStudioSvg() {
+        if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be copied', 'error'); return; }
+        navigator.clipboard.writeText(safeStudio);
+        showToast('SVG copied');
+    }
+
+    function downloadStudioSvg() {
+        if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be downloaded', 'error'); return; }
+        FileDownload.downloadSvg(safeStudio, document.getElementById('svg-studio-name').value);
+    }
+
+    async function saveStudioSvg() {
+        if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be saved', 'error'); return; }
+        await saveGeneratedItem(safeStudio, document.getElementById('svg-studio-name').value, 'icon');
+    }
+
+    function openStudioSvgInExport() {
+        if (!studioResult) { showToast('Load an SVG first', 'info'); return; }
+        const safeStudio = sanitizedLibrarySvg(studioResult);
+        if (!safeStudio) { showToast('This SVG cannot be opened', 'error'); return; }
+        openStudioForSvg(safeStudio, document.getElementById('svg-studio-name').value, 'icon');
+    }
+
+    (function bindSvgStudio() {
+        const drop = document.getElementById('svg-dropzone');
+        const file = document.getElementById('svg-file');
+        if (!drop || !file) return;
+        drop.addEventListener('click', () => file.click());
+        drop.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); }
+        });
+        drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('border-indigo-400'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('border-indigo-400'));
+        drop.addEventListener('drop', (e) => {
+            e.preventDefault();
+            drop.classList.remove('border-indigo-400');
+            readSvgFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+        });
+        file.addEventListener('change', () => readSvgFile(file.files && file.files[0]));
+        document.getElementById('svg-paste').addEventListener('paste', () => setTimeout(loadPastedSvg, 0));
+        ['svg-studio-color', 'svg-studio-stroke', 'svg-studio-fit', 'svg-studio-bg'].forEach(id => {
+            document.getElementById(id).addEventListener('input', paintStudioPreview);
+            document.getElementById(id).addEventListener('change', paintStudioPreview);
+        });
+    })();
+
+    paintPackControls();
 
     // ─── INIT ────────────────────────────────────────────────────────────────────
     window.onload = async function() {

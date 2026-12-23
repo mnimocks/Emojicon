@@ -41,12 +41,23 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function sanitizedDownloadSvg(svg) {
+    const api = typeof SvgSanitize !== 'undefined' ? SvgSanitize : null;
+    if (!api || typeof api.sanitizeLibrarySvg !== 'function') {
+      throw new Error('The SVG sanitizer failed to load. Refresh and try again.');
+    }
+    const cleaned = api.sanitizeLibrarySvg(svg);
+    if (!cleaned.ok) throw new Error(cleaned.error || 'This SVG cannot be downloaded.');
+    return cleaned.svg;
+  }
+
   function downloadSvg(svg, name) {
-    saveBlob(new Blob([svg], { type: 'image/svg+xml' }), fileName(name, 'svg'));
+    saveBlob(new Blob([sanitizedDownloadSvg(svg)], { type: 'image/svg+xml' }), fileName(name, 'svg'));
   }
 
   function downloadPng(svg, name, px) {
     const size = Math.max(1, Math.round(Number(px) || PNG_SIZE));
+    const safe = sanitizedDownloadSvg(svg);
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
@@ -61,7 +72,7 @@
         }, 'image/png');
       };
       img.onerror = () => reject(new Error('Could not read the SVG'));
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sizedSvg(svg, size));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sizedSvg(safe, size));
     });
   }
 
