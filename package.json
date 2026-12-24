@@ -3,7 +3,8 @@
     "test": "node --test test/*.test.js",
     "build": "tailwindcss -i ./src/tailwind.css -o ./css/tailwind.css --minify",
     "build:css": "npm run build",
-    "build:icons": "node scripts/build-icons.js"
+    "build:icons": "node scripts/build-icons.js",
+    "build:pwa-icons": "python3 scripts/build-pwa-icons.py"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
