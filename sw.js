@@ -1,6 +1,6 @@
 /* GetEmojicon service worker. API, non-GET, and cross-origin traffic always
    go to the network. HTML is network-first so deploys show up immediately. */
-const CACHE = 'getemojicon-static-v1';
+const CACHE = 'getemojicon-static-v2';
 const PRECACHE = [
   '/',
   '/index.html',
