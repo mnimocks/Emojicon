@@ -244,14 +244,16 @@ test('no mail credentials or mail calls in browser code or the repo', () => {
 
 // ── 5: the three stale pages ──────────────────────────────────────────────
 
-test('the stale pages use $5 and $39 and drop the claims that are not real', () => {
+test('the stale pages use $5, $39, and $79 and drop the claims that are not real', () => {
   for (const page of ['figma-plugin-emojicon.html', 'blog-emojicon-vs-emojipedia.html', 'blog-emojicon-vs-heroicons.html']) {
     const html = read(page);
-    for (const bad of ['$7', '$149', 'Pro Pack', 'Smart Search', 'high-res', 'High-res', 'Unlimited', 'unlimited', 'AI-powered']) {
+    for (const bad of ['$149', 'Pro Pack', 'Smart Search', 'high-res', 'High-res', 'Unlimited', 'unlimited', 'AI-powered']) {
       assert.equal(html.includes(bad), false, `${page} still says ${bad}`);
     }
+    assert.equal(/\$7(?!9)/.test(html), false, `${page} still says $7`);
     assert.match(html, /\$5/, page);
     assert.match(html, /\$39/, page);
+    assert.match(html, /\$79/, page);
   }
   const figma = read('figma-plugin-emojicon.html');
   assert.equal(figma.includes("localStorage.setItem('emojiconPro'"), false);   // no fake Pro activation
@@ -270,13 +272,15 @@ test('privacy and terms are linked from the app footer and invent nothing', () =
   assert.match(footer, /href="terms\.html"/);
   for (const page of ['privacy.html', 'terms.html']) {
     const html = read(page).toLowerCase();
-    for (const bad of ['free trial', 'trial', 'refund', 'money-back', 'guarantee', 'street', 'suite', 'llc', 'inc.', 'governing law', '$7', '$149', 'priority support']) {
+    for (const bad of ['free trial', 'trial', 'refund', 'money-back', 'guarantee', 'street', 'suite', 'llc', 'inc.', 'governing law', '$149', 'priority support']) {
       assert.equal(html.includes(bad), false, `${page} says ${bad}`);
     }
+    assert.equal(/\$7(?!9)/.test(html), false, `${page} says $7`);
   }
   const terms = read('terms.html');
   assert.match(terms, /\$5 a month/);
-  assert.match(terms, /\$39, paid once/);
+  assert.match(terms, /\$39 a year/);
+  assert.match(terms, /\$79, paid once/);
   const privacy = read('privacy.html');
   for (const fact of ['Supabase', 'Anthropic', 'Stripe', 'Feedback', 'saved', 'local storage']) {
     assert.match(privacy, new RegExp(fact), fact);

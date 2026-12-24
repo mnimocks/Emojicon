@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const { PRICE_ANNUAL } = require('../lib/prices');
 
 function defaultStripe(env) {
   if (!env.STRIPE_SECRET_KEY) return null;
@@ -132,6 +133,51 @@ function eventObject(event) {
   return (event && event.data && event.data.object) || null;
 }
 
+function priceIdFrom(value) {
+  if (typeof value === 'string') return value.trim();
+  if (value && typeof value === 'object' && typeof value.id === 'string') return value.id.trim();
+  return '';
+}
+
+function recurringIntervalFrom(sub) {
+  if (!sub || typeof sub !== 'object') return '';
+  const items = sub.items && Array.isArray(sub.items.data) ? sub.items.data : [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    const price = item.price;
+    if (price && typeof price === 'object' && price.recurring && price.recurring.interval) {
+      return String(price.recurring.interval);
+    }
+    if (item.plan && item.plan.interval) return String(item.plan.interval);
+  }
+  if (sub.plan && sub.plan.interval) return String(sub.plan.interval);
+  return '';
+}
+
+function subscriptionPriceIds(sub) {
+  const ids = [];
+  if (!sub || typeof sub !== 'object') return ids;
+  const items = sub.items && Array.isArray(sub.items.data) ? sub.items.data : [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    const fromPrice = priceIdFrom(item.price);
+    if (fromPrice) ids.push(fromPrice);
+    const fromPlan = priceIdFrom(item.plan);
+    if (fromPlan) ids.push(fromPlan);
+  }
+  const fromSubPlan = priceIdFrom(sub.plan);
+  if (fromSubPlan) ids.push(fromSubPlan);
+  return ids;
+}
+
+// Yearly subscriptions become pro_annual. Everything else that is still a
+// paid recurring plan stays pro_monthly.
+function subscriptionTier(sub) {
+  if (recurringIntervalFrom(sub) === 'year') return 'pro_annual';
+  if (subscriptionPriceIds(sub).includes(PRICE_ANNUAL)) return 'pro_annual';
+  return 'pro_monthly';
+}
+
 const TERMINAL_SUB_STATUSES = new Set(['canceled', 'unpaid', 'incomplete_expired']);
 const HOLD_SUB_STATUSES = new Set(['incomplete', 'paused']);
 const PAYING_SUB_STATUSES = new Set(['active', 'trialing', 'past_due']);
@@ -200,13 +246,14 @@ async function fulfillCheckout(stripe, supabase, session) {
       return;
     }
     const expiresAt = getSubscriptionPeriodEnd(sub);
+    const tier = subscriptionTier(sub);
     throwIfError(await supabase.from('profiles').upsert({
       id: userId,
-      tier: 'pro_monthly',
+      tier,
       tier_expires_at: expiresAt,
       stripe_customer_id: customerId,
       stripe_subscription_id: subscriptionId,
-    }, { onConflict: 'id' }), 'Could not grant monthly Pro');
+    }, { onConflict: 'id' }), tier === 'pro_annual' ? 'Could not grant annual Pro' : 'Could not grant monthly Pro');
   }
 }
 
@@ -246,11 +293,12 @@ async function applySubscriptionState(supabase, sub, { downgrade, missingProfile
 
   if (!downgrade && PAYING_SUB_STATUSES.has(sub.status)) {
     const expiresAt = getSubscriptionPeriodEnd(sub);
+    const tier = subscriptionTier(sub);
     throwIfError(await supabase.from('profiles').update({
-      tier: 'pro_monthly',
+      tier,
       tier_expires_at: expiresAt,
       stripe_subscription_id: sub.id,
-    }).eq('id', profile.id), 'Could not update monthly Pro');
+    }).eq('id', profile.id), tier === 'pro_annual' ? 'Could not update annual Pro' : 'Could not update monthly Pro');
     return;
   }
 
@@ -350,4 +398,5 @@ module.exports.readRawBody = readRawBody;
 module.exports.getSubscriptionPeriodEnd = getSubscriptionPeriodEnd;
 module.exports.getInvoiceSubscriptionId = getInvoiceSubscriptionId;
 module.exports.stripeObjectId = stripeObjectId;
+module.exports.subscriptionTier = subscriptionTier;
 module.exports.config = { api: { bodyParser: false } };

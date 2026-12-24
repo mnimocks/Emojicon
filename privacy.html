@@ -37,13 +37,14 @@
         <p class="mt-4">Last updated December 3, 2026. This page describes what GetEmojicon (www.getemojicon.com) stores and what it sends to other services.</p>
 
         <h2>Without an account</h2>
-        <p>You can browse, search, copy, use both AI generators, and download their results without an account. Favorites you heart are kept in this browser's local storage. They are not sent to GetEmojicon unless you sign in.</p>
+        <p>You can browse, search, and copy without an account. Favorites you heart are kept in this browser's local storage. They are not sent to GetEmojicon unless you sign in. AI generation needs a signed-in account.</p>
 
         <h2>Accounts</h2>
         <p>An account is an email address and a password. Sign-in is handled by Supabase, which stores the account and keeps your session in this browser. With an account, GetEmojicon stores:</p>
         <ul>
             <li><strong>Favorites:</strong> which emojis, icons, and symbols you hearted, so they sync across devices.</li>
-            <li><strong>Plan:</strong> whether the account is Free or Pro, and when a monthly Pro period ends.</li>
+            <li><strong>Plan:</strong> whether the account is Free or Pro, and when a monthly or annual Pro period ends.</li>
+            <li><strong>Free AI generations:</strong> how many of the 2 free AI tries a Free account has used.</li>
         </ul>
         <p>Pro accounts can also store:</p>
         <ul>
@@ -60,7 +61,7 @@
         <p>The Feedback form stores the kind of message (bug or feature request), the text you write, the address of the page you were on, and your account id if you are signed in. The site owner reads these messages. A copy may be emailed to the site owner through an email service (Resend). Nothing is emailed to you.</p>
 
         <h2>Payments</h2>
-        <p>Pro is bought through Stripe Checkout. Your card details go to Stripe, not to GetEmojicon. Your account email is passed to Stripe to fill in the checkout form. GetEmojicon stores the Stripe customer id, and for Pro Monthly the subscription id, so it can tell whether your plan is active.</p>
+        <p>Pro is bought through Stripe Checkout. Your card details go to Stripe, not to GetEmojicon. Your account email is passed to Stripe to fill in the checkout form. GetEmojicon stores the Stripe customer id, and for Pro Monthly or Pro Annual the subscription id, so it can tell whether your plan is active.</p>
 
         <h2>Other services the page loads</h2>
         <p>The site runs on Vercel. To show the page, your browser also loads files from cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com, and Google Fonts (fonts.googleapis.com and fonts.gstatic.com, which also serve the emoji pictures). Like any website, these services receive your IP address and browser details when your browser requests a file from them.</p>

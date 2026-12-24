@@ -56,6 +56,8 @@ test('library route rejects a missing key and serves a Pro catalog', async () =>
 test('expired monthly Pro is not active', () => {
   assert.equal(activePro({ tier: 'pro_lifetime' }), true);
   assert.equal(activePro({ tier: 'pro_monthly', tier_expires_at: '2000-01-01T00:00:00Z' }), false);
+  assert.equal(activePro({ tier: 'pro_annual', tier_expires_at: '2000-01-01T00:00:00Z' }), false);
+  assert.equal(activePro({ tier: 'pro_annual', tier_expires_at: '2999-01-01T00:00:00Z' }), true);
   assert.equal(activePro({ tier: 'free' }), false);
 });
 
