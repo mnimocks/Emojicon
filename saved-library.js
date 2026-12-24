@@ -35,5 +35,15 @@
     return (rows || []).filter((row) => savedKind(row) === kind);
   }
 
-  return { NAME_MAX, savedKind, cleanSavedName, buildSavedRow, ofKind };
+  function dragItem(row, svg) {
+    if (!row) return null;
+    return {
+      kind: 'svg',
+      id: String(row.id || ''),
+      name: cleanSavedName(row.name, savedKind(row) === 'emoji' ? 'Emoji' : 'Icon'),
+      svg: svg || row.svg,
+    };
+  }
+
+  return { NAME_MAX, savedKind, cleanSavedName, buildSavedRow, ofKind, dragItem };
 });

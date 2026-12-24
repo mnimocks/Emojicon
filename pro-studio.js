@@ -182,6 +182,7 @@
               node.style.lineHeight = '1';
             }
           }
+          if (host().bindFigmaDrag && svg) host().bindFigmaDrag(well, { name: currentName(), svg });
         });
       });
     });

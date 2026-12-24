@@ -69,10 +69,21 @@
     if (current) select.value = current;
   }
 
+  function dragItem(icon, index) {
+    if (!icon || !icon.svg) return null;
+    return {
+      kind: 'svg',
+      id: 'pack-' + String(index == null ? icon.name : index),
+      name: icon.name || 'Pack icon',
+      svg: icon.svg,
+    };
+  }
+
   return {
     STYLES,
     styledSvg,
     paintStyleChips,
     fillReferenceOptions,
+    dragItem,
   };
 });

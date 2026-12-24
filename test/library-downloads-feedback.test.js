@@ -67,7 +67,7 @@ test('the app wires rename, delete, and emoji saving to saved_icons, Pro-gated',
 });
 
 test('the library API labels saved items as icon or emoji', async () => {
-  const rows = [{ name: 'cat', svg: '<svg a/>' }, { name: 'sun', svg: '<svg b/>', kind: 'emoji' }];
+  const rows = [{ name: 'cat', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>' }, { name: 'sun', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>', kind: 'emoji' }];
   const client = {
     from(table) {
       assert.equal(table, 'saved_icons');

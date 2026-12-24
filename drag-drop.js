@@ -52,6 +52,68 @@
     return payload.kind === 'svg' ? payload.svg : payload.key;
   }
 
+  const FIGMA_SVG_TYPE = 'image/svg+xml';
+  const FIGMA_HTML_TYPE = 'text/html';
+
+  function sanitizer() {
+    if (typeof SvgSanitize !== 'undefined' && SvgSanitize) return SvgSanitize;
+    if (typeof globalThis !== 'undefined' && globalThis.SvgSanitize) return globalThis.SvgSanitize;
+    if (typeof module === 'object' && module.exports) {
+      try { return require('./svg-sanitize'); } catch (_) { /* browser without the module cache */ }
+    }
+    return null;
+  }
+
+  function sanitizeDragSvg(svg) {
+    const api = sanitizer();
+    if (!api || typeof api.sanitizeLibrarySvg !== 'function') return '';
+    const cleaned = api.sanitizeLibrarySvg(svg);
+    return cleaned.ok ? cleaned.svg : '';
+  }
+
+  function escapeXml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function symbolSvg(symbol, name) {
+    const text = String(symbol || '');
+    if (!text) return '';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><text x="24" y="34" text-anchor="middle" font-size="32">' + escapeXml(text) + '</text></svg>';
+  }
+
+  // Figma reads image/svg+xml, then text/html, then a .svg file. Only Pro
+  // users get these types; Free drags keep the existing in-page payload.
+  function figmaDragPayload(payload, options) {
+    const opts = options || {};
+    if (!opts.pro || !payload) return null;
+    const svg = sanitizeDragSvg(opts.svg || (payload.kind === 'svg' ? payload.svg : ''));
+    if (!svg) return null;
+    const name = cleanName(opts.name || payload.name, 'icon');
+    return {
+      name,
+      svg,
+      html: svg,
+      fileName: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '.svg' || 'icon.svg',
+    };
+  }
+
+  function applyFigmaTransfer(dataTransfer, payload, options) {
+    const pack = figmaDragPayload(payload, options);
+    if (!pack || !dataTransfer || typeof dataTransfer.setData !== 'function') return null;
+    dataTransfer.setData(FIGMA_SVG_TYPE, pack.svg);
+    dataTransfer.setData(FIGMA_HTML_TYPE, pack.html);
+    try {
+      if (typeof File === 'function' && dataTransfer.items && typeof dataTransfer.items.add === 'function') {
+        dataTransfer.items.add(new File([pack.svg], pack.fileName, { type: FIGMA_SVG_TYPE }));
+      }
+    } catch (_) { /* some browsers refuse File items during dragstart */ }
+    return pack;
+  }
+
   // Favorites hold built-in items only (saved items are already in the library).
   // Returns 'added', 'already' or 'not-built-in'.
   function favoriteDrop(favorites, payload) {
@@ -67,5 +129,19 @@
     return row;
   }
 
-  return { DRAG_TYPE, makePayload, encode, decode, plainText, favoriteDrop, teamRow };
+  return {
+    DRAG_TYPE,
+    FIGMA_SVG_TYPE,
+    FIGMA_HTML_TYPE,
+    makePayload,
+    encode,
+    decode,
+    plainText,
+    favoriteDrop,
+    teamRow,
+    sanitizeDragSvg,
+    symbolSvg,
+    figmaDragPayload,
+    applyFigmaTransfer,
+  };
 });
