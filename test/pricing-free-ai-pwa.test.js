@@ -440,6 +440,45 @@ test('PWA manifest is valid JSON and points at real PNG icons', () => {
   assert.match(html, /serviceWorker\.register\('\/sw\.js'\)/);
 });
 
+function icoSizes(file) {
+  const data = fs.readFileSync(file);
+  assert.equal(data.readUInt16LE(0), 0, file);
+  assert.equal(data.readUInt16LE(2), 1, file);
+  const count = data.readUInt16LE(4);
+  const sizes = [];
+  for (let i = 0; i < count; i += 1) {
+    const offset = 6 + i * 16;
+    sizes.push({
+      width: data[offset] || 256,
+      height: data[offset + 1] || 256,
+    });
+  }
+  return sizes;
+}
+
+test('browser-tab favicons match the 4-icon PWA logo', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.equal(html.includes('data:image/svg+xml'), false);
+  assert.equal(html.includes('%E2%9C%A8'), false);
+  assert.match(html, /rel="icon" href="\/favicon\.ico"/);
+  assert.match(html, /href="\/favicon-32x32\.png"/);
+  assert.match(html, /href="\/favicon-16x16\.png"/);
+
+  assert.deepEqual(pngSize('favicon-16x16.png'), { width: 16, height: 16 });
+  assert.deepEqual(pngSize('favicon-32x32.png'), { width: 32, height: 32 });
+  assert.deepEqual(icoSizes('favicon.ico'), [
+    { width: 16, height: 16 },
+    { width: 32, height: 32 },
+    { width: 48, height: 48 },
+  ]);
+
+  const sw = fs.readFileSync('sw.js', 'utf8');
+  assert.match(sw, /getemojicon-static-v3/);
+  assert.match(sw, /\/favicon\.ico/);
+  assert.match(sw, /\/favicon-16x16\.png/);
+  assert.match(sw, /\/favicon-32x32\.png/);
+});
+
 test('the service worker skips API, non-GET, and cross-origin requests', () => {
   const src = fs.readFileSync('sw.js', 'utf8');
   assert.match(src, /request\.method !== 'GET'/);
