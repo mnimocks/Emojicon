@@ -22,6 +22,7 @@ const { bearerToken } = require('./lib/keys');
 
 // Subscription states in which Stripe can still charge the customer.
 const LIVE = new Set(['active', 'trialing', 'past_due', 'unpaid', 'incomplete']);
+const RENEWING_TIERS = new Set(['pro_monthly', 'pro_annual']);
 
 function send(res, status, body) {
   res.status(status).json(body);
@@ -49,13 +50,19 @@ async function signedInUser(req, client) {
 }
 
 async function loadProfile(client, userId) {
-  const { data, error } = await client
+  const first = await client
+    .from('profiles')
+    .select('tier, stripe_customer_id, stripe_subscription_id, free_ai_generations_used')
+    .eq('id', userId)
+    .maybeSingle();
+  if (!first.error) return first.data || null;
+  const fallback = await client
     .from('profiles')
     .select('tier, stripe_customer_id, stripe_subscription_id')
     .eq('id', userId)
     .maybeSingle();
-  if (error) throw error;
-  return data || null;
+  if (fallback.error) throw fallback.error;
+  return fallback.data || null;
 }
 
 // Every subscription of this user that Stripe could still charge.
@@ -90,8 +97,12 @@ function needsStripe(profile) {
   return Boolean(profile && (profile.stripe_customer_id || profile.stripe_subscription_id));
 }
 
+function isRenewingTier(profile) {
+  return Boolean(profile && RENEWING_TIERS.has(profile.tier));
+}
+
 async function subscriptionStatus(stripe, profile) {
-  if (!profile || profile.tier !== 'pro_monthly' || !needsStripe(profile)) return { subscription: null };
+  if (!isRenewingTier(profile) || !needsStripe(profile)) return { subscription: null };
   const subs = await liveSubscriptions(stripe, profile);
   // The renewing one first, so the modal offers Cancel while any still renews.
   subs.sort((a, b) => Number(Boolean(a.cancel_at_period_end)) - Number(Boolean(b.cancel_at_period_end)));
@@ -166,8 +177,8 @@ async function handleAccount(req, res, deps = {}) {
     if (action === 'subscription') {
       send(res, 200, await subscriptionStatus(stripe, profile));
     } else if (action === 'cancel-subscription') {
-      if (!profile || profile.tier !== 'pro_monthly') {
-        send(res, 400, { error: 'This account has no Pro Monthly subscription to cancel' });
+      if (!isRenewingTier(profile)) {
+        send(res, 400, { error: 'This account has no renewing Pro subscription to cancel' });
         return;
       }
       send(res, 200, await cancelAtPeriodEnd(stripe, profile));

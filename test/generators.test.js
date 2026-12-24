@@ -215,13 +215,14 @@ test('priority support is not advertised', () => {
   const pro = fs.readFileSync('emojicon-pro.html', 'utf8');
   assert.equal(home.includes('Priority support'), false);
   assert.equal(pro.includes('Priority feature requests'), false);
-  assert.equal(pro.includes('$7'), false);
+  assert.equal(/\$7(?!9)/.test(pro), false);
   assert.equal(pro.includes('$149'), false);
   assert.equal(pro.includes('7-day'), false);
   assert.equal(pro.includes('money-back'), false);
   assert.match(pro, /Brand Kit/);
   assert.match(pro, /\$5 \/ month/);
-  assert.match(pro, /\$39 once/);
+  assert.match(pro, /\$39 \/ year/);
+  assert.match(pro, /\$79 once/);
   assert.match(home, /emojicon-pro\.html/);
   assert.match(home, /id="feedback-modal"/);
   assert.match(home, /FeedbackForm\.buildFeedbackRow/);
@@ -261,6 +262,13 @@ test('handlers reject the wrong method and an empty prompt', async () => {
       client: {
         auth: {
           async getUser() { return { data: { user: { id: 'user-1', email: 'a@b.c' } }, error: null }; },
+        },
+        from() {
+          return {
+            select() { return this; },
+            eq() { return this; },
+            async maybeSingle() { return { data: { tier: 'pro_lifetime' }, error: null }; },
+          };
         },
       },
       limiter: { check() { return { ok: true, remaining: 9, retryAfterMs: 0 }; } },

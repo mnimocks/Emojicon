@@ -32,7 +32,7 @@ function send(req, res, status, body) {
 function activePro(profile) {
   if (!profile) return false;
   if (profile.tier === 'pro_lifetime') return true;
-  if (profile.tier === 'pro_monthly') {
+  if (profile.tier === 'pro_monthly' || profile.tier === 'pro_annual') {
     if (!profile.tier_expires_at) return true;
     return new Date(profile.tier_expires_at) > new Date();
   }

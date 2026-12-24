@@ -391,7 +391,7 @@ test('plugin UI, manifest, and docs describe Pro sync, Components, and sanitized
   assert.match(docs, /Cloud sync/);
   assert.match(docs, /Named Components/);
   assert.match(docs, /Drag and drop/);
-  assert.match(docs, /\$5 a month or \$39 lifetime/);
+  assert.match(docs, /\$5 a month, \$39 a year, or \$79 lifetime/);
 });
 
 test('Figma drag payloads are Pro-only and strip scripts, handlers, and javascript links', () => {

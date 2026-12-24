@@ -185,6 +185,13 @@ test('the free 4-icon mode stays unchanged for a signed-in user', async () => {
     auth: {
       async getUser() { return { data: { user: USER }, error: null }; },
     },
+    from() {
+      return {
+        select() { return this; },
+        eq() { return this; },
+        async maybeSingle() { return { data: { tier: 'pro_lifetime' }, error: null }; },
+      };
+    },
   };
   await generateIcons({
     method: 'POST',

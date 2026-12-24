@@ -33,7 +33,7 @@ create policy saved_icons_update_pro
         and (
           p.tier = 'pro_lifetime'
           or (
-            p.tier = 'pro_monthly'
+            p.tier in ('pro_monthly', 'pro_annual')
             and (p.tier_expires_at is null or p.tier_expires_at > now())
           )
         )
@@ -59,7 +59,7 @@ create policy saved_icons_delete_pro
         and (
           p.tier = 'pro_lifetime'
           or (
-            p.tier = 'pro_monthly'
+            p.tier in ('pro_monthly', 'pro_annual')
             and (p.tier_expires_at is null or p.tier_expires_at > now())
           )
         )

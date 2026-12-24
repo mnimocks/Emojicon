@@ -10,7 +10,9 @@ const { createRateLimiter } = require('../lib/rate-limit');
 const { publicOrigin } = require('../lib/origin');
 
 const MONTHLY = handleCheckout.PRICE_MONTHLY;
+const ANNUAL = handleCheckout.PRICE_ANNUAL;
 const LIFETIME = handleCheckout.PRICE_LIFETIME;
+const LEGACY_LIFETIME = 'price_1TYtvY431kZmrI5QzSj3CCoz';
 const USER = { id: 'user-1', email: 'buyer@example.com' };
 
 function mockRes() {
@@ -98,16 +100,28 @@ test('checkout uses the verified user, not a client-supplied userId or email', a
   assert.equal(stripe.calls[0].success_url, 'https://www.getemojicon.com/?payment=success');
 });
 
-test('checkout allowlists only the monthly and lifetime price IDs', async () => {
+test('checkout allowlists monthly, annual, and lifetime price IDs', async () => {
   const stripe = checkoutStripe();
   const denied = await callCheckout({ priceId: 'price_not_ours' }, { token: 'good-token', stripe });
   assert.equal(denied.statusCode, 400);
   assert.equal(denied.body.error, 'Unknown price');
   assert.equal(stripe.calls.length, 0);
 
+  const legacy = await callCheckout({ priceId: LEGACY_LIFETIME }, { token: 'good-token', stripe });
+  assert.equal(legacy.statusCode, 400);
+  assert.equal(legacy.body.error, 'Unknown price');
+
+  const annual = await callCheckout({ priceId: ANNUAL }, { token: 'good-token', stripe });
+  assert.equal(annual.statusCode, 200);
+  assert.equal(stripe.calls[0].mode, 'subscription');
+  assert.equal(stripe.calls[0].line_items[0].price, ANNUAL);
+  assert.equal(stripe.calls[0].subscription_data, undefined);
+
   const lifetime = await callCheckout({ priceId: LIFETIME }, { token: 'good-token', stripe });
   assert.equal(lifetime.statusCode, 200);
-  assert.equal(stripe.calls[0].mode, 'payment');
+  assert.equal(stripe.calls[1].mode, 'payment');
+  assert.equal(LIFETIME, 'price_1Uq5yK431kZmrI5Q2KIKb18K');
+  assert.equal(ANNUAL, 'price_1Uq5yK431kZmrI5Q3GI12Cqw');
 });
 
 test('checkout ignores a spoofed Host header and hides Stripe errors', async () => {
@@ -513,7 +527,7 @@ test('webhook still reads a streamed raw body for signature checks', async () =>
   assert.equal(handleWebhook.config.api.bodyParser, false);
 });
 
-function generatorDeps({ user = USER, token = 'good-token', limiter, anthropic } = {}) {
+function generatorDeps({ user = USER, token = 'good-token', limiter, anthropic, profile = { tier: 'pro_lifetime' } } = {}) {
   return {
     client: {
       auth: {
@@ -522,6 +536,15 @@ function generatorDeps({ user = USER, token = 'good-token', limiter, anthropic }
           return { data: { user }, error: null };
         },
       },
+      from(table) {
+        assert.equal(table, 'profiles');
+        return {
+          select() { return this; },
+          eq() { return this; },
+          async maybeSingle() { return { data: profile, error: null }; },
+        };
+      },
+      async rpc() { throw new Error('Pro generator tests should not consume a free try'); },
     },
     limiter: limiter || { check() { return { ok: true, remaining: 9, retryAfterMs: 0 }; } },
     anthropic: anthropic || {
@@ -542,7 +565,7 @@ test('AI generators reject a missing or invalid session with 401', async () => {
     const missing = mockRes();
     await handler({ method: 'POST', headers: {}, body: { prompt: 'cat' } }, missing, generatorDeps());
     assert.equal(missing.statusCode, 401);
-    assert.match(missing.body.error, /Log in/);
+    assert.match(missing.body.error, /Sign in to get 2 free AI generations/);
 
     const forged = mockRes();
     await handler({ method: 'POST', headers: { authorization: 'Bearer forged' }, body: { prompt: 'cat' } }, forged, generatorDeps());

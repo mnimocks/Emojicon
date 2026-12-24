@@ -1,9 +1,12 @@
 const { defaultClient, signedInUser } = require('../lib/auth');
 const { publicOrigin } = require('../lib/origin');
-
-const PRICE_MONTHLY = 'price_1TYtvU431kZmrI5QROa5vHhT';
-const PRICE_LIFETIME = 'price_1TYtvY431kZmrI5QzSj3CCoz';
-const ALLOWED_PRICES = new Set([PRICE_MONTHLY, PRICE_LIFETIME]);
+const {
+  PRICE_MONTHLY,
+  PRICE_ANNUAL,
+  PRICE_LIFETIME,
+  ALLOWED_PRICES,
+  checkoutMode,
+} = require('../lib/prices');
 
 function send(res, status, body) {
   res.status(status).json(body);
@@ -56,12 +59,11 @@ async function handleCheckout(req, res, deps = {}) {
   }
 
   const origin = publicOrigin(req, env);
-  const isLifetime = priceId === PRICE_LIFETIME;
 
   try {
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: priceId, quantity: 1 }],
-      mode: isLifetime ? 'payment' : 'subscription',
+      mode: checkoutMode(priceId),
       success_url: `${origin}/?payment=success`,
       cancel_url: `${origin}/?payment=cancelled`,
       client_reference_id: user.id,
@@ -79,5 +81,6 @@ async function handleCheckout(req, res, deps = {}) {
 module.exports = handleCheckout;
 module.exports.handleCheckout = handleCheckout;
 module.exports.PRICE_MONTHLY = PRICE_MONTHLY;
+module.exports.PRICE_ANNUAL = PRICE_ANNUAL;
 module.exports.PRICE_LIFETIME = PRICE_LIFETIME;
 module.exports.ALLOWED_PRICES = ALLOWED_PRICES;
