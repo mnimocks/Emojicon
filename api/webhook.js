@@ -57,6 +57,81 @@ function userIdFromSession(session) {
   return (session && (session.client_reference_id || (session.metadata && session.metadata.supabase_user_id))) || '';
 }
 
+function stripeObjectId(value) {
+  if (typeof value === 'string') {
+    const id = value.trim();
+    return id || '';
+  }
+  if (value && typeof value === 'object' && typeof value.id === 'string') {
+    const id = value.id.trim();
+    return id || '';
+  }
+  return '';
+}
+
+function positiveUnixTimestamp(value) {
+  if (typeof value === 'string' && value.trim() !== '') value = Number(value);
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  return value;
+}
+
+function isoFromUnix(seconds) {
+  const date = new Date(seconds * 1000);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+// Pre-basil Subscriptions keep current_period_end at the top level.
+// 2025-03-31.basil+ (including 2026-04-22.dahlia) moved it onto items.
+function getSubscriptionPeriodEnd(sub) {
+  if (!sub || typeof sub !== 'object') return null;
+  const top = positiveUnixTimestamp(sub.current_period_end);
+  if (top) return isoFromUnix(top);
+  const items = sub.items && Array.isArray(sub.items.data) ? sub.items.data : [];
+  let max = null;
+  for (const item of items) {
+    const end = positiveUnixTimestamp(item && item.current_period_end);
+    if (end && (max == null || end > max)) max = end;
+  }
+  return max ? isoFromUnix(max) : null;
+}
+
+function invoiceLineSubscriptionId(line) {
+  if (!line || typeof line !== 'object') return '';
+  const fromLine = stripeObjectId(line.subscription);
+  if (fromLine) return fromLine;
+  const parent = line.parent;
+  if (!parent || typeof parent !== 'object') return '';
+  const itemDetails = parent.subscription_item_details;
+  const fromItem = stripeObjectId(itemDetails && itemDetails.subscription);
+  if (fromItem) return fromItem;
+  const invoiceItemDetails = parent.invoice_item_details;
+  const fromInvoiceItem = stripeObjectId(invoiceItemDetails && invoiceItemDetails.subscription);
+  if (fromInvoiceItem) return fromInvoiceItem;
+  const proration = invoiceItemDetails && invoiceItemDetails.proration_details;
+  return stripeObjectId(proration && proration.subscription);
+}
+
+// Pre-basil invoices expose invoice.subscription. Basil/dahlia moved it to
+// invoice.parent.subscription_details.subscription, with a line-item fallback.
+function getInvoiceSubscriptionId(invoice) {
+  if (!invoice || typeof invoice !== 'object') return '';
+  const fromInvoice = stripeObjectId(invoice.subscription);
+  if (fromInvoice) return fromInvoice;
+  const parentDetails = invoice.parent && invoice.parent.subscription_details;
+  const fromParent = stripeObjectId(parentDetails && parentDetails.subscription);
+  if (fromParent) return fromParent;
+  const lines = invoice.lines && Array.isArray(invoice.lines.data) ? invoice.lines.data : [];
+  for (const line of lines) {
+    const fromLine = invoiceLineSubscriptionId(line);
+    if (fromLine) return fromLine;
+  }
+  return '';
+}
+
+function eventObject(event) {
+  return (event && event.data && event.data.object) || null;
+}
+
 const TERMINAL_SUB_STATUSES = new Set(['canceled', 'unpaid', 'incomplete_expired']);
 const HOLD_SUB_STATUSES = new Set(['incomplete', 'paused']);
 const PAYING_SUB_STATUSES = new Set(['active', 'trialing', 'past_due']);
@@ -84,12 +159,16 @@ async function loadProfileById(supabase, userId) {
 }
 
 async function fulfillCheckout(stripe, supabase, session) {
+  if (!session || typeof session !== 'object') {
+    console.error('Checkout session missing');
+    return;
+  }
   const userId = userIdFromSession(session);
   if (!userId) {
     console.error('Checkout session missing user id', session && session.id);
     return;
   }
-  const customerId = session.customer || null;
+  const customerId = stripeObjectId(session.customer) || null;
 
   if (session.mode === 'payment') {
     throwIfError(await supabase.from('profiles').upsert({
@@ -102,28 +181,42 @@ async function fulfillCheckout(stripe, supabase, session) {
   }
 
   if (session.mode === 'subscription') {
+    const subscriptionId = stripeObjectId(session.subscription);
+    if (!subscriptionId) {
+      const err = new Error('Checkout session missing subscription');
+      throw err;
+    }
     const existing = await loadProfileById(supabase, userId);
-    const sub = await stripe.subscriptions.retrieve(session.subscription);
+    const sub = await stripe.subscriptions.retrieve(subscriptionId);
+    if (!sub) {
+      const err = new Error('Could not load subscription');
+      throw err;
+    }
     if (existing && existing.tier === 'pro_lifetime') {
       throwIfError(await supabase.from('profiles').update({
         stripe_customer_id: customerId,
-        stripe_subscription_id: session.subscription,
+        stripe_subscription_id: subscriptionId,
       }).eq('id', userId), 'Could not link monthly subscription for lifetime Pro');
       return;
     }
-    const expiresAt = new Date(sub.current_period_end * 1000).toISOString();
+    const expiresAt = getSubscriptionPeriodEnd(sub);
     throwIfError(await supabase.from('profiles').upsert({
       id: userId,
       tier: 'pro_monthly',
       tier_expires_at: expiresAt,
       stripe_customer_id: customerId,
-      stripe_subscription_id: session.subscription,
+      stripe_subscription_id: subscriptionId,
     }, { onConflict: 'id' }), 'Could not grant monthly Pro');
   }
 }
 
 async function applySubscriptionState(supabase, sub, { downgrade, missingProfile = 'retry' }) {
-  const profile = await loadProfileByCustomer(supabase, sub.customer);
+  if (!sub || typeof sub !== 'object') {
+    const err = new Error('Subscription payload missing');
+    throw err;
+  }
+  const customerId = stripeObjectId(sub.customer);
+  const profile = await loadProfileByCustomer(supabase, customerId);
   if (!profile) {
     if (missingProfile === 'ok') return;
     const err = new Error('No profile for Stripe customer');
@@ -152,7 +245,7 @@ async function applySubscriptionState(supabase, sub, { downgrade, missingProfile
   }
 
   if (!downgrade && PAYING_SUB_STATUSES.has(sub.status)) {
-    const expiresAt = sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null;
+    const expiresAt = getSubscriptionPeriodEnd(sub);
     throwIfError(await supabase.from('profiles').update({
       tier: 'pro_monthly',
       tier_expires_at: expiresAt,
@@ -204,38 +297,43 @@ async function handleWebhook(req, res, deps = {}) {
   }
 
   try {
+    const object = eventObject(event);
+
     if (event.type === 'checkout.session.completed') {
-      const session = event.data.object;
-      if (session.payment_status === 'paid') {
-        await fulfillCheckout(stripe, supabase, session);
+      if (object && object.payment_status === 'paid') {
+        await fulfillCheckout(stripe, supabase, object);
       }
     }
 
     if (event.type === 'checkout.session.async_payment_succeeded') {
-      await fulfillCheckout(stripe, supabase, event.data.object);
+      if (object) await fulfillCheckout(stripe, supabase, object);
     }
 
     if (event.type === 'invoice.payment_succeeded') {
-      const invoice = event.data.object;
-      if (invoice.subscription && invoice.billing_reason !== 'subscription_create') {
-        const sub = await stripe.subscriptions.retrieve(invoice.subscription);
+      const invoice = object;
+      const subscriptionId = getInvoiceSubscriptionId(invoice);
+      if (subscriptionId && invoice.billing_reason !== 'subscription_create') {
+        const sub = await stripe.subscriptions.retrieve(subscriptionId);
         await applySubscriptionState(supabase, sub, { downgrade: false });
       }
     }
 
     if (event.type === 'customer.subscription.updated') {
-      const sub = event.data.object;
-      await applySubscriptionState(supabase, sub, {
-        downgrade: TERMINAL_SUB_STATUSES.has(sub.status),
-        missingProfile: 'retry',
-      });
+      if (object) {
+        await applySubscriptionState(supabase, object, {
+          downgrade: TERMINAL_SUB_STATUSES.has(object.status),
+          missingProfile: 'retry',
+        });
+      }
     }
 
     if (event.type === 'customer.subscription.deleted') {
-      await applySubscriptionState(supabase, event.data.object, {
-        downgrade: true,
-        missingProfile: 'ok',
-      });
+      if (object) {
+        await applySubscriptionState(supabase, object, {
+          downgrade: true,
+          missingProfile: 'ok',
+        });
+      }
     }
   } catch (err) {
     console.error('Webhook handler error:', err && err.message ? err.message : err);
@@ -249,4 +347,7 @@ async function handleWebhook(req, res, deps = {}) {
 module.exports = handleWebhook;
 module.exports.handleWebhook = handleWebhook;
 module.exports.readRawBody = readRawBody;
+module.exports.getSubscriptionPeriodEnd = getSubscriptionPeriodEnd;
+module.exports.getInvoiceSubscriptionId = getInvoiceSubscriptionId;
+module.exports.stripeObjectId = stripeObjectId;
 module.exports.config = { api: { bodyParser: false } };

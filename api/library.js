@@ -135,7 +135,8 @@ async function handleLibrary(req, res, deps = {}) {
     const result = await loadType(type, query, record, deps.fetch || fetch);
     send(req, res, 200, { type, count: result.items.length, total: result.total, truncated: result.truncated, items: result.items });
   } catch (err) {
-    send(req, res, 500, { error: err.message || 'Library request failed' });
+    console.error('Library request failed:', err && err.message ? err.message : err);
+    send(req, res, 500, { error: 'Internal server error' });
   }
 }
 
