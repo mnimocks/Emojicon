@@ -13,6 +13,7 @@ const {
   uniqueFileBase,
   shortcode,
   zipFileName,
+  buildShortcodeSheet,
   checkSizeBudget,
   clampPadding,
   contentBox,
@@ -114,18 +115,73 @@ test('prefix slugification keeps Slack/Discord-safe lowercase names and shortcod
   assert.equal(slugPrefix(''), '');
   assert.equal(slugEmojiName('Rocket Ship'), 'rocket-ship');
   assert.equal(emojiFileBase('Rocket', 'acme', 'slack'), 'acme-rocket');
-  assert.equal(emojiFileBase('Rocket', 'ACME!!', 'discord'), 'acme-rocket');
+  assert.equal(emojiFileBase('Rocket', 'ACME!!', 'discord'), 'acme_rocket');
+  assert.equal(emojiFileBase('Rocket', 'ACME!!', 'slack'), 'acme-rocket');
   assert.equal(shortcode('acme-rocket'), ':acme-rocket:');
+  assert.equal(shortcode('acme_rocket'), ':acme_rocket:');
   assert.equal(zipFileName('slack', { prefix: 'acme' }), 'getemojicon-acme-slack-emojis.zip');
   assert.equal(zipFileName('discord', { prefix: 'acme' }), 'getemojicon-acme-discord-emojis.zip');
   assert.equal(zipFileName('notion', { name: 'Heart Icon' }), 'getemojicon-heart-icon-notion-icons.zip');
   assert.equal(zipFileName('all', { prefix: 'acme' }), 'getemojicon-acme-emoji-pack.zip');
   const long = emojiFileBase('a'.repeat(40), 'brand-prefix-name', 'discord');
   assert.ok(long.length <= 32);
-  assert.match(long, /^[a-z0-9][a-z0-9_-]*[a-z0-9]$/);
+  assert.match(long, /^[a-z0-9][a-z0-9_]*[a-z0-9]$/);
+  assert.equal(long.includes('-'), false);
   const used = new Set();
   assert.equal(uniqueFileBase('Home', 'acme', 'slack', used), 'acme-home');
   assert.equal(uniqueFileBase('Home', 'acme', 'slack', used), 'acme-home-2');
+  const discordUsed = new Set();
+  assert.equal(uniqueFileBase('Home', 'acme', 'discord', discordUsed), 'acme_home');
+  assert.equal(uniqueFileBase('Home', 'acme', 'discord', discordUsed), 'acme_home_2');
+});
+
+test('Discord names use underscores and shortcodes.txt matches each platform', async () => {
+  assert.equal(slugPrefix('Acme Co!', 'discord'), 'acme_co');
+  assert.equal(slugEmojiName('Rocket Ship', 'discord'), 'rocket_ship');
+  assert.equal(emojiFileBase('Rocket Ship', 'acme', 'discord'), 'acme_rocket_ship');
+  const discord = await buildSingleEmojiPack(SAMPLE, {
+    name: 'Rocket Ship',
+    prefix: 'Acme',
+    platform: 'discord',
+    rasterize: mockRasterize(),
+  });
+  const discordEntries = entryMap(discord.zip);
+  assert.ok(discordEntries.has('acme_rocket_ship.png'));
+  assert.equal(discordEntries.has('acme-rocket-ship.png'), false);
+  const discordCodes = Buffer.from(discordEntries.get('shortcodes.txt').data).toString('utf8');
+  assert.match(discordCodes, /:acme_rocket_ship:/);
+  assert.equal(discordCodes.includes(':acme-rocket-ship:'), false);
+  assert.match(Buffer.from(discordEntries.get('README.txt').data).toString('utf8'), /underscores/);
+
+  const slack = await buildSingleEmojiPack(SAMPLE, {
+    name: 'Rocket Ship',
+    prefix: 'Acme',
+    platform: 'slack',
+    rasterize: mockRasterize(),
+  });
+  const slackCodes = Buffer.from(entryMap(slack.zip).get('shortcodes.txt').data).toString('utf8');
+  assert.match(slackCodes, /:acme-rocket-ship:/);
+  assert.equal(slackCodes.includes(':acme_rocket_ship:'), false);
+
+  const all = await buildEmojiPack([
+    { name: 'Rocket Ship', svg: SAMPLE },
+  ], {
+    prefix: 'acme',
+    platform: 'all',
+    rasterize: mockRasterize(),
+  });
+  const allEntries = entryMap(all.zip);
+  assert.ok(allEntries.has('slack/acme-rocket-ship.png'));
+  assert.ok(allEntries.has('discord/acme_rocket_ship.png'));
+  assert.ok(allEntries.has('notion/acme-rocket-ship.png'));
+  const allCodes = Buffer.from(allEntries.get('shortcodes.txt').data).toString('utf8');
+  assert.match(allCodes, /Slack/);
+  assert.match(allCodes, /Discord/);
+  assert.match(allCodes, /Notion/);
+  assert.match(allCodes, /:acme-rocket-ship:/);
+  assert.match(allCodes, /:acme_rocket_ship:/);
+  const sheet = buildShortcodeSheet(all.manifest.items, ['slack', 'discord', 'notion']);
+  assert.match(sheet, /Discord\n:acme_rocket_ship:/);
 });
 
 test('size-limit checks flag Slack 128 KB and Discord 256 KB overruns', () => {
@@ -201,7 +257,7 @@ test('Discord and Notion packs use their preset dimensions and ZIP names', async
   });
   assert.equal(discord.filename, 'getemojicon-acme-discord-emojis.zip');
   const discordEntries = entryMap(discord.zip);
-  assert.deepEqual(pngDimensions(discordEntries.get('acme-heart.png').data), { width: 128, height: 128 });
+  assert.deepEqual(pngDimensions(discordEntries.get('acme_heart.png').data), { width: 128, height: 128 });
   assert.match(Buffer.from(discordEntries.get('README.txt').data).toString('utf8'), /256 KB/);
 
   const notion = await buildSingleEmojiPack(SAMPLE, {
@@ -235,7 +291,7 @@ test('all-platforms pack ZIP folders Slack, Discord, and Notion files together',
   assert.equal(pack.filename, 'getemojicon-acme-emoji-pack.zip');
   const names = listEntries(pack.zip).map((entry) => entry.name);
   assert.ok(names.includes('slack/acme-rocket.png'));
-  assert.ok(names.includes('discord/acme-heart.png'));
+  assert.ok(names.includes('discord/acme_heart.png'));
   assert.ok(names.includes('notion/acme-rocket.png'));
   assert.ok(names.includes('notion/acme-rocket.svg'));
   assert.ok(names.includes('README.txt'));
@@ -248,6 +304,8 @@ test('all-platforms pack ZIP folders Slack, Discord, and Notion files together',
   const codes = Buffer.from(entryMap(pack.zip).get('shortcodes.txt').data).toString('utf8');
   assert.match(codes, /:acme-rocket:/);
   assert.match(codes, /:acme-heart:/);
+  assert.match(codes, /:acme_rocket:/);
+  assert.match(codes, /:acme_heart:/);
 });
 
 test('emoji pack sanitizes SVG, adds a missing viewBox, and scales no-viewBox artwork', async () => {

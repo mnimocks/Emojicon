@@ -142,6 +142,9 @@
     packEmojiPadding: 10,
     packEmojiWebp: false,
     packEmojiSvg: true,
+    animPreset: 'pulse',
+    animDuration: 1,
+    animLoop: true,
     host: null,
   };
 
@@ -298,6 +301,135 @@
     }
   }
 
+  function animApi() {
+    return root.AnimatedMicroIcons || null;
+  }
+
+  function readAnimOptions() {
+    const preset = el('studio-anim-preset');
+    const duration = el('studio-anim-duration');
+    const loop = el('studio-anim-loop');
+    if (preset) state.animPreset = preset.value;
+    if (duration) state.animDuration = duration.value === '' ? 1 : Number(duration.value);
+    if (loop) state.animLoop = loop.value !== 'once';
+    return {
+      preset: state.animPreset,
+      duration: state.animDuration,
+      loop: state.animLoop,
+      name: currentName(),
+    };
+  }
+
+  function paintAnimControls() {
+    const preset = el('studio-anim-preset');
+    const duration = el('studio-anim-duration');
+    const durationLabel = el('studio-anim-duration-label');
+    const loop = el('studio-anim-loop');
+    if (preset) preset.value = state.animPreset || 'pulse';
+    if (duration) duration.value = String(state.animDuration == null ? 1 : state.animDuration);
+    if (durationLabel) durationLabel.textContent = (state.animDuration == null ? 1 : state.animDuration) + 's';
+    if (loop) loop.value = state.animLoop === false ? 'once' : 'infinite';
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('[data-anim-speed]').forEach((btn) => {
+        const speed = btn.getAttribute('data-anim-speed');
+        const seconds = speed === 'slow' ? 1.6 : speed === 'fast' ? 0.5 : 1;
+        const on = Number(state.animDuration) === seconds;
+        btn.className = 'px-2.5 py-1 rounded-full text-xs font-medium ' + (on
+          ? 'bg-indigo-500 text-white'
+          : 'bg-zinc-800 text-zinc-300 border border-zinc-700');
+      });
+    }
+  }
+
+  function paintAnimPreview() {
+    const well = el('studio-anim-preview');
+    const note = el('studio-anim-status');
+    const cssOut = el('studio-anim-css');
+    const Animated = animApi();
+    paintAnimControls();
+    if (!well) return;
+    well.innerHTML = '';
+    const svg = currentSvg();
+    if (!svg || !Animated) {
+      if (note) note.textContent = 'Open an icon to preview pulse, spin, bounce, or draw-in.';
+      if (cssOut) cssOut.value = '';
+      return;
+    }
+    try {
+      const built = Animated.buildAnimatedSvg(svg, readAnimOptions());
+      well.innerHTML = built.svg;
+      const node = well.querySelector('svg');
+      if (node) {
+        node.setAttribute('width', '80');
+        node.setAttribute('height', '80');
+        node.style.display = 'block';
+      }
+      if (cssOut) cssOut.value = built.standaloneCss;
+      if (note) {
+        const labels = { pulse: 'Pulse', spin: 'Spin', bounce: 'Bounce', 'draw-in': 'Draw-in' };
+        const motion = built.fallback
+          ? 'Draw-in fallback: this icon has no strokes, so opacity and scale are used.'
+          : (built.preset === 'draw-in' ? 'Draw-in uses stroke dash animation.' : (labels[built.preset] || 'Pulse') + ' preview.');
+        note.textContent = motion + ' Copy or download the animated SVG. Saving it to the library would strip the animation styles.';
+        note.className = 'text-xs text-zinc-400';
+      }
+    } catch (err) {
+      if (note) {
+        note.textContent = err.message || 'Could not build the animated SVG';
+        note.className = 'text-xs text-amber-400';
+      }
+    }
+  }
+
+  function setAnimSpeed(speed) {
+    const Animated = animApi();
+    const seconds = Animated && Animated.SPEED_SECONDS[speed] != null ? Animated.SPEED_SECONDS[speed] : 1;
+    state.animDuration = seconds;
+    paintAnimPreview();
+  }
+
+  async function copyAnimatedSvg() {
+    const Animated = animApi();
+    if (!Animated) { toast('Animated icon helper failed to load', 'error'); return; }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      const built = Animated.buildAnimatedSvg(svg, readAnimOptions());
+      await copyText(built.svg);
+      toast('Animated SVG copied');
+    } catch (err) {
+      toast('Animated SVG failed: ' + err.message, 'error');
+    }
+  }
+
+  function downloadAnimatedSvg() {
+    const Animated = animApi();
+    if (!Animated) { toast('Animated icon helper failed to load', 'error'); return; }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      const built = Animated.buildAnimatedSvg(svg, readAnimOptions());
+      saveBytes(built.svg, built.filename, 'image/svg+xml');
+      toast('Animated SVG downloaded');
+    } catch (err) {
+      toast('Animated SVG failed: ' + err.message, 'error');
+    }
+  }
+
+  async function copyAnimatedCss() {
+    const Animated = animApi();
+    if (!Animated) { toast('Animated icon helper failed to load', 'error'); return; }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      const built = Animated.buildAnimatedSvg(svg, readAnimOptions());
+      await copyText(built.standaloneCss);
+      toast('Animation CSS copied');
+    } catch (err) {
+      toast('Animation CSS failed: ' + err.message, 'error');
+    }
+  }
+
   function paintEmojiControls() {
     const prefix = el('studio-emoji-prefix');
     const pad = el('studio-emoji-padding');
@@ -412,6 +544,7 @@
       paintExportSnippets();
       paintBundleControls();
       paintEmojiControls();
+      paintAnimPreview();
     }
     if (tab === 'pack') paintEmojiControls();
     if (tab === 'contrast' || tab === 'export') paintPreview();
@@ -688,6 +821,15 @@
     if (packEmojiWebp) packEmojiWebp.addEventListener('change', () => { state.packEmojiWebp = packEmojiWebp.checked; });
     const packEmojiSvg = el('studio-pack-emoji-svg');
     if (packEmojiSvg) packEmojiSvg.addEventListener('change', () => { state.packEmojiSvg = packEmojiSvg.checked; });
+    const animPreset = el('studio-anim-preset');
+    if (animPreset) animPreset.addEventListener('change', () => { state.animPreset = animPreset.value; paintAnimPreview(); });
+    const animDuration = el('studio-anim-duration');
+    if (animDuration) animDuration.addEventListener('input', () => {
+      state.animDuration = animDuration.value === '' ? 1 : Number(animDuration.value);
+      paintAnimPreview();
+    });
+    const animLoop = el('studio-anim-loop');
+    if (animLoop) animLoop.addEventListener('change', () => { state.animLoop = animLoop.value !== 'once'; paintAnimPreview(); });
   }
 
   function open(item, options) {
@@ -724,6 +866,7 @@
     paintExportSnippets();
     paintBundleControls();
     paintEmojiControls();
+    paintAnimPreview();
     const nameField = el('studio-bundle-name');
     if (nameField) nameField.value = state.bundleName || currentName();
     const exportColor = el('studio-export-current-color');
@@ -761,6 +904,11 @@
     downloadAppIconBundle,
     downloadEmojiPack,
     downloadPackEmojiPack,
+    paintAnimPreview,
+    setAnimSpeed,
+    copyAnimatedSvg,
+    downloadAnimatedSvg,
+    copyAnimatedCss,
     buildSprite,
     copySprite,
     downloadBrandedZip,

@@ -143,7 +143,22 @@
     return { size: px, inset, inner, padding: padPct };
   }
 
-  function slugToken(value, fallback) {
+  function nameSeparator(platform) {
+    return platform === 'discord' ? '_' : '-';
+  }
+
+  function slugToken(value, fallback, separator) {
+    if (separator === '_') {
+      const text = String(value || '')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 60)
+        .replace(/_+$/g, '');
+      return text || fallback || '';
+    }
     const text = String(value || '')
       .toLowerCase()
       .normalize('NFKD')
@@ -155,12 +170,12 @@
     return text || fallback || '';
   }
 
-  function slugPrefix(prefix) {
-    return slugToken(prefix, '');
+  function slugPrefix(prefix, platform) {
+    return slugToken(prefix, '', nameSeparator(platform));
   }
 
-  function slugEmojiName(name) {
-    return slugToken(name, 'emoji') || 'emoji';
+  function slugEmojiName(name, platform) {
+    return slugToken(name, 'emoji', nameSeparator(platform)) || 'emoji';
   }
 
   function platformNameMax(platform) {
@@ -177,13 +192,14 @@
   }
 
   function emojiFileBase(name, prefix, platform) {
-    const base = slugEmojiName(name);
-    const pre = slugPrefix(prefix);
-    let combined = pre ? pre + '-' + base : base;
+    const sep = nameSeparator(platform);
+    const base = slugEmojiName(name, platform);
+    const pre = slugPrefix(prefix, platform);
+    let combined = pre ? pre + sep + base : base;
     combined = combined.replace(/^[-_]+|[-_]+$/g, '') || 'emoji';
     const max = platformNameMax(platform);
     combined = trimName(combined, max);
-    if (platform === 'discord' && combined.length < 2) combined = (combined + '-emoji').slice(0, DISCORD_NAME_MAX);
+    if (platform === 'discord' && combined.length < 2) combined = (combined + '_emoji').slice(0, DISCORD_NAME_MAX);
     return combined;
   }
 
@@ -193,8 +209,9 @@
     let fileBase = base;
     let n = 2;
     const max = platformNameMax(platform);
+    const sep = nameSeparator(platform);
     while (taken.has(fileBase)) {
-      const suffix = '-' + n;
+      const suffix = sep + n;
       fileBase = trimName(base, Math.max(1, max - suffix.length)) + suffix;
       n += 1;
     }
@@ -208,7 +225,7 @@
 
   function packSlug(options) {
     const opts = options || {};
-    return slugPrefix(opts.prefix) || slugEmojiName(opts.packName || opts.name || 'pack');
+    return slugPrefix(opts.prefix) || slugEmojiName(opts.packName || opts.name || 'pack') || 'pack';
   }
 
   function zipFileName(platform, options) {
@@ -423,12 +440,44 @@
     };
   }
 
-  function buildShortcodeSheet(entries) {
+  function shortcodeLine(platform, file, name) {
+    const label = name || file;
+    if (platform === 'notion') return String(file || 'emoji') + '  ' + label;
+    return shortcode(file) + '  ' + label;
+  }
+
+  function buildShortcodeSheet(entries, platforms) {
+    const list = entries || [];
+    const ids = resolvePlatforms(platforms);
     const lines = ['GetEmojicon shortcodes', ''];
-    for (const entry of entries || []) {
-      lines.push(shortcode(entry.file) + '  ' + (entry.name || entry.file));
+    const multi = ids.length > 1 || (list[0] && Array.isArray(list[0].files));
+    if (!multi && !(list[0] && list[0].files)) {
+      const platform = ids[0];
+      for (const entry of list) {
+        lines.push(shortcodeLine(platform, entry.file, entry.name));
+      }
+      lines.push('');
+      return lines.join('\n');
     }
-    lines.push('');
+    if (ids.length === 1) {
+      const platform = ids[0];
+      for (const entry of list) {
+        const rec = (entry.files || []).find((file) => file.platform === platform) || entry;
+        lines.push(shortcodeLine(platform, rec.file, entry.name || rec.name));
+      }
+      lines.push('');
+      return lines.join('\n');
+    }
+    for (const platform of ids) {
+      const spec = PLATFORMS[platform];
+      lines.push(spec ? spec.label : platform);
+      for (const entry of list) {
+        const rec = (entry.files || []).find((file) => file.platform === platform);
+        if (!rec) continue;
+        lines.push(shortcodeLine(platform, rec.file, entry.name || rec.name));
+      }
+      lines.push('');
+    }
     return lines.join('\n');
   }
 
@@ -436,15 +485,23 @@
     const opts = options || {};
     const platforms = resolvePlatforms(opts.platform || opts.platforms);
     const prefix = slugPrefix(opts.prefix);
+    const discordPrefix = slugPrefix(opts.prefix, 'discord');
     const count = Number(opts.count) || 0;
     const lines = [
       'GetEmojicon emoji pack',
       '',
       count + ' icon' + (count === 1 ? '' : 's') + ' exported for ' + platforms.map((id) => PLATFORMS[id].label).join(', ') + '.',
-      prefix ? 'Name prefix: ' + prefix : 'Name prefix: none',
-      'Padding: ' + clampPadding(opts.padding) + '% on a transparent background.',
-      '',
     ];
+    if (platforms.length === 1 && platforms[0] === 'discord') {
+      lines.push(discordPrefix ? 'Name prefix: ' + discordPrefix : 'Name prefix: none');
+    } else {
+      lines.push(prefix ? 'Name prefix: ' + prefix : 'Name prefix: none');
+      if (platforms.includes('discord') && discordPrefix && discordPrefix !== prefix) {
+        lines.push('Discord prefix: ' + discordPrefix);
+      }
+    }
+    lines.push('Padding: ' + clampPadding(opts.padding) + '% on a transparent background.');
+    lines.push('');
     if (platforms.includes('slack')) {
       lines.push('Slack');
       lines.push('  128×128 transparent PNG' + (opts.webp ? ' and WebP' : '') + '.');
@@ -457,7 +514,8 @@
       lines.push('Discord');
       lines.push('  128×128 transparent PNG' + (opts.webp ? ' and WebP' : '') + '.');
       lines.push('  Each file is checked against Discord\'s 256 KB upload limit.');
-      lines.push('  Server Settings → Emoji → Upload Emoji. Names are 2–32 characters.');
+      lines.push('  Server Settings → Emoji → Upload Emoji. Names are 2–32 characters and use underscores.');
+      lines.push('  Use the shortcode :prefix_name: from shortcodes.txt.');
       lines.push('');
     }
     if (platforms.includes('notion')) {
@@ -498,12 +556,14 @@
     const includeSvg = opts.svg !== false;
     const padding = clampPadding(opts.padding);
     const prefix = slugPrefix(opts.prefix);
+    const discordPrefix = slugPrefix(opts.prefix, 'discord');
     const multiFolder = platforms.length > 1;
     const files = [];
     const warnings = [];
     const manifest = {
       name: packSlug(opts),
       prefix: prefix || null,
+      discordPrefix: discordPrefix || null,
       padding,
       platforms,
       webp: includeWebp,
@@ -592,12 +652,7 @@
     }
 
     manifest.warnings = warnings.slice();
-    const shortcodes = [];
-    for (const item of manifest.items) {
-      const first = item.files[0];
-      if (first) shortcodes.push({ file: first.file, name: item.name });
-    }
-    files.push({ name: 'shortcodes.txt', data: buildShortcodeSheet(shortcodes) });
+    files.push({ name: 'shortcodes.txt', data: buildShortcodeSheet(manifest.items, platforms) });
     files.push({
       name: 'README.txt',
       data: buildReadme({
@@ -640,6 +695,7 @@
     sanitizeSvg,
     clampPadding,
     contentBox,
+    nameSeparator,
     slugPrefix,
     slugEmojiName,
     emojiFileBase,
