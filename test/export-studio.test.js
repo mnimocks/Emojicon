@@ -5,7 +5,10 @@ const test = require('node:test');
 const { optimizeSvg, isWellFormedSvg } = require('../svg-optimize');
 const {
   toJsx,
+  toTsx,
   toVue,
+  toSvelte,
+  toTailwindSnippet,
   toCssDataUri,
   encodeIco,
   parseIco,
@@ -59,15 +62,27 @@ test('svg optimizer can rewrite a monochrome icon to currentColor', () => {
 test('export formats emit JSX, Vue, and a CSS data URI', () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="6"/></svg>';
   const jsx = toJsx(svg, 'magnifying glass');
-  assert.match(jsx, /export function MagnifyingGlass\(props\)/);
-  assert.match(jsx, /\{\.\.\.props\}/);
+  assert.match(jsx, /export function MagnifyingGlass\(\{ size = 24, \.\.\.props \} = \{\}\)/);
+  assert.match(jsx, /width=\{size\} height=\{size\}/);
+  const jsxOpen = jsx.match(/<svg\b[^>]*>/)[0];
+  assert.ok(jsxOpen.indexOf('width={size}') < jsxOpen.indexOf('{...props}'));
+  assert.ok(jsxOpen.indexOf('height={size}') < jsxOpen.indexOf('{...props}'));
   assert.match(jsx, /strokeWidth="1.75"/);
   assert.match(jsx, /strokeLinecap="round"/);
   assert.equal(jsx.includes('stroke-width'), false);
-  const vue = toVue(svg);
-  assert.match(vue, /^<template>\n  <svg /);
+  const vue = toVue(svg, 'magnifying glass');
+  assert.match(vue, /<script setup>/);
+  assert.match(vue, /default: 24/);
+  assert.match(vue, /:width="size" :height="size"/);
   assert.match(vue, /stroke-width="1.75"/);
   assert.match(vue, /<\/template>\n$/);
+  const tsx = toTsx(svg, 'magnifying glass');
+  assert.match(tsx, /SVGProps<SVGSVGElement>/);
+  assert.match(tsx, /size\?: number \| string/);
+  const svelte = toSvelte(svg, 'magnifying glass');
+  assert.match(svelte, /export let size = 24/);
+  assert.match(svelte, /\{\.\.\.\$\$restProps\}/);
+  assert.match(toTailwindSnippet('magnifying glass', { currentColor: true }), /text-indigo-500/);
   const css = toCssDataUri(svg, 'Search Icon');
   assert.match(css.uri, /^data:image\/svg\+xml,/);
   assert.match(css.css, /background-image: url\("data:image\/svg\+xml,/);
@@ -193,8 +208,13 @@ test('Pro Export Studio is gated and free copy/download stays open', () => {
   assert.match(home, /<script src="\/svg-optimize\.js"><\/script>/);
   assert.match(home, /<script src="\/export-formats\.js"><\/script>/);
   assert.match(home, /<script src="\/zip-store\.js"><\/script>/);
+  assert.match(home, /<script src="\/favicon-bundle\.js"><\/script>/);
   assert.match(home, /<script src="\/sprite-pack\.js"><\/script>/);
   assert.match(home, /<script src="\/pro-studio\.js"><\/script>/);
+  assert.match(home, /Download App Icon Bundle/);
+  assert.match(home, /id="studio-export-current-color"/);
+  assert.match(home, /ProStudio.downloadFormat\('tsx'\)/);
+  assert.match(home, /ProStudio.downloadFormat\('svelte'\)/);
   assert.match(home, /fetch\('\/data\/icon-paths\.json'\)/);
   const actions = home.slice(home.indexOf('function appendResultActions'), home.indexOf('async function saveGeneratedItem'));
   assert.match(actions, /FileDownload\.downloadSvg/);
@@ -296,6 +316,8 @@ test('JSX and Vue exports strip prologs and emit valid React attributes', () => 
   assert.equal(vue.includes('<!DOCTYPE'), false);
   assert.equal(vue.includes('<!ENTITY'), false);
   assert.match(vue, /<template>\n  <svg /);
+  const dirty = toJsx('<svg onclick="alert(1)"><script>alert(1)<\/script><path d="M0 0h8v8H0z"/></svg>', 'Dirty');
+  assert.equal(/script|onclick/i.test(dirty), false);
 });
 
 test('studio sanitizer strips scripts, handlers, javascript URLs, and foreignObject', () => {
