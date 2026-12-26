@@ -8,6 +8,9 @@
   if (root) root.FaviconBundle = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   const MASKABLE_SAFE_ZONE = 0.8;
+  // Inscribed square of the W3C 80% diameter safe circle, so corners stay
+  // inside circular Android masks instead of clipping an 80% square.
+  const MASKABLE_SAFE_SQUARE = MASKABLE_SAFE_ZONE / Math.SQRT2;
   const OPAQUE_FALLBACK = '#ffffff';
   const ICO_SIZES = [16, 32, 48];
   const PNG_FILES = [
@@ -53,6 +56,54 @@
     return null;
   }
 
+  function optimizeApi() {
+    if (root && root.SvgOptimize) return root.SvgOptimize;
+    if (typeof module === 'object' && module.exports) {
+      try { return require('./svg-optimize'); } catch (_) { /* browser bundle */ }
+    }
+    return null;
+  }
+
+  function svgAttr(tag, name) {
+    const re = new RegExp('\\s' + name + '\\s*=\\s*("([^"]*)"|\'([^\']*)\')', 'i');
+    const m = String(tag).match(re);
+    return m ? (m[2] != null ? m[2] : m[3]) : null;
+  }
+
+  function setSvgAttr(tag, name, value) {
+    const re = new RegExp('\\s' + name + '\\s*=\\s*("[^"]*"|\'[^\']*\')', 'i');
+    if (re.test(tag)) return tag.replace(re, ' ' + name + '="' + value + '"');
+    return tag.replace(/\/?\s*>$/, (end) => ' ' + name + '="' + value + '"' + end);
+  }
+
+  // Match svg-optimize.js normalizeViewBox: keep a valid viewBox, otherwise
+  // derive one from width/height, or fall back to 0 0 24 24.
+  function ensureViewBox(svg) {
+    const opt = optimizeApi();
+    if (opt && typeof opt.normalizeViewBox === 'function') {
+      return opt.normalizeViewBox(String(svg || ''));
+    }
+    return String(svg || '').replace(/<svg\b([^>]*)>/i, (full, attrs) => {
+      let next = '<svg' + attrs + '>';
+      const viewBox = svgAttr(next, 'viewBox');
+      if (viewBox) {
+        const parts = viewBox.trim().split(/[\s,]+/).map(Number);
+        if (parts.length === 4 && parts.every((n) => Number.isFinite(n))) {
+          next = setSvgAttr(next, 'viewBox', parts.join(' '));
+        }
+        return next;
+      }
+      const w = parseFloat(svgAttr(next, 'width'));
+      const h = parseFloat(svgAttr(next, 'height'));
+      if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
+        next = setSvgAttr(next, 'viewBox', '0 0 ' + w + ' ' + h);
+      } else {
+        next = setSvgAttr(next, 'viewBox', '0 0 24 24');
+      }
+      return next;
+    });
+  }
+
   function parseHex(value) {
     const raw = String(value || '').trim();
     const six = raw.match(/^#?([0-9a-fA-F]{6})$/);
@@ -83,7 +134,7 @@
     if (!result || !result.ok || !result.svg) {
       throw new Error((result && result.error) || 'This SVG cannot be exported.');
     }
-    return result.svg;
+    return ensureViewBox(result.svg);
   }
 
   function brandBackgroundHex(brandKit) {
@@ -154,7 +205,7 @@
     const padPct = clampPadding(frame && frame.padding);
     let inset = (px * padPct) / 100;
     if (frame && frame.maskable) {
-      const safeInset = (px * (1 - MASKABLE_SAFE_ZONE)) / 2;
+      const safeInset = (px * (1 - MASKABLE_SAFE_SQUARE)) / 2;
       inset = Math.max(inset, safeInset);
     }
     const maxInset = Math.max(0, (px - 1) / 2);
@@ -238,7 +289,7 @@
       + '  android-chrome-192x192.png\n'
       + '  android-chrome-512x512.png\n'
       + '  android-chrome-maskable-512x512.png\n'
-      + '                              icon padded inside the 80% maskable safe zone\n'
+      + '                              icon fitted inside the 80% diameter maskable safe circle\n'
       + '  site.webmanifest\n'
       + '  head-snippet.html           paste into <head>\n\n'
       + '1. Upload the PNG, ICO, and manifest files.\n'
@@ -284,7 +335,7 @@
         }
       };
       img.onerror = () => reject(new Error('Could not read the SVG'));
-      const sized = ExportFormats.sizedSvg(svg, Math.max(1, Math.round(box.inner)));
+      const sized = ExportFormats.sizedSvg(ensureViewBox(svg), Math.max(1, Math.round(box.inner)));
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sized);
     });
   }
@@ -345,6 +396,7 @@
 
   return {
     MASKABLE_SAFE_ZONE,
+    MASKABLE_SAFE_SQUARE,
     OPAQUE_FALLBACK,
     ICO_SIZES,
     PNG_FILES,
@@ -352,6 +404,7 @@
     parseHex,
     slugName,
     sanitizeSvg,
+    ensureViewBox,
     brandBackgroundHex,
     resolveBackground,
     resolveOpaqueBackground,

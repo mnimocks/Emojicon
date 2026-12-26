@@ -7,6 +7,7 @@ const { parseIco } = require('../export-formats');
 const {
   BUNDLE_ENTRIES,
   MASKABLE_SAFE_ZONE,
+  MASKABLE_SAFE_SQUARE,
   brandBackgroundHex,
   resolveBackground,
   frameFor,
@@ -17,6 +18,7 @@ const {
   bundleZipName,
   buildFaviconBundle,
   sanitizeSvg,
+  ensureViewBox,
 } = require('../favicon-bundle');
 
 const SAMPLE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#18181b"/></svg>';
@@ -87,8 +89,12 @@ test('favicon bundle helpers resolve Brand Kit backgrounds and maskable safe zon
   assert.equal(mask.maskable, true);
   const box = contentBox(512, { padding: 0, maskable: true });
   assert.equal(MASKABLE_SAFE_ZONE, 0.8);
-  assert.ok(box.inner <= 512 * 0.8 + 1);
-  assert.ok(box.inset >= 512 * 0.1 - 1);
+  assert.ok(Math.abs(MASKABLE_SAFE_SQUARE - (0.8 / Math.SQRT2)) < 1e-12);
+  assert.ok(box.inner <= 512 * MASKABLE_SAFE_SQUARE + 1);
+  assert.ok(box.inner >= 512 * MASKABLE_SAFE_SQUARE - 1);
+  assert.ok(box.inset >= (512 * (1 - MASKABLE_SAFE_SQUARE)) / 2 - 1);
+  const paddedMask = contentBox(512, { padding: 30, maskable: true });
+  assert.equal(paddedMask.inset, 512 * 0.3);
   const padded = contentBox(180, { padding: 10, maskable: false });
   assert.equal(padded.inset, 18);
   assert.equal(bundleZipName('Heart Icon'), 'getemojicon-heart-icon-app-icons.zip');
@@ -152,7 +158,7 @@ test('favicon bundle ZIP contains ICO, PNG sizes, manifest, snippet, and README'
 
   const readme = Buffer.from(entries.get('README.txt').data).toString('utf8');
   assert.match(readme, /apple-touch-icon\.png/);
-  assert.match(readme, /maskable safe zone/);
+  assert.match(readme, /maskable safe circle/);
   assert.match(readme, /head-snippet\.html/);
 });
 
@@ -202,4 +208,24 @@ test('favicon bundle uses Brand Kit white background when that mode is selected'
   const apple = seen.find((frame) => frame.size === 180);
   assert.equal(favicon.background, '#000000');
   assert.equal(apple.background, '#000000');
+});
+
+test('favicon bundle adds a viewBox to SVGs that only declare width and height', async () => {
+  const noViewBox = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#4f46e5"/></svg>';
+  assert.equal(/viewBox=/i.test(noViewBox), false);
+  assert.match(ensureViewBox(noViewBox), /viewBox="0 0 100 100"/);
+  assert.match(sanitizeSvg(noViewBox), /viewBox="0 0 100 100"/);
+  const seen = [];
+  await buildFaviconBundle(noViewBox, {
+    name: 'Square',
+    backgroundMode: 'white',
+    rasterize: async (svg, size, frame) => {
+      seen.push({ svg, size, frame });
+      assert.match(svg, /viewBox="0 0 100 100"/);
+      return encodePng(size, size);
+    },
+  });
+  assert.ok(seen.length >= 6);
+  const missing = ensureViewBox('<svg xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="8"/></svg>');
+  assert.match(missing, /viewBox="0 0 24 24"/);
 });

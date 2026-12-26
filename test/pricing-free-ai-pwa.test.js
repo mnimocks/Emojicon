@@ -473,10 +473,11 @@ test('browser-tab favicons match the 4-icon PWA logo', () => {
   ]);
 
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(sw, /getemojicon-static-v3/);
+  assert.match(sw, /getemojicon-static-v4/);
   assert.match(sw, /\/favicon\.ico/);
   assert.match(sw, /\/favicon-16x16\.png/);
   assert.match(sw, /\/favicon-32x32\.png/);
+  assert.match(sw, /\/favicon-bundle\.js/);
 });
 
 test('the service worker skips API, non-GET, and cross-origin requests', () => {
