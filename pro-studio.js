@@ -134,6 +134,14 @@
     packOptimize: true,
     packPng: true,
     packSource: 'favorites',
+    emojiPrefix: '',
+    emojiPadding: 10,
+    emojiWebp: false,
+    emojiSvg: true,
+    packEmojiPrefix: '',
+    packEmojiPadding: 10,
+    packEmojiWebp: false,
+    packEmojiSvg: true,
     host: null,
   };
 
@@ -290,6 +298,77 @@
     }
   }
 
+  function paintEmojiControls() {
+    const prefix = el('studio-emoji-prefix');
+    const pad = el('studio-emoji-padding');
+    const webp = el('studio-emoji-webp');
+    const svg = el('studio-emoji-svg');
+    const packPrefix = el('studio-pack-emoji-prefix');
+    const packPad = el('studio-pack-emoji-padding');
+    const packWebp = el('studio-pack-emoji-webp');
+    const packSvg = el('studio-pack-emoji-svg');
+    if (prefix) prefix.value = state.emojiPrefix;
+    if (pad) pad.value = String(state.emojiPadding);
+    if (webp) webp.checked = !!state.emojiWebp;
+    if (svg) svg.checked = state.emojiSvg !== false;
+    if (packPrefix) packPrefix.value = state.packEmojiPrefix;
+    if (packPad) packPad.value = String(state.packEmojiPadding);
+    if (packWebp) packWebp.checked = !!state.packEmojiWebp;
+    if (packSvg) packSvg.checked = state.packEmojiSvg !== false;
+  }
+
+  function readEmojiOptions(kind) {
+    const pack = kind === 'pack';
+    const prefix = el(pack ? 'studio-pack-emoji-prefix' : 'studio-emoji-prefix');
+    const pad = el(pack ? 'studio-pack-emoji-padding' : 'studio-emoji-padding');
+    const webp = el(pack ? 'studio-pack-emoji-webp' : 'studio-emoji-webp');
+    const svg = el(pack ? 'studio-pack-emoji-svg' : 'studio-emoji-svg');
+    if (pack) {
+      if (prefix) state.packEmojiPrefix = prefix.value;
+      if (pad) state.packEmojiPadding = pad.value === '' ? 10 : Number(pad.value);
+      if (webp) state.packEmojiWebp = webp.checked;
+      if (svg) state.packEmojiSvg = svg.checked;
+      return {
+        prefix: state.packEmojiPrefix,
+        padding: state.packEmojiPadding,
+        webp: state.packEmojiWebp,
+        svg: state.packEmojiSvg,
+        packName: state.packEmojiPrefix || 'pack',
+        name: currentName(),
+      };
+    }
+    if (prefix) state.emojiPrefix = prefix.value;
+    if (pad) state.emojiPadding = pad.value === '' ? 10 : Number(pad.value);
+    if (webp) state.emojiWebp = webp.checked;
+    if (svg) state.emojiSvg = svg.checked;
+    return {
+      prefix: state.emojiPrefix,
+      padding: state.emojiPadding,
+      webp: state.emojiWebp,
+      svg: state.emojiSvg,
+      packName: state.emojiPrefix || currentName(),
+      name: currentName(),
+    };
+  }
+
+  function paintEmojiStatus(kind, pack) {
+    const node = el(kind === 'pack' ? 'studio-pack-emoji-status' : 'studio-emoji-status');
+    if (!node) return;
+    if (!pack) {
+      node.textContent = 'Slack 128 KB · Discord 256 KB · Notion 280×280';
+      node.className = 'text-xs text-zinc-400';
+      return;
+    }
+    if (pack.warnings && pack.warnings.length) {
+      node.textContent = pack.warnings.join(' · ');
+      node.className = 'text-xs text-amber-400';
+      return;
+    }
+    const count = pack.manifest && pack.manifest.items ? pack.manifest.items.length : 0;
+    node.textContent = count + ' icon' + (count === 1 ? '' : 's') + ' ready · every Slack/Discord file is within the size limit';
+    node.className = 'text-xs text-emerald-400';
+  }
+
   function readBundleOptions() {
     const kit = brandKit();
     const bg = el('studio-bundle-background');
@@ -332,7 +411,9 @@
     if (tab === 'export') {
       paintExportSnippets();
       paintBundleControls();
+      paintEmojiControls();
     }
+    if (tab === 'pack') paintEmojiControls();
     if (tab === 'contrast' || tab === 'export') paintPreview();
   }
 
@@ -412,6 +493,46 @@
       toast('Favicon ICO downloaded');
     } catch (err) {
       toast('ICO export failed: ' + err.message, 'error');
+    }
+  }
+
+  async function downloadEmojiPack(platform) {
+    const EmojiPack = root.EmojiPack;
+    if (!EmojiPack) {
+      toast('Emoji pack helper failed to load', 'error');
+      return;
+    }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      toast('Building emoji pack…', 'info');
+      const pack = await EmojiPack.buildSingleEmojiPack(svg, Object.assign(readEmojiOptions('single'), { platform: platform || 'all' }));
+      saveBytes(pack.zip, pack.filename, 'application/zip');
+      paintEmojiStatus('single', pack);
+      if (pack.warnings && pack.warnings.length) toast(pack.warnings[0], 'error');
+      else toast('Emoji pack downloaded');
+    } catch (err) {
+      toast('Emoji pack failed: ' + err.message, 'error');
+    }
+  }
+
+  async function downloadPackEmojiPack(platform) {
+    const EmojiPack = root.EmojiPack;
+    if (!EmojiPack) {
+      toast('Emoji pack helper failed to load', 'error');
+      return;
+    }
+    try {
+      const items = await packItems();
+      if (!items.length) { toast('Nothing to pack yet', 'info'); return; }
+      toast('Building emoji pack…', 'info');
+      const pack = await EmojiPack.buildEmojiPack(items, Object.assign(readEmojiOptions('pack'), { platform: platform || 'all' }));
+      saveBytes(pack.zip, pack.filename, 'application/zip');
+      paintEmojiStatus('pack', pack);
+      if (pack.warnings && pack.warnings.length) toast(pack.warnings[0], 'error');
+      else toast('Emoji pack downloaded');
+    } catch (err) {
+      toast('Emoji pack failed: ' + err.message, 'error');
     }
   }
 
@@ -551,6 +672,22 @@
     if (packPng) packPng.addEventListener('change', () => { state.packPng = packPng.checked; });
     const packSource = el('studio-pack-source');
     if (packSource) packSource.addEventListener('change', () => { state.packSource = packSource.value; });
+    const emojiPrefix = el('studio-emoji-prefix');
+    if (emojiPrefix) emojiPrefix.addEventListener('input', () => { state.emojiPrefix = emojiPrefix.value; });
+    const emojiPad = el('studio-emoji-padding');
+    if (emojiPad) emojiPad.addEventListener('change', () => { state.emojiPadding = emojiPad.value === '' ? 10 : Number(emojiPad.value); });
+    const emojiWebp = el('studio-emoji-webp');
+    if (emojiWebp) emojiWebp.addEventListener('change', () => { state.emojiWebp = emojiWebp.checked; });
+    const emojiSvg = el('studio-emoji-svg');
+    if (emojiSvg) emojiSvg.addEventListener('change', () => { state.emojiSvg = emojiSvg.checked; });
+    const packEmojiPrefix = el('studio-pack-emoji-prefix');
+    if (packEmojiPrefix) packEmojiPrefix.addEventListener('input', () => { state.packEmojiPrefix = packEmojiPrefix.value; });
+    const packEmojiPad = el('studio-pack-emoji-padding');
+    if (packEmojiPad) packEmojiPad.addEventListener('change', () => { state.packEmojiPadding = packEmojiPad.value === '' ? 10 : Number(packEmojiPad.value); });
+    const packEmojiWebp = el('studio-pack-emoji-webp');
+    if (packEmojiWebp) packEmojiWebp.addEventListener('change', () => { state.packEmojiWebp = packEmojiWebp.checked; });
+    const packEmojiSvg = el('studio-pack-emoji-svg');
+    if (packEmojiSvg) packEmojiSvg.addEventListener('change', () => { state.packEmojiSvg = packEmojiSvg.checked; });
   }
 
   function open(item, options) {
@@ -586,6 +723,7 @@
     paintOptimize();
     paintExportSnippets();
     paintBundleControls();
+    paintEmojiControls();
     const nameField = el('studio-bundle-name');
     if (nameField) nameField.value = state.bundleName || currentName();
     const exportColor = el('studio-export-current-color');
@@ -621,6 +759,8 @@
     downloadPngs,
     downloadIco,
     downloadAppIconBundle,
+    downloadEmojiPack,
+    downloadPackEmojiPack,
     buildSprite,
     copySprite,
     downloadBrandedZip,
