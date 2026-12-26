@@ -348,7 +348,7 @@
                 <h3 class="text-xl font-semibold">Pro Export Studio</h3>
                 <span class="tier-badge tier-pro">Pro</span>
             </div>
-            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, TSX, Vue, Svelte, CSS, PNG, ICO, an app icon bundle, a Slack / Discord / Notion emoji pack, or an animated micro-icon. Pack favorites or saved items as a sprite or ZIP.</p>
+            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, TSX, Vue, Svelte, CSS, PNG, ICO, an app icon bundle, a Slack / Discord / Notion emoji pack, an animated micro-icon, or Thin / Regular / Bold / Duotone variants. Pack favorites or saved items as a sprite or ZIP.</p>
             <div class="flex flex-wrap gap-2 mb-4">
                 <button type="button" id="studio-tab-btn-export" onclick="ProStudio.showTab('export')">Export</button>
                 <button type="button" id="studio-tab-btn-optimize" onclick="ProStudio.showTab('optimize')">Optimizer</button>
@@ -487,6 +487,64 @@
                     <p id="studio-anim-status" class="text-xs text-zinc-400 mb-2">Pulse, spin, bounce, and draw-in respect prefers-reduced-motion.</p>
                     <label class="text-xs text-zinc-500">Standalone CSS</label>
                     <textarea id="studio-anim-css" readonly class="modal-input font-mono text-xs" rows="4"></textarea>
+                </div>
+                <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
+                    <p class="text-sm font-medium text-zinc-200 mb-2">Style variants</p>
+                    <p class="text-xs text-zinc-500 mb-3">Generate Thin, Regular, Bold, and Duotone SVGs from this icon. Stroke weights scale with the viewBox (about 1.25 / 2 / 2.75 on 24×24). Fill-only icons are converted to a matching stroke outline so the files never come out empty. Duotone uses a translucent accent tint on closed shapes.</p>
+                    <div class="flex flex-wrap gap-3 mb-3">
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Preview
+                            <select id="studio-variant-tone" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200">
+                                <option value="light">Light cards</option>
+                                <option value="neutral">Neutral cards</option>
+                                <option value="dark">Dark cards</option>
+                            </select>
+                        </label>
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Duotone accent
+                            <input id="studio-variant-accent" type="color" value="#6366f1" class="w-10 h-8 bg-transparent border-0">
+                        </label>
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Accent opacity
+                            <input id="studio-variant-opacity" type="range" min="20" max="35" step="1" value="28" class="w-28">
+                            <span id="studio-variant-opacity-label" class="text-zinc-300">28%</span>
+                        </label>
+                    </div>
+                    <div id="studio-variant-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                        <div class="rounded-2xl border border-zinc-800 p-3" data-variant-card="thin">
+                            <p class="text-xs font-medium text-zinc-300 mb-2">Thin</p>
+                            <div id="studio-variant-preview-thin" class="h-24 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center mb-2"></div>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="ProStudio.copyVariantSvg('thin')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy SVG</button>
+                                <button type="button" onclick="ProStudio.downloadVariantSvg('thin')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .svg</button>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border border-zinc-800 p-3" data-variant-card="regular">
+                            <p class="text-xs font-medium text-zinc-300 mb-2">Regular</p>
+                            <div id="studio-variant-preview-regular" class="h-24 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center mb-2"></div>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="ProStudio.copyVariantSvg('regular')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy SVG</button>
+                                <button type="button" onclick="ProStudio.downloadVariantSvg('regular')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .svg</button>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border border-zinc-800 p-3" data-variant-card="bold">
+                            <p class="text-xs font-medium text-zinc-300 mb-2">Bold</p>
+                            <div id="studio-variant-preview-bold" class="h-24 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center mb-2"></div>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="ProStudio.copyVariantSvg('bold')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy SVG</button>
+                                <button type="button" onclick="ProStudio.downloadVariantSvg('bold')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .svg</button>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border border-zinc-800 p-3" data-variant-card="duotone">
+                            <p class="text-xs font-medium text-zinc-300 mb-2">Duotone</p>
+                            <div id="studio-variant-preview-duotone" class="h-24 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center mb-2"></div>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="ProStudio.copyVariantSvg('duotone')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy SVG</button>
+                                <button type="button" onclick="ProStudio.downloadVariantSvg('duotone')" class="px-2 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .svg</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button type="button" onclick="ProStudio.downloadVariantZip()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Download All Variants ZIP</button>
+                    </div>
+                    <p id="studio-variant-status" class="text-xs text-zinc-400">Thin, Regular, Bold, and Duotone stay in the browser after the source SVG is sanitized.</p>
                 </div>
                 <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -926,6 +984,7 @@
     <script src="/favicon-bundle.js"></script>
     <script src="/emoji-pack.js"></script>
     <script src="/animated-micro-icons.js"></script>
+    <script src="/variant-generator.js"></script>
     <script src="/sprite-pack.js"></script>
     <script src="/pro-studio.js"></script>
     <script src="/icon-pack-ui.js"></script>
