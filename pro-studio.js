@@ -303,6 +303,48 @@
       const hex = FaviconBundle.brandBackgroundHex(kit);
       if (hex && mask && mask.dataset.touched !== '1') mask.value = hex;
     }
+    paintStyleLockBadges();
+    paintBrandSwatches();
+  }
+
+  function paintStyleLockBadges() {
+    if (typeof document === 'undefined') return;
+    const kit = brandKit();
+    const on = !!(kit && kit.styleLock);
+    document.querySelectorAll('[data-style-lock-badge]').forEach((badge) => {
+      badge.classList.toggle('hidden', !on);
+    });
+  }
+
+  function paintBrandSwatches() {
+    if (typeof document === 'undefined') return;
+    const row = el('studio-variant-brand-swatches');
+    if (!row) return;
+    const kit = brandKit();
+    const BrandKit = root.BrandKit;
+    const colors = BrandKit && kit ? BrandKit.palette(kit) : [];
+    row.innerHTML = '';
+    colors.forEach((hex) => {
+      const parsed = parseHex(hex);
+      if (!parsed) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'w-7 h-7 rounded-full border border-zinc-600';
+      button.style.background = parsed.hex;
+      button.setAttribute('aria-label', 'Brand swatch ' + parsed.hex);
+      button.onclick = () => {
+        const accent = el('studio-variant-accent');
+        if (accent) {
+          accent.value = parsed.hex;
+          accent.dataset.touched = '1';
+        }
+        state.variantAccentTouched = true;
+        state.variantAccent = parsed.hex;
+        paintVariantPreview();
+      };
+      row.appendChild(button);
+    });
+    row.classList.toggle('hidden', !colors.length);
   }
 
   function animApi() {
@@ -475,6 +517,7 @@
         accentColor: state.variantAccentTouched ? state.variantAccent : null,
         brandKit: kit,
         brandColor: kit && kit.color,
+        preferBrandAccent: !!(kit && kit.styleLock),
       })
       : (state.variantAccent || '#6366f1');
     if (!state.variantAccentTouched) state.variantAccent = accentColor;
@@ -524,7 +567,8 @@
       ids.forEach((id) => {
         const well = el('studio-variant-preview-' + id);
         if (!well) return;
-        well.innerHTML = previewSvgForTone(pack.variants[id].svg, state.variantTone);
+        const preview = previewSvgForTone(pack.variants[id].svg, state.variantTone);
+        well.innerHTML = Variants.scopePreviewIds ? Variants.scopePreviewIds(preview, 'vg-' + id) : preview;
         const node = well.querySelector('svg');
         if (node) {
           node.setAttribute('width', '64');
@@ -1025,7 +1069,13 @@
     if (options && options.packSource) state.packSource = options.packSource;
     state.bundleName = currentName();
     const kit = brandKit();
-    if (kit && (kit.background === 'white' || kit.background === 'black')) {
+    if (kit && kit.styleLock) {
+      state.bundleBackground = 'brand-kit';
+      if (root.FaviconBundle) {
+        const hex = root.FaviconBundle.brandBackgroundHex(kit);
+        if (hex) state.bundleMaskable = hex;
+      }
+    } else if (kit && (kit.background === 'white' || kit.background === 'black')) {
       state.bundleBackground = 'brand-kit';
       if (root.FaviconBundle) {
         const hex = root.FaviconBundle.brandBackgroundHex(kit);
@@ -1035,9 +1085,10 @@
       state.bundleBackground = 'transparent';
     }
     if (!state.variantAccentTouched) {
-      const kitColor = kit && kit.color;
-      state.variantAccent = (root.VariantGenerator && root.VariantGenerator.parseHex(kitColor))
-        || kitColor
+      const BrandKit = root.BrandKit;
+      const kitAccent = kit && kit.styleLock && BrandKit ? BrandKit.accentColor(kit) : (kit && kit.color);
+      state.variantAccent = (root.VariantGenerator && root.VariantGenerator.parseHex(kitAccent))
+        || kitAccent
         || state.variantAccent
         || '#6366f1';
     }
@@ -1052,6 +1103,8 @@
     paintEmojiControls();
     paintAnimPreview();
     paintVariantPreview();
+    paintStyleLockBadges();
+    paintBrandSwatches();
     const nameField = el('studio-bundle-name');
     if (nameField) nameField.value = state.bundleName || currentName();
     const exportColor = el('studio-export-current-color');
@@ -1095,6 +1148,8 @@
     downloadAnimatedSvg,
     copyAnimatedCss,
     paintVariantPreview,
+    paintStyleLockBadges,
+    paintBrandSwatches,
     copyVariantSvg,
     downloadVariantSvg,
     downloadVariantZip,

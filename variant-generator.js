@@ -155,10 +155,56 @@
 
   function resolveAccent(options) {
     const opts = options || {};
+    const kit = opts.brandKit || {};
+    const swatch = Array.isArray(kit.swatches) ? parseHex(kit.swatches[0]) : null;
+    const preferAccent = opts.preferBrandAccent === true || kit.styleLock === true;
     return parseHex(opts.accentColor)
+      || (preferAccent ? swatch : null)
       || parseHex(opts.brandColor)
-      || parseHex(opts.brandKit && opts.brandKit.color)
+      || parseHex(kit.color)
+      || swatch
       || DEFAULT_ACCENT;
+  }
+
+  function sanitizeIdPrefix(prefix) {
+    const raw = String(prefix || 'p').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+    return raw || 'p';
+  }
+
+  function escapeRegExp(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function collectSvgIds(svg) {
+    const ids = [];
+    const seen = new Set();
+    const re = /\sid\s*=\s*("([^"]*)"|'([^']*)')/gi;
+    let match;
+    while ((match = re.exec(String(svg || '')))) {
+      const id = String(match[2] != null ? match[2] : match[3] || '').trim();
+      if (!id || seen.has(id)) continue;
+      if (!/^[A-Za-z_][\w:.-]*$/.test(id)) continue;
+      seen.add(id);
+      ids.push(id);
+    }
+    return ids;
+  }
+
+  function scopePreviewIds(svg, prefix) {
+    const text = String(svg || '');
+    const safe = sanitizeIdPrefix(prefix);
+    const ids = collectSvgIds(text).sort((a, b) => b.length - a.length);
+    if (!ids.length) return text;
+    let out = text;
+    ids.forEach((id) => {
+      if (id.indexOf(safe + '-') === 0) return;
+      const next = safe + '-' + id;
+      const escaped = escapeRegExp(id);
+      out = out.replace(new RegExp('\\sid\\s*=\\s*(["\'])' + escaped + '\\1', 'gi'), ' id="' + next + '"');
+      out = out.replace(new RegExp('url\\(\\s*(["\']?)#' + escaped + '\\1\\s*\\)', 'gi'), 'url(#' + next + ')');
+      out = out.replace(new RegExp('\\s(href|xlink:href)\\s*=\\s*(["\'])#' + escaped + '\\2', 'gi'), ' $1="#' + next + '"');
+    });
+    return out;
   }
 
   function escapeAttr(value) {
@@ -297,6 +343,55 @@
     return raw;
   }
 
+  function isClipOrMask(tag) {
+    return tag === 'clippath' || tag === 'mask';
+  }
+
+  function hasClipOrMaskRef(node) {
+    const clip = paintValue(node, 'clip-path');
+    const mask = paintValue(node, 'mask');
+    const clipOn = clip != null && String(clip).trim() !== '' && !/^none$/i.test(String(clip).trim());
+    const maskOn = mask != null && String(mask).trim() !== '' && !/^none$/i.test(String(mask).trim());
+    return clipOn || maskOn;
+  }
+
+  function preserveClipMaskPaint(svgNode) {
+    function walk(node, parentFill, parentStroke, inside) {
+      if (!node || node.type !== 'element') return;
+      const tag = String(node.name || '').toLowerCase();
+      const nowInside = inside || isClipOrMask(tag);
+      const fill = inheritedPaint(node, 'fill', parentFill, parentFill);
+      const stroke = inheritedPaint(node, 'stroke', parentStroke, parentStroke);
+      if (nowInside && (SHAPE_TAGS.has(tag) || tag === 'g' || tag === 'use')) {
+        if (paintValue(node, 'fill') == null && fill != null) setAttr(node, 'fill', fill);
+        if (paintValue(node, 'stroke') == null && stroke != null && stroke !== 'none') setAttr(node, 'stroke', stroke);
+      }
+      for (const child of node.children || []) walk(child, fill, stroke, nowInside);
+    }
+    const rootFill = inheritedPaint(svgNode, 'fill', null, '#000000');
+    const rootStroke = inheritedPaint(svgNode, 'stroke', null, 'none');
+    walk(svgNode, rootFill, rootStroke, false);
+  }
+
+  function preserveClippedShapePaint(svgNode) {
+    function walk(node, parentFill, parentStroke, clipped) {
+      if (!node || node.type !== 'element') return;
+      const tag = String(node.name || '').toLowerCase();
+      if (isClipOrMask(tag)) return;
+      const nowClipped = clipped || hasClipOrMaskRef(node);
+      const fill = inheritedPaint(node, 'fill', parentFill, parentFill);
+      const stroke = inheritedPaint(node, 'stroke', parentStroke, parentStroke);
+      if (nowClipped && (SHAPE_TAGS.has(tag) || tag === 'g' || tag === 'use')) {
+        if (paintValue(node, 'fill') == null && fill != null) setAttr(node, 'fill', fill);
+        if (paintValue(node, 'stroke') == null && stroke != null && stroke !== 'none') setAttr(node, 'stroke', stroke);
+      }
+      for (const child of node.children || []) walk(child, fill, stroke, nowClipped);
+    }
+    const rootFill = inheritedPaint(svgNode, 'fill', null, '#000000');
+    const rootStroke = inheritedPaint(svgNode, 'stroke', null, 'none');
+    walk(svgNode, rootFill, rootStroke, hasClipOrMaskRef(svgNode));
+  }
+
   function classifyTree(svgNode) {
     const stats = {
       shapes: 0,
@@ -308,6 +403,7 @@
     function walk(node, parentFill, parentStroke) {
       if (!node || node.type !== 'element') return;
       const tag = String(node.name || '').toLowerCase();
+      if (isClipOrMask(tag)) return;
       const fill = inheritedPaint(node, 'fill', parentFill, tag === 'svg' ? '#000000' : parentFill);
       const stroke = inheritedPaint(node, 'stroke', parentStroke, tag === 'svg' ? 'none' : parentStroke);
       if (SHAPE_TAGS.has(tag)) {
@@ -360,6 +456,8 @@
   }
 
   function applyWeight(svgNode, variant, info, size) {
+    preserveClipMaskPaint(svgNode);
+    preserveClippedShapePaint(svgNode);
     const width = strokeWidthFor(variant, size);
     const fillOnly = info.fillOnly;
     if (paintIsVisible(inheritedPaint(svgNode, 'stroke', null, 'none')) || attrValue(svgNode, 'stroke-width') != null || fillOnly) {
@@ -374,15 +472,19 @@
       ensureStrokeCaps(svgNode);
     }
 
-    function walk(node, parentFill, parentStroke) {
+    function walk(node, parentFill, parentStroke, clipped) {
       if (!node || node.type !== 'element') return;
       const tag = String(node.name || '').toLowerCase();
+      if (isClipOrMask(tag)) return;
+      const nowClipped = clipped || hasClipOrMaskRef(node);
       const fill = inheritedPaint(node, 'fill', parentFill, parentFill);
       const stroke = inheritedPaint(node, 'stroke', parentStroke, parentStroke);
       if (SHAPE_TAGS.has(tag)) {
         const stroked = tag === 'line' || paintIsVisible(stroke);
         const filled = tag !== 'line' && paintIsVisible(fill);
-        if (fillOnly && filled) {
+        if (fillOnly && filled && nowClipped) {
+          if (paintValue(node, 'fill') == null && fill != null) setAttr(node, 'fill', fill);
+        } else if (fillOnly && filled) {
           const color = firstPaintColor(paintValue(node, 'fill') || fill, info.primary);
           setAttr(node, 'fill', 'none');
           if (styleProp(attrValue(node, 'style'), 'fill') != null) setStyleProp(node, 'fill', 'none');
@@ -398,16 +500,17 @@
       } else if (tag === 'g' && (attrValue(node, 'stroke-width') != null || paintIsVisible(paintValue(node, 'stroke')))) {
         applyStrokeWidth(node, width);
       }
-      for (const child of node.children || []) walk(child, fill, stroke);
+      for (const child of node.children || []) walk(child, fill, stroke, nowClipped);
     }
 
     const rootFill = inheritedPaint(svgNode, 'fill', null, '#000000');
     const rootStroke = inheritedPaint(svgNode, 'stroke', null, fillOnly ? firstPaintColor(info.primary, DEFAULT_PRIMARY) : 'none');
-    for (const child of svgNode.children || []) walk(child, rootFill, rootStroke);
+    for (const child of svgNode.children || []) walk(child, rootFill, rootStroke, hasClipOrMaskRef(svgNode));
     return width;
   }
 
   function applyDuotone(svgNode, info, size, accent, opacity) {
+    preserveClipMaskPaint(svgNode);
     const primary = firstPaintColor(info.primary, DEFAULT_PRIMARY);
     const width = strokeWidthFor('regular', size);
     applyStrokeWidth(svgNode, width);
@@ -419,6 +522,7 @@
     function walk(node, parentFill, parentStroke) {
       if (!node || node.type !== 'element') return;
       const tag = String(node.name || '').toLowerCase();
+      if (isClipOrMask(tag)) return;
       const fill = inheritedPaint(node, 'fill', parentFill, parentFill);
       const stroke = inheritedPaint(node, 'stroke', parentStroke, parentStroke);
       if (SHAPE_TAGS.has(tag)) {
@@ -620,5 +724,7 @@
     buildReadme,
     buildVariantZip,
     normalizeOptions,
+    scopePreviewIds,
+    collectSvgIds,
   };
 });

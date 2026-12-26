@@ -211,6 +211,7 @@ test('Pro Export Studio is gated and free copy/download stays open', () => {
   assert.match(home, /<script src="\/favicon-bundle\.js"><\/script>/);
   assert.match(home, /<script src="\/emoji-pack\.js"><\/script>/);
   assert.match(home, /<script src="\/animated-micro-icons\.js"><\/script>/);
+  assert.match(home, /<script src="\/brand-kit\.js"><\/script>/);
   assert.match(home, /<script src="\/variant-generator\.js"><\/script>/);
   assert.match(home, /<script src="\/sprite-pack\.js"><\/script>/);
   assert.match(home, /<script src="\/pro-studio\.js"><\/script>/);
