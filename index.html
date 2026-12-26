@@ -348,7 +348,7 @@
                 <h3 class="text-xl font-semibold">Pro Export Studio</h3>
                 <span class="tier-badge tier-pro">Pro</span>
             </div>
-            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, TSX, Vue, Svelte, CSS, PNG, ICO, or an app icon bundle. Pack favorites or saved items as a sprite or ZIP.</p>
+            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, TSX, Vue, Svelte, CSS, PNG, ICO, an app icon bundle, or a Slack / Discord / Notion emoji pack. Pack favorites or saved items as a sprite or ZIP.</p>
             <div class="flex flex-wrap gap-2 mb-4">
                 <button type="button" id="studio-tab-btn-export" onclick="ProStudio.showTab('export')">Export</button>
                 <button type="button" id="studio-tab-btn-optimize" onclick="ProStudio.showTab('optimize')">Optimizer</button>
@@ -422,6 +422,27 @@
                         </label>
                     </div>
                     <button type="button" onclick="ProStudio.downloadAppIconBundle()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Download App Icon Bundle</button>
+                </div>
+                <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
+                    <p class="text-sm font-medium text-zinc-200 mb-2">Slack / Discord / Notion emoji pack</p>
+                    <p class="text-xs text-zinc-500 mb-3">Export this icon as Slack and Discord 128×128 emoji (128 KB / 256 KB limits) or a Notion 280×280 page icon. Files stay transparent, with optional padding and a name prefix such as <code>acme</code> → <code>:acme-rocket:</code>.</p>
+                    <div class="flex flex-wrap gap-3 mb-3">
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Prefix
+                            <input id="studio-emoji-prefix" placeholder="acme" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200 w-28">
+                        </label>
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Padding %
+                            <input id="studio-emoji-padding" type="number" min="0" max="40" value="10" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200 w-16">
+                        </label>
+                        <label class="text-xs text-zinc-300 flex items-center gap-2"><input id="studio-emoji-webp" type="checkbox"> Include WebP</label>
+                        <label class="text-xs text-zinc-300 flex items-center gap-2"><input id="studio-emoji-svg" type="checkbox" checked> Notion SVG</label>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button type="button" onclick="ProStudio.downloadEmojiPack('slack')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Slack ZIP</button>
+                        <button type="button" onclick="ProStudio.downloadEmojiPack('discord')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Discord ZIP</button>
+                        <button type="button" onclick="ProStudio.downloadEmojiPack('notion')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Notion ZIP</button>
+                        <button type="button" onclick="ProStudio.downloadEmojiPack('all')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">All platforms ZIP</button>
+                    </div>
+                    <p id="studio-emoji-status" class="text-xs text-zinc-400">Slack 128 KB · Discord 256 KB · Notion 280×280</p>
                 </div>
                 <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -515,7 +536,7 @@
             </div>
 
             <div id="studio-tab-pack" class="hidden">
-                <p class="text-sm text-zinc-400 mb-3">Turn favorites or your saved library into a sprite sheet, a branded ZIP, or a Figma-ready folder of 24px and 48px SVGs.</p>
+                <p class="text-sm text-zinc-400 mb-3">Turn favorites or your saved library into a sprite sheet, a branded ZIP, a Figma-ready folder of 24px and 48px SVGs, or a Slack / Discord / Notion emoji pack.</p>
                 <label class="text-xs text-zinc-500" for="studio-pack-source">Source</label>
                 <select id="studio-pack-source" class="modal-input">
                     <option value="favorites">Favorites</option>
@@ -534,6 +555,27 @@
                     <button type="button" onclick="ProStudio.downloadBrandedZip()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download branded ZIP</button>
                     <button type="button" onclick="ProStudio.downloadFigmaZip()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download Figma ZIP</button>
                     <button type="button" onclick="ProStudio.downloadTextFavorites()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Favorites text file</button>
+                </div>
+                <div class="border border-zinc-800 rounded-2xl p-4 mb-3">
+                    <p class="text-sm font-medium text-zinc-200 mb-2">Emoji pack mode</p>
+                    <p class="text-xs text-zinc-500 mb-3">Build a multi-icon Slack, Discord, or Notion pack from the source above. Each Slack file is checked against 128 KB and each Discord file against 256 KB.</p>
+                    <div class="flex flex-wrap gap-3 mb-3">
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Prefix
+                            <input id="studio-pack-emoji-prefix" placeholder="acme" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200 w-28">
+                        </label>
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Padding %
+                            <input id="studio-pack-emoji-padding" type="number" min="0" max="40" value="10" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200 w-16">
+                        </label>
+                        <label class="text-xs text-zinc-300 flex items-center gap-2"><input id="studio-pack-emoji-webp" type="checkbox"> Include WebP</label>
+                        <label class="text-xs text-zinc-300 flex items-center gap-2"><input id="studio-pack-emoji-svg" type="checkbox" checked> Notion SVG</label>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button type="button" onclick="ProStudio.downloadPackEmojiPack('slack')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Slack emoji ZIP</button>
+                        <button type="button" onclick="ProStudio.downloadPackEmojiPack('discord')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Discord emoji ZIP</button>
+                        <button type="button" onclick="ProStudio.downloadPackEmojiPack('notion')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Notion icon ZIP</button>
+                        <button type="button" onclick="ProStudio.downloadPackEmojiPack('all')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">All platforms ZIP</button>
+                    </div>
+                    <p id="studio-pack-emoji-status" class="text-xs text-zinc-400">Optional prefix, transparent padding, and shortcodes such as :acme-rocket:</p>
                 </div>
                 <label class="text-xs text-zinc-500">Sprite sheet</label>
                 <textarea id="studio-sprite-output" readonly class="modal-input font-mono text-xs" rows="6"></textarea>
@@ -838,6 +880,7 @@
     <script src="/export-formats.js"></script>
     <script src="/zip-store.js"></script>
     <script src="/favicon-bundle.js"></script>
+    <script src="/emoji-pack.js"></script>
     <script src="/sprite-pack.js"></script>
     <script src="/pro-studio.js"></script>
     <script src="/icon-pack-ui.js"></script>
