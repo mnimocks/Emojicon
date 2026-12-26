@@ -160,7 +160,9 @@
       visualStyle: next.visualStyle,
       styleLock: next.styleLock,
     };
-    store.setItem(storageKey(userId), JSON.stringify(payload));
+    try {
+      store.setItem(storageKey(userId), JSON.stringify(payload));
+    } catch (_) { /* quota / private mode must not block the Brand Kit save */ }
     return payload;
   }
 

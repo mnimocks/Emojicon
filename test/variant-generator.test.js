@@ -180,10 +180,34 @@ test('clipPath and mask fills survive Thin/Regular/Bold conversion', () => {
   assert.equal(/<mask id="mask-a"><rect\b[^>]*fill="none"/.test(thin.svg), false);
   assert.match(thin.svg, /clip-path="url\(#clip-a\)"/);
   assert.match(bold.svg, /stroke-width="2.75"/);
-  assert.match(thin.svg, /<circle\b[^>]*r="10"[^>]*fill="none"/);
+  assert.match(thin.svg, /<circle\b[^>]*r="10"[^>]*fill="#18181b"/);
+  assert.equal(/<circle\b[^>]*r="10"[^>]*fill="none"/.test(thin.svg), false);
   const inherited = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#18181b"><defs><clipPath id="clip-b"><circle cx="12" cy="12" r="7"/></clipPath></defs><rect width="24" height="24" clip-path="url(#clip-b)"/></svg>';
   const kept = generateVariant(inherited, 'regular', { name: 'Inherited' });
   assert.match(kept.svg, /<clipPath id="clip-b"><circle\b[^>]*fill="#18181b"/);
+  assert.match(kept.svg, /<rect\b[^>]*fill="#18181b"[^>]*clip-path="url\(#clip-b\)"|<rect\b[^>]*clip-path="url\(#clip-b\)"[^>]*fill="#18181b"/);
+});
+
+test('clipped or masked fill rects keep their fill in Thin Regular and Bold', () => {
+  const clippedRect = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><clipPath id="c1"><circle cx="12" cy="12" r="6"/></clipPath></defs><rect width="24" height="24" fill="#333" clip-path="url(#c1)"/></svg>';
+  const thin = generateVariant(clippedRect, 'thin', { name: 'Clip rect' });
+  const regular = generateVariant(clippedRect, 'regular', { name: 'Clip rect' });
+  const bold = generateVariant(clippedRect, 'bold', { name: 'Clip rect' });
+  for (const built of [thin, regular, bold]) {
+    assert.match(built.svg, /<rect\b[^>]*fill="#333(?:333)?"/);
+    assert.equal(/<rect\b[^>]*fill="none"/.test(built.svg), false);
+    assert.match(built.svg, /clip-path="url\(#c1\)"/);
+    assert.match(built.svg, /<clipPath id="c1"><circle\b/);
+  }
+  const styled = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><clipPath id="c1"><circle cx="12" cy="12" r="6"/></clipPath></defs><rect width="24" height="24" fill="#333333" style="clip-path: url(#c1)"/></svg>';
+  const styledThin = generateVariant(styled, 'thin');
+  assert.match(styledThin.svg, /<rect\b[^>]*fill="#333333"/);
+  assert.match(styledThin.svg, /clip-path:\s*url\(#c1\)/);
+  const grouped = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><clipPath id="c1"><circle cx="12" cy="12" r="6"/></clipPath><mask id="m1"><rect width="24" height="24" fill="#ffffff"/></mask></defs><g clip-path="url(#c1)" mask="url(#m1)"><rect width="24" height="24" fill="#333333"/></g></svg>';
+  const groupedBold = generateVariant(grouped, 'bold');
+  assert.match(groupedBold.svg, /<g\b[^>]*clip-path="url\(#c1\)"/);
+  assert.match(groupedBold.svg, /<rect\b[^>]*fill="#333333"/);
+  assert.equal(/<g[\s\S]*<rect\b[^>]*fill="none"/.test(groupedBold.svg), false);
 });
 
 test('preview defs IDs are scoped per variant card so url(#id) never collide', () => {

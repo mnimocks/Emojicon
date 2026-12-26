@@ -347,6 +347,14 @@
     return tag === 'clippath' || tag === 'mask';
   }
 
+  function hasClipOrMaskRef(node) {
+    const clip = paintValue(node, 'clip-path');
+    const mask = paintValue(node, 'mask');
+    const clipOn = clip != null && String(clip).trim() !== '' && !/^none$/i.test(String(clip).trim());
+    const maskOn = mask != null && String(mask).trim() !== '' && !/^none$/i.test(String(mask).trim());
+    return clipOn || maskOn;
+  }
+
   function preserveClipMaskPaint(svgNode) {
     function walk(node, parentFill, parentStroke, inside) {
       if (!node || node.type !== 'element') return;
@@ -363,6 +371,25 @@
     const rootFill = inheritedPaint(svgNode, 'fill', null, '#000000');
     const rootStroke = inheritedPaint(svgNode, 'stroke', null, 'none');
     walk(svgNode, rootFill, rootStroke, false);
+  }
+
+  function preserveClippedShapePaint(svgNode) {
+    function walk(node, parentFill, parentStroke, clipped) {
+      if (!node || node.type !== 'element') return;
+      const tag = String(node.name || '').toLowerCase();
+      if (isClipOrMask(tag)) return;
+      const nowClipped = clipped || hasClipOrMaskRef(node);
+      const fill = inheritedPaint(node, 'fill', parentFill, parentFill);
+      const stroke = inheritedPaint(node, 'stroke', parentStroke, parentStroke);
+      if (nowClipped && (SHAPE_TAGS.has(tag) || tag === 'g' || tag === 'use')) {
+        if (paintValue(node, 'fill') == null && fill != null) setAttr(node, 'fill', fill);
+        if (paintValue(node, 'stroke') == null && stroke != null && stroke !== 'none') setAttr(node, 'stroke', stroke);
+      }
+      for (const child of node.children || []) walk(child, fill, stroke, nowClipped);
+    }
+    const rootFill = inheritedPaint(svgNode, 'fill', null, '#000000');
+    const rootStroke = inheritedPaint(svgNode, 'stroke', null, 'none');
+    walk(svgNode, rootFill, rootStroke, hasClipOrMaskRef(svgNode));
   }
 
   function classifyTree(svgNode) {
@@ -430,6 +457,7 @@
 
   function applyWeight(svgNode, variant, info, size) {
     preserveClipMaskPaint(svgNode);
+    preserveClippedShapePaint(svgNode);
     const width = strokeWidthFor(variant, size);
     const fillOnly = info.fillOnly;
     if (paintIsVisible(inheritedPaint(svgNode, 'stroke', null, 'none')) || attrValue(svgNode, 'stroke-width') != null || fillOnly) {
@@ -444,16 +472,19 @@
       ensureStrokeCaps(svgNode);
     }
 
-    function walk(node, parentFill, parentStroke) {
+    function walk(node, parentFill, parentStroke, clipped) {
       if (!node || node.type !== 'element') return;
       const tag = String(node.name || '').toLowerCase();
       if (isClipOrMask(tag)) return;
+      const nowClipped = clipped || hasClipOrMaskRef(node);
       const fill = inheritedPaint(node, 'fill', parentFill, parentFill);
       const stroke = inheritedPaint(node, 'stroke', parentStroke, parentStroke);
       if (SHAPE_TAGS.has(tag)) {
         const stroked = tag === 'line' || paintIsVisible(stroke);
         const filled = tag !== 'line' && paintIsVisible(fill);
-        if (fillOnly && filled) {
+        if (fillOnly && filled && nowClipped) {
+          if (paintValue(node, 'fill') == null && fill != null) setAttr(node, 'fill', fill);
+        } else if (fillOnly && filled) {
           const color = firstPaintColor(paintValue(node, 'fill') || fill, info.primary);
           setAttr(node, 'fill', 'none');
           if (styleProp(attrValue(node, 'style'), 'fill') != null) setStyleProp(node, 'fill', 'none');
@@ -469,12 +500,12 @@
       } else if (tag === 'g' && (attrValue(node, 'stroke-width') != null || paintIsVisible(paintValue(node, 'stroke')))) {
         applyStrokeWidth(node, width);
       }
-      for (const child of node.children || []) walk(child, fill, stroke);
+      for (const child of node.children || []) walk(child, fill, stroke, nowClipped);
     }
 
     const rootFill = inheritedPaint(svgNode, 'fill', null, '#000000');
     const rootStroke = inheritedPaint(svgNode, 'stroke', null, fillOnly ? firstPaintColor(info.primary, DEFAULT_PRIMARY) : 'none');
-    for (const child of svgNode.children || []) walk(child, rootFill, rootStroke);
+    for (const child of svgNode.children || []) walk(child, rootFill, rootStroke, hasClipOrMaskRef(svgNode));
     return width;
   }
 

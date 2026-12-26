@@ -68,6 +68,13 @@ test('extended Brand Kit persists in localStorage scoped per user', () => {
   assert.equal(loadedB.color, '#111111');
   const anon = BrandKit.readExtended('', storage);
   assert.equal(anon, null);
+  const throwing = {
+    getItem() { return null; },
+    setItem() { throw new Error('QuotaExceededError'); },
+  };
+  const survived = BrandKit.writeExtended(kit, 'user-a', throwing);
+  assert.equal(survived.color, '#4f46e5');
+  assert.equal(survived.styleLock, true);
 });
 
 test('Style Lock helper builds auto-apply defaults and generation guidance', () => {
@@ -113,6 +120,8 @@ test('Brand Kit UI is Pro gated and wired into studio defaults', () => {
   assert.match(home, /id="svg-studio-brand-swatches"/);
   assert.match(home, /id="studio-variant-brand-swatches"/);
   assert.match(home, /BrandKit\.appendGuidance\(prompt, brandKit, 400\)/);
+  assert.match(home, /function persistBrandKitLocal\(kit\) \{\s*if \(!window\.BrandKit\) return;\s*try \{\s*BrandKit\.writeExtended\(kit, brandUserId\(\)\);/);
+  assert.match(home, /event === 'SIGNED_OUT'[\s\S]*brandKit = null;\s*if \(typeof paintStyleLockBadges === 'function'\) paintStyleLockBadges\(\);/);
   assert.match(home, /function requirePro\(\)/);
   assert.match(home, /function requireStudio\(\)/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');

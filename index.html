@@ -2543,6 +2543,7 @@
                 paintFreeAiQuota();
                 savedIcons = [];
                 brandKit = null;
+                if (typeof paintStyleLockBadges === 'function') paintStyleLockBadges();
                 clearSignedInFavorites();
                 updateNavbarForUser(false);
             }
@@ -2813,7 +2814,9 @@
 
     function persistBrandKitLocal(kit) {
         if (!window.BrandKit) return;
-        BrandKit.writeExtended(kit, brandUserId());
+        try {
+            BrandKit.writeExtended(kit, brandUserId());
+        } catch (_) { /* quota / private mode must not block the Brand Kit save */ }
     }
 
     function disableStyleLock() {
@@ -3549,6 +3552,7 @@ if (error) {
         paintFreeAiQuota();
         savedIcons = [];
         brandKit = null;
+        if (typeof paintStyleLockBadges === 'function') paintStyleLockBadges();
         currentTeam = null;
         clearSignedInFavorites();
         updateNavbarForUser(false);
@@ -3702,6 +3706,7 @@ if (error) {
         paintFreeAiQuota();
         savedIcons = [];
         brandKit = null;
+        if (typeof paintStyleLockBadges === 'function') paintStyleLockBadges();
         currentTeam = null;
         clearSignedInFavorites();
         updateNavbarForUser(false);
