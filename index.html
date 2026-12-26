@@ -348,7 +348,7 @@
                 <h3 class="text-xl font-semibold">Pro Export Studio</h3>
                 <span class="tier-badge tier-pro">Pro</span>
             </div>
-            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, TSX, Vue, Svelte, CSS, PNG, ICO, an app icon bundle, or a Slack / Discord / Notion emoji pack. Pack favorites or saved items as a sprite or ZIP.</p>
+            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, TSX, Vue, Svelte, CSS, PNG, ICO, an app icon bundle, a Slack / Discord / Notion emoji pack, or an animated micro-icon. Pack favorites or saved items as a sprite or ZIP.</p>
             <div class="flex flex-wrap gap-2 mb-4">
                 <button type="button" id="studio-tab-btn-export" onclick="ProStudio.showTab('export')">Export</button>
                 <button type="button" id="studio-tab-btn-optimize" onclick="ProStudio.showTab('optimize')">Optimizer</button>
@@ -425,7 +425,7 @@
                 </div>
                 <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
                     <p class="text-sm font-medium text-zinc-200 mb-2">Slack / Discord / Notion emoji pack</p>
-                    <p class="text-xs text-zinc-500 mb-3">Export this icon as Slack and Discord 128×128 emoji (128 KB / 256 KB limits) or a Notion 280×280 page icon. Files stay transparent, with optional padding and a name prefix such as <code>acme</code> → <code>:acme-rocket:</code>.</p>
+                    <p class="text-xs text-zinc-500 mb-3">Export this icon as Slack and Discord 128×128 emoji (128 KB / 256 KB limits) or a Notion 280×280 page icon. Files stay transparent, with optional padding and a name prefix such as <code>acme</code> → Slack <code>:acme-rocket:</code> or Discord <code>:acme_rocket:</code>.</p>
                     <div class="flex flex-wrap gap-3 mb-3">
                         <label class="text-xs text-zinc-400 flex items-center gap-2">Prefix
                             <input id="studio-emoji-prefix" placeholder="acme" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200 w-28">
@@ -443,6 +443,50 @@
                         <button type="button" onclick="ProStudio.downloadEmojiPack('all')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">All platforms ZIP</button>
                     </div>
                     <p id="studio-emoji-status" class="text-xs text-zinc-400">Slack 128 KB · Discord 256 KB · Notion 280×280</p>
+                </div>
+                <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
+                    <p class="text-sm font-medium text-zinc-200 mb-2">Animated micro-icons</p>
+                    <p class="text-xs text-zinc-500 mb-3">Export a CSS-animated SVG for loaders, buttons, and empty states. The source is sanitized first, then a safe <code>@keyframes</code> style block is added. Copy or download the file — saving it back to the library would strip the animation. Inline the SVG in HTML so the animation can run.</p>
+                    <div class="flex flex-wrap gap-4 items-start mb-3">
+                        <div id="studio-anim-preview" class="w-28 h-28 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-center overflow-visible"></div>
+                        <div class="flex-1 min-w-[16rem] space-y-3">
+                            <div class="flex flex-wrap gap-3">
+                                <label class="text-xs text-zinc-400 flex items-center gap-2">Preset
+                                    <select id="studio-anim-preset" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200">
+                                        <option value="pulse">Pulse</option>
+                                        <option value="spin">Spin</option>
+                                        <option value="bounce">Bounce</option>
+                                        <option value="draw-in">Draw-in</option>
+                                    </select>
+                                </label>
+                                <label class="text-xs text-zinc-400 flex items-center gap-2">Loop
+                                    <select id="studio-anim-loop" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200">
+                                        <option value="infinite">Loop infinite</option>
+                                        <option value="once">Play once</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <span class="text-xs text-zinc-400">Speed</span>
+                                <button type="button" data-anim-speed="slow" onclick="ProStudio.setAnimSpeed('slow')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">Slow</button>
+                                <button type="button" data-anim-speed="normal" onclick="ProStudio.setAnimSpeed('normal')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500 text-white">Normal</button>
+                                <button type="button" data-anim-speed="fast" onclick="ProStudio.setAnimSpeed('fast')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">Fast</button>
+                                <label class="text-xs text-zinc-400 flex items-center gap-2">Duration
+                                    <input id="studio-anim-duration" type="range" min="0.2" max="4" step="0.1" value="1" class="w-28">
+                                    <span id="studio-anim-duration-label" class="text-zinc-300">1s</span>
+                                </label>
+                                <button type="button" onclick="ProStudio.paintAnimPreview()" class="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">Replay</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button type="button" onclick="ProStudio.copyAnimatedSvg()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Copy Animated SVG</button>
+                        <button type="button" onclick="ProStudio.downloadAnimatedSvg()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .svg</button>
+                        <button type="button" onclick="ProStudio.copyAnimatedCss()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy CSS snippet</button>
+                    </div>
+                    <p id="studio-anim-status" class="text-xs text-zinc-400 mb-2">Pulse, spin, bounce, and draw-in respect prefers-reduced-motion.</p>
+                    <label class="text-xs text-zinc-500">Standalone CSS</label>
+                    <textarea id="studio-anim-css" readonly class="modal-input font-mono text-xs" rows="4"></textarea>
                 </div>
                 <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -575,7 +619,7 @@
                         <button type="button" onclick="ProStudio.downloadPackEmojiPack('notion')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Notion icon ZIP</button>
                         <button type="button" onclick="ProStudio.downloadPackEmojiPack('all')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">All platforms ZIP</button>
                     </div>
-                    <p id="studio-pack-emoji-status" class="text-xs text-zinc-400">Optional prefix, transparent padding, and shortcodes such as :acme-rocket:</p>
+                    <p id="studio-pack-emoji-status" class="text-xs text-zinc-400">Optional prefix, transparent padding, and shortcodes such as Slack :acme-rocket: or Discord :acme_rocket:</p>
                 </div>
                 <label class="text-xs text-zinc-500">Sprite sheet</label>
                 <textarea id="studio-sprite-output" readonly class="modal-input font-mono text-xs" rows="6"></textarea>
@@ -881,6 +925,7 @@
     <script src="/zip-store.js"></script>
     <script src="/favicon-bundle.js"></script>
     <script src="/emoji-pack.js"></script>
+    <script src="/animated-micro-icons.js"></script>
     <script src="/sprite-pack.js"></script>
     <script src="/pro-studio.js"></script>
     <script src="/icon-pack-ui.js"></script>

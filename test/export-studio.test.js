@@ -210,6 +210,7 @@ test('Pro Export Studio is gated and free copy/download stays open', () => {
   assert.match(home, /<script src="\/zip-store\.js"><\/script>/);
   assert.match(home, /<script src="\/favicon-bundle\.js"><\/script>/);
   assert.match(home, /<script src="\/emoji-pack\.js"><\/script>/);
+  assert.match(home, /<script src="\/animated-micro-icons\.js"><\/script>/);
   assert.match(home, /<script src="\/sprite-pack\.js"><\/script>/);
   assert.match(home, /<script src="\/pro-studio\.js"><\/script>/);
   assert.match(home, /Download App Icon Bundle/);
@@ -217,6 +218,8 @@ test('Pro Export Studio is gated and free copy/download stays open', () => {
   assert.match(home, /downloadPackEmojiPack\('all'\)/);
   assert.match(home, /id="studio-emoji-prefix"/);
   assert.match(home, /id="studio-pack-emoji-prefix"/);
+  assert.match(home, /id="studio-anim-preset"/);
+  assert.match(home, /Copy Animated SVG/);
   assert.match(home, /id="studio-export-current-color"/);
   assert.match(home, /ProStudio.downloadFormat\('tsx'\)/);
   assert.match(home, /ProStudio.downloadFormat\('svelte'\)/);
