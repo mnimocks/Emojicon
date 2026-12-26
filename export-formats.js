@@ -119,6 +119,25 @@
     return typeof globalThis !== 'undefined' ? globalThis.SvgOptimize : null;
   }
 
+  function sanitizeApi() {
+    if (typeof module === 'object' && module.exports) {
+      try { return require('./svg-sanitize'); } catch (_) { /* browser */ }
+    }
+    return typeof globalThis !== 'undefined' ? globalThis.SvgSanitize : null;
+  }
+
+  function sanitizeForExport(svg) {
+    const api = sanitizeApi();
+    if (!api) throw new Error('The SVG sanitizer failed to load. Refresh and try again.');
+    const result = typeof api.sanitizeLibrarySvg === 'function'
+      ? api.sanitizeLibrarySvg(svg)
+      : api.sanitizeSvg(svg);
+    if (!result || !result.ok || !result.svg) {
+      throw new Error((result && result.error) || 'This SVG cannot be exported.');
+    }
+    return result.svg;
+  }
+
   function cleanExportSvg(svg) {
     const opt = optimizeApi();
     let text = String(svg || '');
@@ -177,17 +196,71 @@
     });
   }
 
-  function toJsx(svg, name) {
-    const ident = componentName(name);
-    let body = camelCaseSvg(ensureXmlns(cleanExportSvg(svg)));
-    body = convertJsxStyles(body);
-    body = body.replace(/<svg\b/, '<svg {...props}');
-    return 'export function ' + ident + '(props) {\n  return (\n    ' + body + '\n  );\n}\n';
+  function stripRootSize(attrs) {
+    return String(attrs || '').replace(/\s(?:width|height)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
   }
 
-  function toVue(svg) {
-    const body = ensureXmlns(cleanExportSvg(svg));
-    return '<template>\n  ' + body + '\n</template>\n';
+  function prepareComponentSvg(svg, options) {
+    const opts = options || {};
+    let text = sanitizeForExport(svg);
+    const opt = optimizeApi();
+    if (opts.currentColor && opt && typeof opt.optimizeSvg === 'function') {
+      text = opt.optimizeSvg(text, { currentColor: true }).svg;
+    } else {
+      text = cleanExportSvg(text);
+    }
+    return ensureXmlns(text);
+  }
+
+  function rewriteSvgOpen(svg, buildOpen) {
+    return String(svg || '').replace(/<svg\b([^>]*)>/i, (full, attrs) => buildOpen(attrs));
+  }
+
+  function toJsx(svg, name, options) {
+    const ident = componentName(name);
+    let body = camelCaseSvg(prepareComponentSvg(svg, options));
+    body = convertJsxStyles(body);
+    body = rewriteSvgOpen(body, (attrs) => '<svg width={size} height={size}' + stripRootSize(attrs) + ' {...props}>');
+    return 'export function ' + ident + '({ size = 24, ...props } = {}) {\n  return (\n    ' + body + '\n  );\n}\n';
+  }
+
+  function toTsx(svg, name, options) {
+    const ident = componentName(name);
+    let body = camelCaseSvg(prepareComponentSvg(svg, options));
+    body = convertJsxStyles(body);
+    body = rewriteSvgOpen(body, (attrs) => '<svg width={size} height={size}' + stripRootSize(attrs) + ' {...props}>');
+    return "import type { SVGProps } from 'react';\n\n"
+      + 'export type ' + ident + 'Props = SVGProps<SVGSVGElement> & { size?: number | string };\n\n'
+      + 'export function ' + ident + '({ size = 24, ...props }: ' + ident + 'Props) {\n'
+      + '  return (\n    ' + body + '\n  );\n}\n';
+  }
+
+  function toVue(svg, name, options) {
+    let body = prepareComponentSvg(svg, options);
+    body = rewriteSvgOpen(body, (attrs) => '<svg :width="size" :height="size"' + stripRootSize(attrs) + ' v-bind="$attrs">');
+    return '<script setup>\n'
+      + 'defineProps({\n'
+      + '  size: { type: [Number, String], default: 24 },\n'
+      + '});\n'
+      + '</script>\n\n'
+      + '<template>\n  ' + body + '\n</template>\n';
+  }
+
+  function toSvelte(svg, name, options) {
+    let body = prepareComponentSvg(svg, options);
+    body = rewriteSvgOpen(body, (attrs) => '<svg width={size} height={size}' + stripRootSize(attrs) + ' {...$$restProps}>');
+    return '<script>\n  export let size = 24;\n</script>\n\n' + body + '\n';
+  }
+
+  function toTailwindSnippet(name, options) {
+    const ident = componentName(name);
+    const current = options && options.currentColor;
+    const cls = current ? 'w-6 h-6 text-indigo-500' : 'w-6 h-6';
+    return '<' + ident + ' className="' + cls + '" />\n';
+  }
+
+  function componentFileName(name, ext) {
+    return componentName(name) + '.' + String(ext || 'jsx').replace(/^\./, '');
   }
 
   function encodeSvgDataUri(svg) {
@@ -365,8 +438,14 @@
     camelCaseSvg,
     cleanExportSvg,
     convertJsxStyles,
+    sanitizeForExport,
+    prepareComponentSvg,
     toJsx,
+    toTsx,
     toVue,
+    toSvelte,
+    toTailwindSnippet,
+    componentFileName,
     encodeSvgDataUri,
     toCssDataUri,
     sizedSvg,

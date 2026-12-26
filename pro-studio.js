@@ -123,6 +123,12 @@
     dark: '#18181b',
     baseSize: 24,
     currentColor: false,
+    exportCurrentColor: false,
+    bundleBackground: 'brand-kit',
+    bundleCustom: '#ffffff',
+    bundlePadding: 0,
+    bundleMaskable: '#ffffff',
+    bundleName: '',
     packColor: '#18181b',
     packPadding: 0,
     packOptimize: true,
@@ -222,16 +228,91 @@
     if (out) out.value = result.svg;
   }
 
+  function brandKit() {
+    if (host().brandKit) {
+      try { return host().brandKit() || null; } catch (_) { return null; }
+    }
+    return null;
+  }
+
+  function componentSvg() {
+    const svg = currentSvg();
+    if (!svg) return '';
+    const SvgOptimize = root.SvgOptimize;
+    if (!SvgOptimize) return svg;
+    return SvgOptimize.optimizeSvg(svg, { currentColor: state.exportCurrentColor }).svg;
+  }
+
   function paintExportSnippets() {
     const ExportFormats = root.ExportFormats;
-    const svg = optimized().svg || currentSvg();
+    const svg = componentSvg() || currentSvg();
     const jsx = el('studio-jsx');
+    const tsx = el('studio-tsx');
     const vue = el('studio-vue');
+    const svelte = el('studio-svelte');
+    const tailwind = el('studio-tailwind');
     const css = el('studio-css');
     if (!ExportFormats) return;
-    if (jsx) jsx.value = ExportFormats.toJsx(svg, currentName());
-    if (vue) vue.value = ExportFormats.toVue(svg);
-    if (css) css.value = ExportFormats.toCssDataUri(svg, currentName()).css;
+    const opts = { currentColor: state.exportCurrentColor };
+    try {
+      if (jsx) jsx.value = svg ? ExportFormats.toJsx(svg, currentName(), opts) : '';
+      if (tsx) tsx.value = svg ? ExportFormats.toTsx(svg, currentName(), opts) : '';
+      if (vue) vue.value = svg ? ExportFormats.toVue(svg, currentName(), opts) : '';
+      if (svelte) svelte.value = svg ? ExportFormats.toSvelte(svg, currentName(), opts) : '';
+      if (tailwind) tailwind.value = ExportFormats.toTailwindSnippet(currentName(), opts);
+      if (css) css.value = svg ? ExportFormats.toCssDataUri(svg, currentName()).css : '';
+    } catch (err) {
+      toast(err.message || 'Could not build the component export', 'error');
+    }
+  }
+
+  function paintBundleControls() {
+    const kit = brandKit();
+    const FaviconBundle = root.FaviconBundle;
+    const bg = el('studio-bundle-background');
+    const custom = el('studio-bundle-custom');
+    const pad = el('studio-bundle-padding');
+    const mask = el('studio-bundle-maskable');
+    const name = el('studio-bundle-name');
+    if (bg && !bg.dataset.ready) {
+      bg.dataset.ready = '1';
+    }
+    if (bg) bg.value = state.bundleBackground;
+    if (custom) custom.value = state.bundleCustom;
+    if (pad) pad.value = String(state.bundlePadding);
+    if (mask) mask.value = state.bundleMaskable;
+    if (name && !name.value) name.value = state.bundleName || currentName();
+    const customWrap = el('studio-bundle-custom-wrap');
+    if (customWrap) customWrap.classList.toggle('hidden', state.bundleBackground !== 'custom');
+    if (FaviconBundle && kit && state.bundleBackground === 'brand-kit') {
+      const hex = FaviconBundle.brandBackgroundHex(kit);
+      if (hex && mask && mask.dataset.touched !== '1') mask.value = hex;
+    }
+  }
+
+  function readBundleOptions() {
+    const kit = brandKit();
+    const bg = el('studio-bundle-background');
+    const custom = el('studio-bundle-custom');
+    const pad = el('studio-bundle-padding');
+    const mask = el('studio-bundle-maskable');
+    const name = el('studio-bundle-name');
+    if (bg) state.bundleBackground = bg.value;
+    if (custom) state.bundleCustom = custom.value;
+    if (pad) state.bundlePadding = Number(pad.value) || 0;
+    if (mask) state.bundleMaskable = mask.value;
+    if (name) state.bundleName = name.value;
+    const mode = state.bundleBackground === 'custom' ? state.bundleCustom : state.bundleBackground;
+    return {
+      name: currentName(),
+      appName: state.bundleName || currentName(),
+      backgroundMode: mode,
+      backgroundColor: state.bundleCustom,
+      brandKit: kit,
+      brandColor: kit && kit.color,
+      padding: state.bundlePadding,
+      maskableBackground: state.bundleMaskable,
+    };
   }
 
   function showTab(tab) {
@@ -248,7 +329,10 @@
       }
     });
     if (tab === 'optimize') paintOptimize();
-    if (tab === 'export') paintExportSnippets();
+    if (tab === 'export') {
+      paintExportSnippets();
+      paintBundleControls();
+    }
     if (tab === 'contrast' || tab === 'export') paintPreview();
   }
 
@@ -273,13 +357,32 @@
     toast('Optimized SVG downloaded');
   }
 
+  function formatField(kind) {
+    if (kind === 'jsx') return 'studio-jsx';
+    if (kind === 'tsx') return 'studio-tsx';
+    if (kind === 'vue') return 'studio-vue';
+    if (kind === 'svelte') return 'studio-svelte';
+    if (kind === 'tailwind') return 'studio-tailwind';
+    return 'studio-css';
+  }
+
   async function copyFormat(kind) {
     paintExportSnippets();
-    const field = kind === 'jsx' ? 'studio-jsx' : kind === 'vue' ? 'studio-vue' : 'studio-css';
-    const node = el(field);
+    const node = el(formatField(kind));
     if (!node) return;
     await copyText(node.value);
-    toast(kind.toUpperCase() + ' copied');
+    toast((kind === 'tailwind' ? 'Tailwind snippet' : kind.toUpperCase()) + ' copied');
+  }
+
+  function downloadFormat(kind) {
+    const ExportFormats = root.ExportFormats;
+    paintExportSnippets();
+    const node = el(formatField(kind));
+    if (!node || !ExportFormats) return;
+    const ext = kind === 'tsx' ? 'tsx' : kind === 'vue' ? 'vue' : kind === 'svelte' ? 'svelte' : 'jsx';
+    const filename = ExportFormats.componentFileName(currentName(), ext);
+    saveBytes(node.value, filename, 'text/plain');
+    toast(filename + ' downloaded');
   }
 
   async function downloadPngs() {
@@ -309,6 +412,24 @@
       toast('Favicon ICO downloaded');
     } catch (err) {
       toast('ICO export failed: ' + err.message, 'error');
+    }
+  }
+
+  async function downloadAppIconBundle() {
+    const FaviconBundle = root.FaviconBundle;
+    if (!FaviconBundle) {
+      toast('App icon bundle helper failed to load', 'error');
+      return;
+    }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      toast('Building app icon bundle…', 'info');
+      const pack = await FaviconBundle.buildFaviconBundle(svg, readBundleOptions());
+      saveBytes(pack.zip, pack.filename, 'application/zip');
+      toast('App icon bundle downloaded');
+    } catch (err) {
+      toast('App icon bundle failed: ' + err.message, 'error');
     }
   }
 
@@ -396,8 +517,28 @@
     if (current) current.addEventListener('change', () => {
       state.currentColor = current.checked;
       paintOptimize();
+    });
+    const exportColor = el('studio-export-current-color');
+    if (exportColor) exportColor.addEventListener('change', () => {
+      state.exportCurrentColor = exportColor.checked;
       paintExportSnippets();
     });
+    const bundleBg = el('studio-bundle-background');
+    if (bundleBg) bundleBg.addEventListener('change', () => {
+      state.bundleBackground = bundleBg.value;
+      paintBundleControls();
+    });
+    const bundleCustom = el('studio-bundle-custom');
+    if (bundleCustom) bundleCustom.addEventListener('input', () => { state.bundleCustom = bundleCustom.value; });
+    const bundlePad = el('studio-bundle-padding');
+    if (bundlePad) bundlePad.addEventListener('change', () => { state.bundlePadding = Number(bundlePad.value) || 0; });
+    const bundleMask = el('studio-bundle-maskable');
+    if (bundleMask) bundleMask.addEventListener('input', () => {
+      bundleMask.dataset.touched = '1';
+      state.bundleMaskable = bundleMask.value;
+    });
+    const bundleName = el('studio-bundle-name');
+    if (bundleName) bundleName.addEventListener('input', () => { state.bundleName = bundleName.value; });
     const base = el('studio-base-size');
     if (base) base.addEventListener('change', () => { state.baseSize = Number(base.value) || 24; });
     const packColor = el('studio-pack-color');
@@ -426,6 +567,17 @@
     state.item = item || state.item;
     if (options && options.tab) state.tab = options.tab;
     if (options && options.packSource) state.packSource = options.packSource;
+    state.bundleName = currentName();
+    const kit = brandKit();
+    if (kit && (kit.background === 'white' || kit.background === 'black')) {
+      state.bundleBackground = 'brand-kit';
+      if (root.FaviconBundle) {
+        const hex = root.FaviconBundle.brandBackgroundHex(kit);
+        if (hex) state.bundleMaskable = hex;
+      }
+    } else if (!state.bundleBackground) {
+      state.bundleBackground = 'transparent';
+    }
     bind();
     const modal = el('export-studio-modal');
     if (modal) modal.classList.add('open');
@@ -433,6 +585,11 @@
     paintPreview();
     paintOptimize();
     paintExportSnippets();
+    paintBundleControls();
+    const nameField = el('studio-bundle-name');
+    if (nameField) nameField.value = state.bundleName || currentName();
+    const exportColor = el('studio-export-current-color');
+    if (exportColor) exportColor.checked = !!state.exportCurrentColor;
   }
 
   function close() {
@@ -460,8 +617,10 @@
     copyOptimized,
     downloadOptimized,
     copyFormat,
+    downloadFormat,
     downloadPngs,
     downloadIco,
+    downloadAppIconBundle,
     buildSprite,
     copySprite,
     downloadBrandedZip,

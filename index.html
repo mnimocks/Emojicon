@@ -348,7 +348,7 @@
                 <h3 class="text-xl font-semibold">Pro Export Studio</h3>
                 <span class="tier-badge tier-pro">Pro</span>
             </div>
-            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, Vue, CSS, PNG, or ICO. Pack favorites or saved items as a sprite or ZIP.</p>
+            <p class="text-sm text-zinc-500 mb-4">Optimize, preview contrast, and export <span id="studio-item-name" class="text-zinc-300">an icon</span> as SVG, JSX, TSX, Vue, Svelte, CSS, PNG, ICO, or an app icon bundle. Pack favorites or saved items as a sprite or ZIP.</p>
             <div class="flex flex-wrap gap-2 mb-4">
                 <button type="button" id="studio-tab-btn-export" onclick="ProStudio.showTab('export')">Export</button>
                 <button type="button" id="studio-tab-btn-optimize" onclick="ProStudio.showTab('optimize')">Optimizer</button>
@@ -390,16 +390,68 @@
                 <div class="flex flex-wrap gap-2 mb-4">
                     <button type="button" onclick="ProStudio.copyOptimized()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Copy optimized SVG</button>
                     <button type="button" onclick="ProStudio.downloadOptimized()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download SVG</button>
-                    <button type="button" onclick="ProStudio.copyFormat('jsx')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy JSX</button>
-                    <button type="button" onclick="ProStudio.copyFormat('vue')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy Vue</button>
                     <button type="button" onclick="ProStudio.copyFormat('css')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy CSS URI</button>
                     <button type="button" onclick="ProStudio.downloadPngs()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">PNG @1x @2x @3x</button>
                     <button type="button" onclick="ProStudio.downloadIco()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Favicon ICO</button>
                 </div>
-                <label class="text-xs text-zinc-500">React / JSX</label>
-                <textarea id="studio-jsx" readonly class="modal-input font-mono text-xs" rows="5"></textarea>
-                <label class="text-xs text-zinc-500">Vue SFC</label>
-                <textarea id="studio-vue" readonly class="modal-input font-mono text-xs" rows="4"></textarea>
+                <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
+                    <p class="text-sm font-medium text-zinc-200 mb-2">App Icon Bundle</p>
+                    <p class="text-xs text-zinc-500 mb-3">Download favicon.ico, PNG sizes, a maskable Android icon, site.webmanifest, and a ready-to-paste <code>&lt;head&gt;</code> snippet. Apple touch and maskable icons use an opaque background so iOS does not paint transparency black.</p>
+                    <div class="flex flex-wrap gap-3 mb-3">
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">App name
+                            <input id="studio-bundle-name" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200 w-36">
+                        </label>
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Background
+                            <select id="studio-bundle-background" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200">
+                                <option value="brand-kit">Brand Kit</option>
+                                <option value="transparent">Transparent</option>
+                                <option value="white">White</option>
+                                <option value="black">Black</option>
+                                <option value="brand">Brand color</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </label>
+                        <label id="studio-bundle-custom-wrap" class="text-xs text-zinc-400 flex items-center gap-2 hidden">Custom
+                            <input id="studio-bundle-custom" type="color" value="#ffffff" class="w-10 h-8 bg-transparent border-0">
+                        </label>
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Padding %
+                            <input id="studio-bundle-padding" type="number" min="0" max="40" value="0" class="bg-zinc-800 border border-zinc-700 rounded-xl px-2 py-1 text-zinc-200 w-16">
+                        </label>
+                        <label class="text-xs text-zinc-400 flex items-center gap-2">Maskable background
+                            <input id="studio-bundle-maskable" type="color" value="#ffffff" class="w-10 h-8 bg-transparent border-0">
+                        </label>
+                    </div>
+                    <button type="button" onclick="ProStudio.downloadAppIconBundle()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500 text-white">Download App Icon Bundle</button>
+                </div>
+                <div class="border border-zinc-800 rounded-2xl p-4 mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <p class="text-sm font-medium text-zinc-200">Code-ready components</p>
+                        <label class="flex items-center gap-2 text-xs text-zinc-300">
+                            <input id="studio-export-current-color" type="checkbox"> Use currentColor
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <button type="button" onclick="ProStudio.copyFormat('jsx')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy JSX</button>
+                        <button type="button" onclick="ProStudio.downloadFormat('jsx')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .jsx</button>
+                        <button type="button" onclick="ProStudio.copyFormat('tsx')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy TSX</button>
+                        <button type="button" onclick="ProStudio.downloadFormat('tsx')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .tsx</button>
+                        <button type="button" onclick="ProStudio.copyFormat('vue')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy Vue</button>
+                        <button type="button" onclick="ProStudio.downloadFormat('vue')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .vue</button>
+                        <button type="button" onclick="ProStudio.copyFormat('svelte')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy Svelte</button>
+                        <button type="button" onclick="ProStudio.downloadFormat('svelte')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Download .svelte</button>
+                        <button type="button" onclick="ProStudio.copyFormat('tailwind')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200 border border-zinc-700">Copy Tailwind snippet</button>
+                    </div>
+                    <label class="text-xs text-zinc-500">React / JSX</label>
+                    <textarea id="studio-jsx" readonly class="modal-input font-mono text-xs" rows="5"></textarea>
+                    <label class="text-xs text-zinc-500">React / TSX</label>
+                    <textarea id="studio-tsx" readonly class="modal-input font-mono text-xs" rows="6"></textarea>
+                    <label class="text-xs text-zinc-500">Vue SFC</label>
+                    <textarea id="studio-vue" readonly class="modal-input font-mono text-xs" rows="6"></textarea>
+                    <label class="text-xs text-zinc-500">Svelte</label>
+                    <textarea id="studio-svelte" readonly class="modal-input font-mono text-xs" rows="5"></textarea>
+                    <label class="text-xs text-zinc-500">Tailwind usage</label>
+                    <textarea id="studio-tailwind" readonly class="modal-input font-mono text-xs" rows="2"></textarea>
+                </div>
                 <label class="text-xs text-zinc-500">CSS data URI</label>
                 <textarea id="studio-css" readonly class="modal-input font-mono text-xs" rows="4"></textarea>
             </div>
@@ -785,6 +837,7 @@
     <script src="/svg-studio.js"></script>
     <script src="/export-formats.js"></script>
     <script src="/zip-store.js"></script>
+    <script src="/favicon-bundle.js"></script>
     <script src="/sprite-pack.js"></script>
     <script src="/pro-studio.js"></script>
     <script src="/icon-pack-ui.js"></script>
@@ -3549,6 +3602,7 @@ if (error) {
                 if (!isPro() || !el || !item || !item.svg) return;
                 makeDraggable(el, { kind: 'svg', id: 'studio-' + (item.name || 'icon'), name: item.name || 'icon', svg: sanitizedLibrarySvg(item.svg) });
             },
+            brandKit: () => brandKit,
         };
     }
 
