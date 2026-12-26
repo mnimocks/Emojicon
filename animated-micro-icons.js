@@ -311,11 +311,19 @@
     return lines.join('\n');
   }
 
+  function resolveStandaloneDraw(opts, options) {
+    if (opts.preset !== 'draw-in') return false;
+    const raw = options || {};
+    if (raw.fallback === true || raw.useDraw === false) return false;
+    if (raw.useDraw === true) return true;
+    return true;
+  }
+
   function standaloneCss(options) {
     const opts = normalizeOptions(options);
     return [
       '/* GetEmojicon animated micro-icon. Inline the SVG in HTML so CSS animation can run. */',
-      animationCss(opts.preset, opts.duration, opts.loop, opts.preset === 'draw-in'),
+      animationCss(opts.preset, opts.duration, opts.loop, resolveStandaloneDraw(opts, options)),
     ].join('\n');
   }
 
@@ -359,7 +367,7 @@
     return {
       svg: animated,
       css,
-      standaloneCss: standaloneCss(opts),
+      standaloneCss: standaloneCss(Object.assign({}, opts, { useDraw, fallback: wantsDraw && !useDraw })),
       preset: opts.preset,
       duration: opts.duration,
       durationCss: formatDuration(opts.duration),

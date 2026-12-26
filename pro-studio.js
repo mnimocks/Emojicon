@@ -145,6 +145,10 @@
     animPreset: 'pulse',
     animDuration: 1,
     animLoop: true,
+    variantAccent: '#6366f1',
+    variantOpacity: 0.28,
+    variantTone: 'light',
+    variantAccentTouched: false,
     host: null,
   };
 
@@ -430,6 +434,161 @@
     }
   }
 
+  function variantApi() {
+    return root.VariantGenerator || null;
+  }
+
+  function variantCardBackground() {
+    if (state.variantTone === 'dark') return state.dark || '#18181b';
+    if (state.variantTone === 'neutral') return '#f4f4f5';
+    return state.light || '#ffffff';
+  }
+
+  function previewSvgForTone(svg, tone) {
+    if (tone !== 'dark') return svg;
+    const background = variantCardBackground();
+    let out = String(svg || '').replace(/\s(fill|stroke)\s*=\s*"([^"]+)"/gi, (full, name, value) => {
+      const parsed = parseHex(value);
+      if (!parsed) return full;
+      if (contrastRatio(parsed.hex, background) >= 3) return full;
+      return ' ' + name + '="#f4f4f5"';
+    });
+    out = out.replace(/\sfill-opacity\s*=\s*"([^"]+)"/gi, (full, value) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return full;
+      return ' fill-opacity="' + Math.max(n, 0.55) + '"';
+    });
+    return out;
+  }
+
+  function readVariantOptions() {
+    const accent = el('studio-variant-accent');
+    const opacity = el('studio-variant-opacity');
+    const tone = el('studio-variant-tone');
+    if (accent && accent.dataset.touched === '1') state.variantAccent = accent.value;
+    if (opacity) state.variantOpacity = opacity.value === '' ? 0.28 : Number(opacity.value) / 100;
+    if (tone) state.variantTone = tone.value || 'light';
+    const kit = brandKit();
+    const Variants = variantApi();
+    const accentColor = Variants
+      ? Variants.resolveAccent({
+        accentColor: state.variantAccentTouched ? state.variantAccent : null,
+        brandKit: kit,
+        brandColor: kit && kit.color,
+      })
+      : (state.variantAccent || '#6366f1');
+    if (!state.variantAccentTouched) state.variantAccent = accentColor;
+    return {
+      name: currentName(),
+      accentColor,
+      opacity: state.variantOpacity,
+      brandKit: kit,
+    };
+  }
+
+  function paintVariantControls() {
+    const accent = el('studio-variant-accent');
+    const opacity = el('studio-variant-opacity');
+    const opacityLabel = el('studio-variant-opacity-label');
+    const tone = el('studio-variant-tone');
+    const opts = readVariantOptions();
+    if (accent) accent.value = opts.accentColor;
+    const pct = Math.round((opts.opacity > 1 ? opts.opacity / 100 : opts.opacity) * 100);
+    if (opacity) opacity.value = String(Math.max(20, Math.min(35, pct || 28)));
+    if (opacityLabel) opacityLabel.textContent = (opacity ? opacity.value : '28') + '%';
+    if (tone) tone.value = state.variantTone || 'neutral';
+  }
+
+  function paintVariantPreview() {
+    const Variants = variantApi();
+    const note = el('studio-variant-status');
+    paintVariantControls();
+    const ids = ['thin', 'regular', 'bold', 'duotone'];
+    const bg = variantCardBackground();
+    ids.forEach((id) => {
+      const well = el('studio-variant-preview-' + id);
+      if (!well) return;
+      well.style.background = bg;
+      well.innerHTML = '';
+    });
+    const svg = currentSvg();
+    if (!svg || !Variants) {
+      if (note) {
+        note.textContent = 'Open an icon to preview Thin, Regular, Bold, and Duotone.';
+        note.className = 'text-xs text-zinc-400';
+      }
+      return;
+    }
+    try {
+      const pack = Variants.generateAllVariants(svg, readVariantOptions());
+      ids.forEach((id) => {
+        const well = el('studio-variant-preview-' + id);
+        if (!well) return;
+        well.innerHTML = previewSvgForTone(pack.variants[id].svg, state.variantTone);
+        const node = well.querySelector('svg');
+        if (node) {
+          node.setAttribute('width', '64');
+          node.setAttribute('height', '64');
+          node.style.display = 'block';
+        }
+      });
+      if (note) {
+        const notes = pack.variants.thin.notes || [];
+        note.textContent = notes.length
+          ? notes.join(' ')
+          : 'Thin 1.25 · Regular 2 · Bold 2.75 on 24×24, scaled to this icon’s viewBox. Duotone accent ' + pack.accentColor + ' at ' + Math.round(pack.opacity * 100) + '%.';
+        note.className = 'text-xs text-zinc-400';
+      }
+    } catch (err) {
+      if (note) {
+        note.textContent = err.message || 'Could not build style variants';
+        note.className = 'text-xs text-amber-400';
+      }
+    }
+  }
+
+  async function copyVariantSvg(variant) {
+    const Variants = variantApi();
+    if (!Variants) { toast('Variant helper failed to load', 'error'); return; }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      const built = Variants.generateVariant(svg, variant, readVariantOptions());
+      await copyText(built.svg);
+      toast((built.label || 'Variant') + ' SVG copied');
+    } catch (err) {
+      toast('Variant copy failed: ' + err.message, 'error');
+    }
+  }
+
+  function downloadVariantSvg(variant) {
+    const Variants = variantApi();
+    if (!Variants) { toast('Variant helper failed to load', 'error'); return; }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      const built = Variants.generateVariant(svg, variant, readVariantOptions());
+      saveBytes(built.svg, 'getemojicon-' + built.filename, 'image/svg+xml');
+      toast((built.label || 'Variant') + ' SVG downloaded');
+    } catch (err) {
+      toast('Variant download failed: ' + err.message, 'error');
+    }
+  }
+
+  function downloadVariantZip() {
+    const Variants = variantApi();
+    if (!Variants) { toast('Variant helper failed to load', 'error'); return; }
+    try {
+      const svg = currentSvg();
+      if (!svg) { toast('Nothing to export yet', 'info'); return; }
+      const pack = Variants.buildVariantZip(svg, readVariantOptions());
+      saveBytes(pack.zip, pack.filename, 'application/zip');
+      toast('Variant ZIP downloaded');
+    } catch (err) {
+      toast('Variant ZIP failed: ' + err.message, 'error');
+    }
+  }
+
   function paintEmojiControls() {
     const prefix = el('studio-emoji-prefix');
     const pad = el('studio-emoji-padding');
@@ -545,6 +704,7 @@
       paintBundleControls();
       paintEmojiControls();
       paintAnimPreview();
+      paintVariantPreview();
     }
     if (tab === 'pack') paintEmojiControls();
     if (tab === 'contrast' || tab === 'export') paintPreview();
@@ -830,6 +990,23 @@
     });
     const animLoop = el('studio-anim-loop');
     if (animLoop) animLoop.addEventListener('change', () => { state.animLoop = animLoop.value !== 'once'; paintAnimPreview(); });
+    const variantAccent = el('studio-variant-accent');
+    if (variantAccent) variantAccent.addEventListener('input', () => {
+      variantAccent.dataset.touched = '1';
+      state.variantAccentTouched = true;
+      state.variantAccent = variantAccent.value;
+      paintVariantPreview();
+    });
+    const variantOpacity = el('studio-variant-opacity');
+    if (variantOpacity) variantOpacity.addEventListener('input', () => {
+      state.variantOpacity = variantOpacity.value === '' ? 0.28 : Number(variantOpacity.value) / 100;
+      paintVariantPreview();
+    });
+    const variantTone = el('studio-variant-tone');
+    if (variantTone) variantTone.addEventListener('change', () => {
+      state.variantTone = variantTone.value || 'neutral';
+      paintVariantPreview();
+    });
   }
 
   function open(item, options) {
@@ -857,6 +1034,13 @@
     } else if (!state.bundleBackground) {
       state.bundleBackground = 'transparent';
     }
+    if (!state.variantAccentTouched) {
+      const kitColor = kit && kit.color;
+      state.variantAccent = (root.VariantGenerator && root.VariantGenerator.parseHex(kitColor))
+        || kitColor
+        || state.variantAccent
+        || '#6366f1';
+    }
     bind();
     const modal = el('export-studio-modal');
     if (modal) modal.classList.add('open');
@@ -867,6 +1051,7 @@
     paintBundleControls();
     paintEmojiControls();
     paintAnimPreview();
+    paintVariantPreview();
     const nameField = el('studio-bundle-name');
     if (nameField) nameField.value = state.bundleName || currentName();
     const exportColor = el('studio-export-current-color');
@@ -909,6 +1094,10 @@
     copyAnimatedSvg,
     downloadAnimatedSvg,
     copyAnimatedCss,
+    paintVariantPreview,
+    copyVariantSvg,
+    downloadVariantSvg,
+    downloadVariantZip,
     buildSprite,
     copySprite,
     downloadBrandedZip,

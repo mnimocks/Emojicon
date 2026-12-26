@@ -51,6 +51,11 @@ test('draw-in falls back to opacity and scale when the icon has no strokes', () 
   assert.match(built.svg, /ge-micro-target-draw-in/);
   assert.equal(built.svg.includes('ge-micro-draw"'), false);
   assert.equal(/pathLength=/.test(built.svg), false);
+  assert.match(built.standaloneCss, /\.ge-micro-target-draw-in \{ animation: ge-micro-draw-fallback/);
+  assert.equal(built.standaloneCss.includes('stroke-dasharray: 1'), false);
+  assert.match(standaloneCss({ preset: 'draw-in', fallback: true }), /\.ge-micro-target-draw-in/);
+  assert.match(standaloneCss({ preset: 'draw-in', useDraw: false }), /ge-micro-draw-fallback/);
+  assert.match(standaloneCss({ preset: 'draw-in' }), /stroke-dasharray: 1/);
 });
 
 test('sanitizer runs before style injection and drops XSS payloads', () => {
