@@ -1,6 +1,6 @@
 /* GetEmojicon service worker. API, non-GET, and cross-origin traffic always
    go to the network. HTML is network-first so deploys show up immediately. */
-const CACHE = 'getemojicon-static-v7';
+const CACHE = 'getemojicon-static-v8';
 const PRECACHE = [
   '/',
   '/index.html',
@@ -16,6 +16,7 @@ const PRECACHE = [
   '/emoji-pack.js',
   '/animated-micro-icons.js',
   '/variant-generator.js',
+  '/brand-kit.js',
 ];
 
 self.addEventListener('install', (event) => {
